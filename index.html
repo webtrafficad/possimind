@@ -23,7 +23,7 @@
     </nav>
     <div class="top-actions">
       <button class="lang" id="langToggle" aria-label="Switch language">EN <span>⌄</span></button>
-      <a class="button button-small button-outline" href="#early" data-i18n="navEarly">Get early access</a>
+      <button class="button button-small button-outline auth-open" id="authOpen" type="button" data-i18n="signIn">Sign in</button>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
     </div>
   </header>
@@ -93,6 +93,26 @@
 
     <section class="early wrap" id="early"><div class="early-content"><div class="eyebrow" data-i18n="earlyEyebrow">BE PART OF WHAT'S NEXT</div><h2 data-i18n="earlyTitle">A new way to organise<br><span>what matters.</span></h2><p data-i18n="earlyLead">POSSIMIND is taking shape. Join the early access list and follow the journey.</p><form class="signup" id="signupForm"><input type="email" required placeholder="Your email address" aria-label="Email address" id="emailInput"><button class="button button-primary" type="submit" data-i18n="join">Join the list ↗</button></form><p class="form-note" id="formNote" data-i18n="formNote">Early access interest form preview. Connect an email service before publishing.</p></div></section>
   </main>
+
+  <div class="auth-overlay" id="authOverlay" hidden>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button>
+      <div class="auth-brand"><img src="possimind-mark.png" alt=""><span>POSSIMIND</span></div>
+      <div class="auth-tabs"><button type="button" class="auth-tab active" id="createTab">Create account</button><button type="button" class="auth-tab" id="loginTab">Sign in</button></div>
+      <h2 id="authTitle">Create your account</h2>
+      <p class="auth-intro" id="authIntro">One account for all your possibilities.</p>
+      <form id="authForm" class="auth-form">
+        <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        <div id="confirmWrap"><label for="authConfirm">Confirm password</label><input id="authConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat your password" required></div>
+        <button class="button button-primary auth-submit" id="authSubmit" type="submit">Create account</button>
+      </form>
+      <div class="auth-divider"><span>or continue with</span></div>
+      <div class="auth-providers"><button type="button" id="googleAuth" class="provider-button"><b class="google-g">G</b> Google</button><button type="button" id="appleAuth" class="provider-button"><b class="apple-mark">●</b> Apple</button></div>
+      <p class="auth-status" id="authStatus" role="status">Secure sign-up will be enabled when account services are connected.</p>
+      <p class="auth-legal">By continuing, you agree to our Terms and Privacy Policy.</p>
+    </section>
+  </div>
 
   <footer class="footer wrap"><a class="brand" href="#home"><img class="brand-mark brand-mark-image footer-logo" src="possimind-mark.png" alt="POSSIMIND logo"><span class="brand-word">POSSIMIND</span></a><div class="footer-stores"><span class="footer-store">▶ Google Play <small>Coming soon</small></span><span class="footer-store"><b>●</b> App Store <small>Coming soon</small></span></div><span>ONE MIND. MANY POSSIBILITIES.</span><small>© <span id="year"></span> POSSIMIND. <span data-i18n="footer">All rights reserved.</span></small></footer>
   <script src="script.js"></script>

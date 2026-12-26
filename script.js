@@ -45,3 +45,25 @@ document.getElementById("signupForm").addEventListener("submit",e=>{
   const note=document.getElementById("formNote");
   note.textContent=language==="en"?"Thanks! This is a design preview — connect an email service to collect sign-ups.":"Благодарим! Това е дизайн демо — свържи услуга за имейли, за да събираш регистрации.";
 });
+
+
+// Registration UI preview. Real account creation is enabled after connecting Supabase Auth.
+const authOverlay=document.getElementById('authOverlay');
+const authModal=authOverlay.querySelector('.auth-modal');
+const authStatus=document.getElementById('authStatus');
+const authForm=document.getElementById('authForm');
+const createTab=document.getElementById('createTab');
+const loginTab=document.getElementById('loginTab');
+let authMode='create';
+function openAuth(mode='create'){setAuthMode(mode);authOverlay.hidden=false;document.body.style.overflow='hidden';}
+function closeAuth(){authOverlay.hidden=true;document.body.style.overflow='';}
+function setAuthMode(mode){authMode=mode;const login=mode==='login';authModal.classList.toggle('login-mode',login);createTab.classList.toggle('active',!login);loginTab.classList.toggle('active',login);document.getElementById('authTitle').textContent=login?'Welcome back':'Create your account';document.getElementById('authIntro').textContent=login?'Sign in to your POSSIMIND space.':'One account for all your possibilities.';document.getElementById('authSubmit').textContent=login?'Sign in':'Create account';document.getElementById('authPassword').autocomplete=login?'current-password':'new-password';document.getElementById('authConfirm').required=!login;authStatus.textContent='Secure account access will be enabled when authentication services are connected.';}
+document.getElementById('authOpen').addEventListener('click',()=>openAuth('create'));
+document.getElementById('authClose').addEventListener('click',closeAuth);
+authOverlay.addEventListener('click',e=>{if(e.target===authOverlay)closeAuth();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!authOverlay.hidden)closeAuth();});
+createTab.addEventListener('click',()=>setAuthMode('create'));
+loginTab.addEventListener('click',()=>setAuthMode('login'));
+authForm.addEventListener('submit',e=>{e.preventDefault();const email=document.getElementById('authEmail').value.trim();const password=document.getElementById('authPassword').value;const confirm=document.getElementById('authConfirm').value;if(password.length<8){authStatus.textContent='Use a password with at least 8 characters.';return;}if(authMode==='create'&&password!==confirm){authStatus.textContent='The passwords do not match.';return;}authStatus.textContent='The form is ready, but account creation is not active yet. Connect Supabase Auth to securely create and store accounts.';});
+document.getElementById('googleAuth').addEventListener('click',()=>{authStatus.textContent='Google sign-in is not connected yet. It requires Google OAuth credentials and the authentication backend.';});
+document.getElementById('appleAuth').addEventListener('click',()=>{authStatus.textContent='Apple sign-in is not connected yet. It requires Apple Developer configuration and the authentication backend.';});
