@@ -78,8 +78,10 @@ const authForm = $("authForm");
 const authStatus = $("authStatus");
 
 function status(message, isError = false) {
+  if (!authStatus) return;
   authStatus.textContent = message;
   authStatus.style.color = isError ? "#ff7777" : "";
+  authStatus.setAttribute("aria-live", "polite");
 }
 
 function setLanguage(lang) {
@@ -166,11 +168,11 @@ async function initSupabase() {
     console.info("POSSIMIND Supabase client initialized.");
   } catch (err) {
     console.error("Supabase initialization failed:", err);
-    status(language === "en" ? "Could not connect to the account service. Please refresh." : "Връзката с услугата за акаунти не успя. Презареди страницата.", true);
+    status((language === "en" ? "Account connection failed: " : "Неуспешна връзка с акаунтите: ") + (err?.message || "network/CDN error"), true);
   }
 }
 
-authForm.addEventListener("submit", async e => {
+if (authForm) authForm.addEventListener("submit", async e => {
   e.preventDefault();
   if (!supabaseClient) {
     status(language === "en" ? "Account service is not ready. Refresh and try again." : "Услугата за акаунти не е готова. Презареди и опитай отново.", true);
