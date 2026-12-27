@@ -3,19 +3,16 @@ const SUPABASE_KEY = "sb_publishable_60hsgVLbVEssJ_5ZXG9fkg_JcdSKzH1";
 
 const translations = {
   en: {
-    navFeatures:"Features",navHow:"How it works",navEarly:"Get early access",
+    navFeatures:"Features",navHow:"How it works",signIn:"Sign in",
     eyebrow:"YOUR EVERYDAY AI COMPANION",
     headline:'One mind.<br><span>Many possibilities.</span>',
     lead:"Bring your everyday life into focus. Plan, organise, explore and get things done — all in one intelligent space.",
-    cta:"Discover POSSIMIND",explore:"Explore features",
+    cta:"Discover POSSIMIND <span>↗</span>",explore:"Explore features <span>↓</span>",
     trust:"One place for the things that matter.",appSub:"Your space. Your possibilities.",
-    welcome:"WELCOME BACK",greeting:"Hello, Alex",
-    question:"What would you like to do today?",ask:"Ask POSSIMIND anything...",
-    yourSpace:"Your space",seeAll:"See all",
-    smart:"A little more organised",smartSub:"Your day, in one place",
+    welcome:"WELCOME BACK",greeting:"Hello",question:"What would you like to do today?",ask:"Ask POSSIMIND anything...",
+    yourSpace:"Your space",seeAll:"See all",smart:"A little more organised",smartSub:"Your day, in one place",
     reminders:"Never miss a moment",remindersSub:"Helpful reminders",
-    featuresEyebrow:"ONE CONNECTED EXPERIENCE",
-    featuresTitle:'More clarity.<br><span>Less switching.</span>',
+    featuresEyebrow:"ONE CONNECTED EXPERIENCE",featuresTitle:'More clarity.<br><span>Less switching.</span>',
     featuresLead:"The tools you need, thoughtfully brought together in one place.",
     travelDesc:"Keep trips, bookings and travel plans organised in one place.",
     dailyDesc:"Bring tasks, meetings and reminders into a clearer daily flow.",
@@ -24,37 +21,30 @@ const translations = {
     weatherDesc:"Check conditions and forecasts wherever life takes you.",
     sportDesc:"Keep up with scores, fixtures, standings and your favourites.",
     lifeDesc:"Keep important documents, dates, warranties and personal reminders close at hand.",
-    howEyebrow:"SIMPLE BY DESIGN",
-    howTitle:'Your world.<br><span>One intelligent space.</span>',
+    howEyebrow:"SIMPLE BY DESIGN",howTitle:'Your world.<br><span>One intelligent space.</span>',
     howLead:"POSSIMIND is being designed to make everyday organisation feel simpler, more connected and more personal.",
     step1:"Bring it together",step1p:"Keep your everyday tools and information in one place.",
     step2:"Make it yours",step2p:"Choose what matters to you and shape your own experience.",
     step3:"Move forward",step3p:"Spend less time switching between apps and more time on life.",
-    premiumEyebrow:"MORE POSSIBILITIES",
-    premiumTitle:'Your way. <span>Your choice.</span>',
+    premiumEyebrow:"MORE POSSIBILITIES",premiumTitle:'Your way. <span>Your choice.</span>',
     premiumLead:"Start with the essentials. Upgrade when you want more from POSSIMIND.",
     noAds:"No advertising. Your experience stays yours.",
-    earlyEyebrow:"BE PART OF WHAT'S NEXT",
-    earlyTitle:'A new way to organise<br><span>what matters.</span>',
+    earlyEyebrow:"BE PART OF WHAT'S NEXT",earlyTitle:'A new way to organise<br><span>what matters.</span>',
     earlyLead:"POSSIMIND is taking shape. Join the early access list and follow the journey.",
-    join:"Join the list ↗",
-    formNote:"Early access interest form preview.",
+    join:"Join the list ↗",formNote:"Early access interest form preview.",
     footer:"All rights reserved."
   },
   bg: {
-    navFeatures:"Функции",navHow:"Как работи",navEarly:"Ранен достъп",
+    navFeatures:"Функции",navHow:"Как работи",signIn:"Вход",
     eyebrow:"ТВОЯТ ЕЖЕДНЕВЕН AI ПОМОЩНИК",
     headline:'Един ум.<br><span>Безброй възможности.</span>',
     lead:"Подреди ежедневието си. Планирай, организирай, откривай и изпълнявай задачи — на едно интелигентно място.",
-    cta:"Открий POSSIMIND",explore:"Разгледай функциите",
+    cta:"Открий POSSIMIND <span>↗</span>",explore:"Разгледай функциите <span>↓</span>",
     trust:"Едно място за важните неща.",appSub:"Твоето пространство. Твоите възможности.",
-    welcome:"ОТНОВО СИ ТУК",greeting:"Здравей, Алекс",
-    question:"Какво искаш да направиш днес?",ask:"Попитай POSSIMIND...",
-    yourSpace:"Твоето пространство",seeAll:"Виж всички",
-    smart:"По-добра организация",smartSub:"Денят ти на едно място",
+    welcome:"ОТНОВО СИ ТУК",greeting:"Здравей",question:"Какво искаш да направиш днес?",ask:"Попитай POSSIMIND...",
+    yourSpace:"Твоето пространство",seeAll:"Виж всички",smart:"По-добра организация",smartSub:"Денят ти на едно място",
     reminders:"Не пропускай важното",remindersSub:"Полезни напомняния",
-    featuresEyebrow:"ЕДНО СВЪРЗАНО ПРЕЖИВЯВАНЕ",
-    featuresTitle:'Повече яснота.<br><span>По-малко превключване.</span>',
+    featuresEyebrow:"ЕДНО СВЪРЗАНО ПРЕЖИВЯВАНЕ",featuresTitle:'Повече яснота.<br><span>По-малко превключване.</span>',
     featuresLead:"Инструментите, от които имаш нужда, събрани на едно място.",
     travelDesc:"Пътувания, резервации и планове — организирани на едно място.",
     dailyDesc:"Задачи, срещи и напомняния в по-ясен дневен план.",
@@ -63,235 +53,177 @@ const translations = {
     weatherDesc:"Проверявай времето и прогнозите, където и да си.",
     sportDesc:"Следи резултати, програми, класирания и любимите си отбори.",
     lifeDesc:"Съхранявай важни документи, дати, гаранции и лични напомняния.",
-    howEyebrow:"СЪЗДАДЕНО ДА Е ЛЕСНО",
-    howTitle:'Твоят свят.<br><span>Едно интелигентно място.</span>',
+    howEyebrow:"СЪЗДАДЕНО ДА Е ЛЕСНО",howTitle:'Твоят свят.<br><span>Едно интелигентно място.</span>',
     howLead:"POSSIMIND се създава, за да направи ежедневната организация по-лесна, свързана и лична.",
     step1:"Събери всичко",step1p:"Дръж ежедневните си инструменти и информация на едно място.",
     step2:"Направи го свое",step2p:"Избери кое е важно за теб и оформи своето преживяване.",
     step3:"Продължи напред",step3p:"По-малко време между приложенията и повече време за живота.",
-    premiumEyebrow:"ПОВЕЧЕ ВЪЗМОЖНОСТИ",
-    premiumTitle:'По твоя начин. <span>Твой избор.</span>',
+    premiumEyebrow:"ПОВЕЧЕ ВЪЗМОЖНОСТИ",premiumTitle:'По твоя начин. <span>Твой избор.</span>',
     premiumLead:"Започни с основните функции. Премини към Premium, когато поискаш повече.",
     noAds:"Без реклами. Преживяването остава твое.",
-    earlyEyebrow:"БЪДИ ЧАСТ ОТ СЛЕДВАЩОТО",
-    earlyTitle:'Нов начин да подредиш<br><span>важните неща.</span>',
+    earlyEyebrow:"БЪДИ ЧАСТ ОТ СЛЕДВАЩОТО",earlyTitle:'Нов начин да подредиш<br><span>важните неща.</span>',
     earlyLead:"POSSIMIND се изгражда. Запиши се за ранен достъп и следи развитието.",
-    join:"Запиши се ↗",
-    formNote:"Демонстрационна форма за ранен достъп.",
+    join:"Запиши се ↗",formNote:"Демонстрационна форма за ранен достъп.",
     footer:"Всички права запазени."
   }
 };
 
 let language = "en";
-let supabase = null;
-let authMode = "create";
+let supabaseClient = null;
+let authMode = "signup";
 
 const $ = id => document.getElementById(id);
+const authOverlay = $("authOverlay");
+const authForm = $("authForm");
+const authStatus = $("authStatus");
+
+function status(message, isError = false) {
+  authStatus.textContent = message;
+  authStatus.style.color = isError ? "#ff7777" : "";
+}
 
 function setLanguage(lang) {
   language = lang;
   document.documentElement.lang = lang;
-
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.dataset.i18n;
     if (translations[lang][key]) el.innerHTML = translations[lang][key];
   });
-
-  $("langToggle").innerHTML =
-    (lang === "en" ? "EN" : "БГ") + " <span>⌄</span>";
-
-  $("emailInput").placeholder =
-    lang === "en" ? "Your email address" : "Твоят имейл адрес";
+  $("langToggle").innerHTML = (lang === "en" ? "EN" : "БГ") + " <span>⌄</span>";
+  $("emailInput").placeholder = lang === "en" ? "Your email address" : "Твоят имейл адрес";
 }
-
-$("langToggle").addEventListener("click", () => {
-  setLanguage(language === "en" ? "bg" : "en");
-});
+$("langToggle").addEventListener("click", () => setLanguage(language === "en" ? "bg" : "en"));
 
 $("menuToggle").addEventListener("click", () => {
   document.querySelector(".desktop-nav").classList.toggle("open");
 });
-
-document.querySelectorAll(".desktop-nav a").forEach(a => {
-  a.addEventListener("click", () => {
-    document.querySelector(".desktop-nav").classList.remove("open");
-  });
-});
+document.querySelectorAll(".desktop-nav a").forEach(a => a.addEventListener("click", () => {
+  document.querySelector(".desktop-nav").classList.remove("open");
+}));
 
 $("year").textContent = new Date().getFullYear();
 
 $("signupForm").addEventListener("submit", e => {
   e.preventDefault();
-  $("formNote").textContent =
-    language === "en"
-      ? "Thank you! Early access registration will be connected soon."
-      : "Благодарим! Регистрацията за ранен достъп ще бъде свързана скоро.";
+  $("formNote").textContent = language === "en"
+    ? "Thank you! The early access form is a preview and is not connected yet."
+    : "Благодарим! Формата за ранен достъп е демонстрационна и още не е свързана.";
 });
 
-const authOverlay = $("authOverlay");
-const authModal = authOverlay.querySelector(".auth-modal");
-const authStatus = $("authStatus");
-const authForm = $("authForm");
-const createTab = $("createTab");
-const loginTab = $("loginTab");
-
-function showStatus(message, error = false) {
-  authStatus.textContent = message;
-  authStatus.style.color = error ? "#ff7777" : "";
+function setAuthMode(mode) {
+  authMode = mode;
+  const isLogin = mode === "login";
+  $("createTab").classList.toggle("active", !isLogin);
+  $("loginTab").classList.toggle("active", isLogin);
+  $("authTitle").textContent = isLogin ? (language === "en" ? "Welcome back" : "Отново добре дошъл") : (language === "en" ? "Create your account" : "Създай акаунт");
+  $("authIntro").textContent = isLogin ? (language === "en" ? "Sign in to your POSSIMIND space." : "Влез в своето пространство POSSIMIND.") : (language === "en" ? "One account for all your possibilities." : "Един акаунт за всички твои възможности.");
+  $("authSubmit").textContent = isLogin ? (language === "en" ? "Sign in" : "Вход") : (language === "en" ? "Create account" : "Създай акаунт");
+  $("authConfirm").required = !isLogin;
+  $("confirmWrap").hidden = isLogin;
+  $("authPassword").autocomplete = isLogin ? "current-password" : "new-password";
+  status("");
 }
-
-function openAuth(mode = "create") {
+function openAuth(mode = "signup") {
   setAuthMode(mode);
   authOverlay.hidden = false;
   document.body.style.overflow = "hidden";
 }
-
 function closeAuth() {
   authOverlay.hidden = true;
   document.body.style.overflow = "";
 }
 
-function setAuthMode(mode) {
-  authMode = mode;
-  const login = mode === "login";
-
-  authModal.classList.toggle("login-mode", login);
-  createTab.classList.toggle("active", !login);
-  loginTab.classList.toggle("active", login);
-
-  $("authTitle").textContent = login ? "Welcome back" : "Create your account";
-  $("authIntro").textContent = login
-    ? "Sign in to your POSSIMIND space."
-    : "One account for all your possibilities.";
-  $("authSubmit").textContent = login ? "Sign in" : "Create account";
-  $("authPassword").autocomplete = login ? "current-password" : "new-password";
-  $("authConfirm").required = !login;
-  showStatus("");
-}
-
 $("authOpen").addEventListener("click", async () => {
-  if (!supabase) {
-    openAuth("create");
-    showStatus("Connecting to Supabase. Please wait.");
-    return;
+  if (supabaseClient) {
+    const { data } = await supabaseClient.auth.getSession();
+    if (data.session) {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) openAuth("login");
+      else $("authOpen").textContent = language === "en" ? "Sign in" : "Вход";
+      return;
+    }
   }
-
-  const { data } = await supabase.auth.getSession();
-
-  if (data.session) {
-    const { error } = await supabase.auth.signOut();
-    showStatus(error ? error.message : "You have signed out.");
-    $("authOpen").textContent = "Sign in";
-  } else {
-    openAuth("create");
-  }
+  openAuth("signup");
 });
-
 $("authClose").addEventListener("click", closeAuth);
+authOverlay.addEventListener("click", e => { if (e.target === authOverlay) closeAuth(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !authOverlay.hidden) closeAuth(); });
+$("createTab").addEventListener("click", () => setAuthMode("signup"));
+$("loginTab").addEventListener("click", () => setAuthMode("login"));
 
-authOverlay.addEventListener("click", e => {
-  if (e.target === authOverlay) closeAuth();
-});
-
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !authOverlay.hidden) closeAuth();
-});
-
-createTab.addEventListener("click", () => setAuthMode("create"));
-loginTab.addEventListener("click", () => setAuthMode("login"));
-
-async function startSupabase() {
+async function initSupabase() {
   try {
-    const { createClient } = await import(
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
-    );
-
-    supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-    const { data } = await supabase.auth.getSession();
-
-    if (data.session) $("authOpen").textContent = "Sign out";
-
-    supabase.auth.onAuthStateChange((_event, session) => {
-      $("authOpen").textContent = session ? "Sign out" : "Sign in";
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (data.session) $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      $("authOpen").textContent = session
+        ? (language === "en" ? "Sign out" : "Изход")
+        : (language === "en" ? "Sign in" : "Вход");
     });
-
-    console.log("POSSIMIND connected to Supabase.");
-  } catch (error) {
-    console.error("Supabase connection error:", error);
-    openAuth("create");
-    showStatus("Could not connect to Supabase. Check your internet connection.", true);
+    console.info("POSSIMIND Supabase client initialized.");
+  } catch (err) {
+    console.error("Supabase initialization failed:", err);
+    status(language === "en" ? "Could not connect to the account service. Please refresh." : "Връзката с услугата за акаунти не успя. Презареди страницата.", true);
   }
 }
 
 authForm.addEventListener("submit", async e => {
   e.preventDefault();
-
-  if (!supabase) {
-    showStatus("Supabase is still connecting. Try again in a moment.", true);
+  if (!supabaseClient) {
+    status(language === "en" ? "Account service is not ready. Refresh and try again." : "Услугата за акаунти не е готова. Презареди и опитай отново.", true);
     return;
   }
-
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
   const confirm = $("authConfirm").value;
-  const submitButton = $("authSubmit");
-
+  const submit = $("authSubmit");
   if (password.length < 8) {
-    showStatus("Use a password with at least 8 characters.", true);
+    status(language === "en" ? "Password must contain at least 8 characters." : "Паролата трябва да е поне 8 символа.", true);
     return;
   }
-
-  if (authMode === "create" && password !== confirm) {
-    showStatus("The passwords do not match.", true);
+  if (authMode === "signup" && password !== confirm) {
+    status(language === "en" ? "Passwords do not match." : "Паролите не съвпадат.", true);
     return;
   }
-
-  submitButton.disabled = true;
-  showStatus("Please wait...");
-
+  submit.disabled = true;
+  status(language === "en" ? "Please wait..." : "Изчакай...");
   try {
-    if (authMode === "create") {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+    if (authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
-
       if (data.session) {
-        showStatus("Your account has been created successfully.");
-        $("authOpen").textContent = "Sign out";
+        status(language === "en" ? "Account created. You are signed in." : "Акаунтът е създаден. Вече си влязъл.");
+        $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
       } else {
-        showStatus("Registration received. Check your email to confirm your account.");
+        status(language === "en" ? "Registration received. Check your email to confirm the account." : "Регистрацията е приета. Провери имейла си за потвърждение.");
       }
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
-
-      showStatus("Welcome back! You are signed in.");
-      $("authOpen").textContent = "Sign out";
-      authForm.reset();
-      setTimeout(closeAuth, 1200);
+      status(language === "en" ? "Welcome back. You are signed in." : "Добре дошъл обратно. Вече си влязъл.");
+      $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
+      setTimeout(closeAuth, 1000);
     }
-  } catch (error) {
-    showStatus(error.message || "Authentication failed.", true);
+  } catch (err) {
+    status(err.message || (language === "en" ? "Authentication failed." : "Грешка при удостоверяване."), true);
   } finally {
-    submitButton.disabled = false;
+    submit.disabled = false;
   }
 });
 
 $("googleAuth").addEventListener("click", async () => {
-  if (!supabase) {
-    showStatus("Supabase is still connecting.", true);
-    return;
-  }
-
-  const { error } = await supabase.auth.signInWithOAuth({
+  if (!supabaseClient) return status(language === "en" ? "Account service is not ready." : "Услугата за акаунти не е готова.", true);
+  const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: window.location.origin }
   });
-
-  if (error) showStatus(error.message, true);
+  if (error) status(error.message, true);
 });
+$("appleAuth").addEventListener("click", () => status(
+  language === "en" ? "Apple sign-in has not been configured yet." : "Входът с Apple още не е настроен.", true
+));
 
-$("appleAuth").addEventListener("click", () => {
-  showStatus("Apple sign-in will be configured later.", true);
-});
-
-startSupabase();
+initSupabase();
