@@ -1,7 +1,13 @@
-POSSIMIND website package
+POSSIMIND - script.js replacement
 
-Files: index.html, styles.css, script.js, possimind-mark.png
+1. Open the GitHub repository webtrafficad/possimind.
+2. Open the existing script.js file.
+3. Choose Edit (pencil).
+4. Replace its entire contents with the contents of script.js from this folder.
+5. Commit the change to main.
 
-The website is a static front-end preview. The Google Play and App Store badges are marked Coming soon and are not download links yet. The Premium prices shown are $3.99 monthly and $39.99 yearly; payment processing is not connected. The early-access form is a visual preview and needs an email service/backend before collecting addresses.
-
-Upload all files together to your static hosting provider. Keep the filenames unchanged.
+Important:
+- This script expects the existing index.html element IDs used in the current project.
+- It does not configure Google OAuth provider settings in Supabase.
+- Do not put a Supabase secret/service_role key in this file.
+- Test the site after committing; if the page reports a missing element, the HTML IDs need to be aligned before using it.
