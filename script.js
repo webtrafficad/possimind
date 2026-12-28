@@ -71,6 +71,7 @@ const translations = {
 let language = "en";
 let supabaseClient = null;
 let authMode = "signup";
+let recoveryMode = false;
 
 const $ = id => document.getElementById(id);
 const authOverlay = $("authOverlay");
@@ -130,13 +131,37 @@ function setAuthMode(mode) {
   $("authTitle").textContent = isLogin ? (language === "en" ? "Welcome back" : "Отново добре дошъл") : (language === "en" ? "Create your account" : "Създай акаунт");
   $("authIntro").textContent = isLogin ? (language === "en" ? "Sign in to your POSSIMIND space." : "Влез в своето пространство POSSIMIND.") : (language === "en" ? "One account for all your possibilities." : "Един акаунт за всички твои възможности.");
   $("authSubmit").textContent = isLogin ? (language === "en" ? "Sign in" : "Вход") : (language === "en" ? "Create account" : "Създай акаунт");
+  recoveryMode = false;
   $("authConfirm").required = !isLogin;
   $("confirmWrap").hidden = isLogin;
+  $("nameFields").hidden = isLogin;
+  $("authFirstName").required = !isLogin;
+  $("authLastName").required = !isLogin;
+  $("recoveryFields").hidden = true;
+  $("authPassword").hidden = false;
+  $("authPassword").required = true;
+  $("forgotPassword").hidden = !isLogin;
   $("authPassword").autocomplete = isLogin ? "current-password" : "new-password";
   status("");
   authForm.hidden = false;
   document.querySelector(".auth-divider").hidden = false;
   document.querySelector(".auth-providers").hidden = false;
+}
+function openRecoveryMode() {
+  recoveryMode = true;
+  $("authTitle").textContent = language === "en" ? "Choose a new password" : "Задай нова парола";
+  $("authIntro").textContent = language === "en" ? "Enter and confirm your new password." : "Въведи и потвърди новата си парола.";
+  $("authForm").hidden = false;
+  $("nameFields").hidden = true;
+  $("confirmWrap").hidden = true;
+  $("authPassword").hidden = true;
+  $("authPassword").required = false;
+  $("recoveryFields").hidden = false;
+  $("forgotPassword").hidden = true;
+  $("authSubmit").textContent = language === "en" ? "Save new password" : "Запази новата парола";
+  $("authDivider").hidden = true;
+  document.querySelector(".auth-providers").hidden = true;
+  status("");
 }
 function openAuth(mode = "signup") {
   setAuthMode(mode);
@@ -180,7 +205,21 @@ function showDashboard(user) {
   $("dashUserEmail").textContent = email;
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
   $("dashAvatar").textContent = (email[0] || "P").toUpperCase();
-  $("dashGreeting").textContent = language === "bg" ? "Добре дошъл обратно" : "Welcome back";
+  const meta = user.user_metadata || {};
+  const first = meta.first_name || "";
+  const last = meta.last_name || "";
+  const full = [first, last].filter(Boolean).join(" ");
+  $("dashUserName").textContent = full || meta.display_name || (email ? email.split("@")[0] : "My account");
+  $("dashAvatar").textContent = (first[0] || email[0] || "P").toUpperCase();
+  $("dashGreeting").textContent = (language === "bg" ? "Добре дошъл, " : "Welcome, ") + (first || (email ? email.split("@")[0] : ""));
+  $("profileFirstName").value = first;
+  $("profileLastName").value = last;
+  $("profileUsername").value = meta.username || "";
+  $("profileCountry").value = meta.country || "";
+  $("profileLanguage").value = meta.preferred_language || language;
+  $("profileEmail").textContent = email;
+  $("profileCreated").textContent = user.created_at ? new Date(user.created_at).toLocaleDateString(language === "bg" ? "bg-BG" : "en-GB") : "—";
+  $("profileSummary").textContent = full || meta.display_name || email;
   document.title = "POSSIMIND — Your space";
 }
 function showPublicSite() {
@@ -204,17 +243,45 @@ async function initSupabase() {
       showDashboard(data.session.user);
     } else { showPublicSite(); }
     supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        openAuth("login");
+        openRecoveryMode();
+      }
       $("authOpen").textContent = session
         ? (language === "en" ? "Sign out" : "Изход")
         : (language === "en" ? "Sign in" : "Вход");
       if (session) showDashboard(session.user);
       else showPublicSite();
     });
-    $("dashSignOut").addEventListener("click", async () => {
-      const { error: signOutError } = await supabaseClient.auth.signOut();
-      if (signOutError) { console.error(signOutError); return; }
-      showPublicSite();
-      openAuth("login");
+    $("profileEditToggle").addEventListener("click", () => {
+      $("profileForm").hidden = !$("profileForm").hidden;
+      $("profileEditToggle").textContent = $("profileForm").hidden ? "Edit profile" : "Close";
+    });
+    $("profileForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const first_name = $("profileFirstName").value.trim();
+      const last_name = $("profileLastName").value.trim();
+      if (!first_name || !last_name) {
+        $("profileMessage").textContent = "First name and last name are required.";
+        return;
+      }
+      $("profileSave").disabled = true;
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ data: {
+          first_name, last_name,
+          display_name: `${first_name} ${last_name}`.trim(),
+          username: $("profileUsername").value.trim(),
+          country: $("profileCountry").value.trim(),
+          preferred_language: $("profileLanguage").value
+        }});
+        if (error) throw error;
+        showDashboard(data.user);
+        $("profileMessage").textContent = "Profile saved.";
+        $("profileForm").hidden = true;
+        $("profileEditToggle").textContent = "Edit profile";
+      } catch (err) {
+        $("profileMessage").textContent = err.message || "Could not save profile.";
+      } finally { $("profileSave").disabled = false; }
     });
     document.querySelectorAll(".dash-category").forEach(button => button.addEventListener("click", () => {
       const category = button.dataset.category;
@@ -235,10 +302,35 @@ if (authForm) authForm.addEventListener("submit", async e => {
   }
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
+  const firstName = $("authFirstName")?.value.trim() || "";
+  const lastName = $("authLastName")?.value.trim() || "";
   const confirm = $("authConfirm").value;
   const submit = $("authSubmit");
+  if (recoveryMode) {
+    const nextPassword = $("authNewPassword").value;
+    const nextConfirm = $("authNewPasswordConfirm").value;
+    if (nextPassword.length < 8 || nextPassword !== nextConfirm) {
+      status(language === "en" ? "Use at least 8 characters and make sure both passwords match." : "Паролата трябва да е поне 8 символа и двете полета да съвпадат.", true);
+      return;
+    }
+    submit.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.updateUser({ password: nextPassword });
+      if (error) throw error;
+      recoveryMode = false;
+      $("authNewPassword").value = $("authNewPasswordConfirm").value = "";
+      status(language === "en" ? "Password updated successfully." : "Паролата е сменена успешно.", false, true);
+      setTimeout(closeAuth, 1200);
+    } catch (err) { status(err.message || "Password update failed.", true); }
+    finally { submit.disabled = false; }
+    return;
+  }
   if (password.length < 8) {
     status(language === "en" ? "Password must contain at least 8 characters." : "Паролата трябва да е поне 8 символа.", true);
+    return;
+  }
+  if (authMode === "signup" && (!firstName || !lastName)) {
+    status(language === "en" ? "Enter your first and last name." : "Въведи собствено име и фамилия.", true);
     return;
   }
   if (authMode === "signup" && password !== confirm) {
@@ -252,7 +344,10 @@ if (authForm) authForm.addEventListener("submit", async e => {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}/` }
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+          data: { first_name: firstName, last_name: lastName, display_name: `${firstName} ${lastName}`.trim() }
+        }
       });
       if (error) throw error;
       clearAuthFields();
@@ -283,6 +378,20 @@ if (authForm) authForm.addEventListener("submit", async e => {
   }
 });
 
+$("forgotPassword").addEventListener("click", async () => {
+  if (!supabaseClient) return status(language === "en" ? "Account service is not ready." : "Услугата за акаунти не е готова.", true);
+  const email = $("authEmail").value.trim();
+  if (!email) {
+    status(language === "en" ? "Enter your email address first." : "Първо въведи имейл адреса си.", true);
+    $("authEmail").focus();
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` });
+    if (error) throw error;
+    status(language === "en" ? "Password reset link sent. Check your email, including Spam." : "Изпратихме линк за смяна на паролата. Провери имейла и папка Спам.", false, true);
+  } catch (err) { status(err.message || "Could not send reset email.", true); }
+});
 $("googleAuth").addEventListener("click", async () => {
   if (!supabaseClient) return status(language === "en" ? "Account service is not ready." : "Услугата за акаунти не е готова.", true);
   const { error } = await supabaseClient.auth.signInWithOAuth({
