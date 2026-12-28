@@ -34,7 +34,14 @@
   <main id="home">
   <section class="dashboard wrap" id="dashboard" hidden aria-label="POSSIMIND personal dashboard">
     <header class="dash-header">
-      <div class="dash-user"><span class="dash-avatar" id="dashAvatar">P</span><div><strong id="dashUserName">My account</strong><small id="dashUserEmail"></small></div></div>
+      <div class="dash-user">
+        <label class="avatar-upload" for="avatarFile" title="Change profile photo"><span class="dash-avatar" id="dashAvatar">P</span></label>
+        <input id="avatarFile" type="file" accept="image/*" hidden>
+        <div><strong id="dashUserName">My account</strong><small id="dashUserEmail"></small></div>
+      </div>
+      <div class="dash-header-tools">
+        <button class="notification-button" id="notificationsButton" type="button" aria-label="Open notifications">♧ <span id="notificationCount">0</span></button>
+      </div>
     </header>
     <div class="dash-welcome"><div class="eyebrow" data-dash="welcome">YOUR PERSONAL SPACE</div><h1><span id="dashGreeting">Welcome back</span></h1><p data-dash="question">Everything important, in one place.</p></div>
     <section class="dash-panel profile-panel" id="profile" aria-label="My profile">
@@ -169,6 +176,6 @@
   </div>
 
   <footer class="footer wrap"><a class="brand" href="#home"><img class="brand-mark brand-mark-image footer-logo" src="possimind-mark.png" alt="POSSIMIND logo"><span class="brand-word">POSSIMIND</span></a><div class="footer-stores"><span class="footer-store">▶ Google Play <small>Coming soon</small></span><span class="footer-store"><b>●</b> App Store <small>Coming soon</small></span></div><span>ONE MIND. MANY POSSIBILITIES.</span><small>© <span id="year"></span> POSSIMIND. <span data-i18n="footer">All rights reserved.</span></small></footer>
-  <script src="script.js?v=20261228-v10-authfix" defer></script>
+  <script src="script.js?v=20261228-v11-fixed" defer></script>
 </body>
 </html>
