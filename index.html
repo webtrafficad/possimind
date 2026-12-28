@@ -20,6 +20,9 @@
     </a>
     <nav class="desktop-nav">
       <a href="#features" data-i18n="navFeatures">Features</a><a href="#how" data-i18n="navHow">How it works</a><a href="#premium">Premium</a>
+      <a href="#dashboard" class="account-nav-link" data-account-nav="dashboard">Dashboard</a>
+      <a href="#profile" class="account-nav-link" data-account-nav="profile">My Profile</a>
+      <a href="#my-plan" class="account-nav-link" data-account-nav="plan">My Plan</a>
     </nav>
     <div class="top-actions">
       <button class="lang" id="langToggle" aria-label="Switch language">EN <span>⌄</span></button>
@@ -34,7 +37,7 @@
       <div class="dash-user"><span class="dash-avatar" id="dashAvatar">P</span><div><strong id="dashUserName">My account</strong><small id="dashUserEmail"></small></div></div>
     </header>
     <div class="dash-welcome"><div class="eyebrow" data-dash="welcome">YOUR PERSONAL SPACE</div><h1><span id="dashGreeting">Welcome back</span></h1><p data-dash="question">Everything important, in one place.</p></div>
-    <section class="dash-panel profile-panel" aria-label="My profile">
+    <section class="dash-panel profile-panel" id="profile" aria-label="My profile">
       <div class="dash-panel-head"><div><small>ACCOUNT</small><h2>My profile</h2></div><button class="profile-toggle" id="profileEditToggle" type="button">Edit profile</button></div>
       <form id="profileForm" class="profile-form" hidden>
         <label for="profileFirstName">First name</label><input id="profileFirstName" autocomplete="given-name" maxlength="60">
@@ -48,7 +51,7 @@
         <p class="profile-message" id="profileMessage" role="status"></p>
       </form>
       <div id="profileSummary" class="profile-summary">Your account details will appear here.</div>
-      <div class="profile-plan" aria-label="Subscription plan">
+      <div class="profile-plan" id="my-plan" aria-label="Subscription plan">
         <div class="profile-plan-copy">
           <small>YOUR PLAN</small>
           <strong id="profilePlanStatus">FREE PLAN</strong>
@@ -65,6 +68,7 @@
       <button class="dash-category weather" data-category="Weather"><span>☼</span><b>WEATHER</b><small>Forecasts & alerts</small></button>
       <button class="dash-category sport" data-category="Sport"><span>◉</span><b>SPORT</b><small>Scores & fixtures</small></button>
       <button class="dash-category life" data-category="LIFE"><span>♡</span><b>LIFE</b><small>Documents & dates</small></button>
+      <button class="dash-category charge" data-category="CHARGE"><span>⚡</span><b>CHARGE</b><small>EV charging map</small></button>
     </div>
     <div class="dash-lower">
       <article class="dash-panel"><div class="dash-panel-head"><div><small>DAILY & WORK</small><h2>Today at a glance</h2></div><span>◷</span></div><div class="dash-empty"><span>✧</span><b>Your day starts here</b><p>Your tasks and reminders will appear here as you add them.</p></div></article>
@@ -110,7 +114,7 @@
     </section>
 
     <section class="category-strip wrap" aria-label="POSSIMIND categories">
-      <div class="category"><span>✈</span>Travel</div><div class="category"><span>◷</span>Daily & Work</div><div class="category"><span>✧</span>AI Assistant</div><div class="category"><span>⌁</span>Finance</div><div class="category"><span>☼</span>Weather</div><div class="category"><span>◉</span>Sport</div><div class="category"><span>♡</span>LIFE</div>
+      <div class="category"><span>✈</span>Travel</div><div class="category"><span>◷</span>Daily & Work</div><div class="category"><span>✧</span>AI Assistant</div><div class="category"><span>⌁</span>Finance</div><div class="category"><span>☼</span>Weather</div><div class="category"><span>◉</span>Sport</div><div class="category"><span>♡</span>LIFE</div><div class="category"><span>⚡</span>CHARGE</div>
     </section>
 
     <section class="section wrap" id="features">
@@ -122,6 +126,7 @@
         <article class="feature-card"><div class="feature-icon pink">⌁</div><h3>Finance</h3><p data-i18n="financeDesc">Follow the markets and the information that matters to you.</p></article>
         <article class="feature-card"><div class="feature-icon cyan">☼</div><h3>Weather</h3><p data-i18n="weatherDesc">Check conditions and forecasts wherever life takes you.</p></article>
         <article class="feature-card"><div class="feature-icon blue">◉</div><h3>Sport</h3><p data-i18n="sportDesc">Keep up with scores, fixtures, standings and your favourites.</p></article>
+        <article class="feature-card"><div class="feature-icon cyan">⚡</div><h3>CHARGE</h3><p data-i18n="chargeDesc">Find electric vehicle charging stations on a map.</p></article>
         <article class="feature-card feature-wide"><div class="feature-icon violet">♡</div><div><h3>LIFE</h3><p data-i18n="lifeDesc">Keep important documents, dates, warranties and personal reminders close at hand.</p></div><span class="wide-glow">LIFE</span></article>
       </div>
     </section>

@@ -137,3 +137,17 @@ body.dashboard-mode #dashboard { display: block !important; }
   .profile-plan{align-items:stretch;flex-direction:column}
   .profile-upgrade{width:100%}
 }
+
+/* Signed-in account navigation */
+.account-nav-link{display:none}
+body.dashboard-mode .account-nav-link{display:inline-flex}
+body.dashboard-mode .desktop-nav a:not(.account-nav-link){display:none}
+body.dashboard-mode .desktop-nav{gap:18px}
+@media(max-width:760px){
+  body.dashboard-mode .desktop-nav.open{display:flex;flex-direction:column;align-items:stretch}
+  body.dashboard-mode .desktop-nav.open .account-nav-link{display:flex;padding:12px 14px}
+}
+
+/* CHARGE category accent */
+.dash-category.charge>span{color:#65f0b5}
+.category:has(span){flex-shrink:0}

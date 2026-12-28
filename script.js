@@ -21,6 +21,7 @@ const translations = {
     weatherDesc:"Check conditions and forecasts wherever life takes you.",
     sportDesc:"Keep up with scores, fixtures, standings and your favourites.",
     lifeDesc:"Keep important documents, dates, warranties and personal reminders close at hand.",
+    chargeDesc:"Find electric vehicle charging stations on a map.",
     howEyebrow:"SIMPLE BY DESIGN",howTitle:'Your world.<br><span>One intelligent space.</span>',
     howLead:"POSSIMIND is being designed to make everyday organisation feel simpler, more connected and more personal.",
     step1:"Bring it together",step1p:"Keep your everyday tools and information in one place.",
@@ -53,6 +54,7 @@ const translations = {
     weatherDesc:"Проверявай времето и прогнозите, където и да си.",
     sportDesc:"Следи резултати, програми, класирания и любимите си отбори.",
     lifeDesc:"Съхранявай важни документи, дати, гаранции и лични напомняния.",
+    chargeDesc:"Намери зарядни станции за електромобили на интерактивна карта.",
     howEyebrow:"СЪЗДАДЕНО ДА Е ЛЕСНО",howTitle:'Твоят свят.<br><span>Едно интелигентно място.</span>',
     howLead:"POSSIMIND се създава, за да направи ежедневната организация по-лесна, свързана и лична.",
     step1:"Събери всичко",step1p:"Дръж ежедневните си инструменти и информация на едно място.",
@@ -191,6 +193,35 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !authOverl
 $("createTab").addEventListener("click", () => setAuthMode("signup"));
 $("loginTab").addEventListener("click", () => setAuthMode("login"));
 
+
+
+function openDashboardSection(section) {
+  const dashboard = $("dashboard");
+  if (!dashboard || dashboard.hidden) return;
+  if (section === "dashboard") {
+    dashboard.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (section === "profile") {
+    $("profile").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (section === "plan") {
+    $("my-plan").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  document.querySelector(".desktop-nav")?.classList.remove("open");
+}
+
+document.querySelectorAll("[data-account-nav]").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    openDashboardSection(link.dataset.accountNav);
+  });
+});
+
+const brandLink = document.querySelector(".brand");
+if (brandLink) brandLink.addEventListener("click", event => {
+  if (document.body.classList.contains("dashboard-mode")) {
+    event.preventDefault();
+    openDashboardSection("dashboard");
+  }
+});
 
 function showDashboard(user) {
   const dashboard = $("dashboard");
