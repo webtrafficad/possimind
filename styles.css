@@ -151,3 +151,26 @@ body.dashboard-mode .desktop-nav{gap:18px}
 /* CHARGE category accent */
 .dash-category.charge>span{color:#65f0b5}
 .category:has(span){flex-shrink:0}
+
+/* Reliable mobile account navigation: Dashboard is visible for authenticated users. */
+@media(max-width:600px){
+  body.has-session .desktop-nav.open .account-nav-link{display:flex!important;align-items:center;padding:13px 14px;color:#e8edff;border:1px solid #ffffff12;border-radius:9px;background:#11182b}
+  body.has-session .desktop-nav.open a:not(.account-nav-link){display:none!important}
+  body.has-session .desktop-nav.open{display:flex!important;flex-direction:column;align-items:stretch;gap:7px}
+}
+
+/* POSSIMIND v9: language, profile photo and notification center */
+.lang-select{max-width:132px;min-height:38px;padding:7px 9px;border:1px solid rgba(85,223,234,.45);border-radius:10px;background:#0d1428;color:#eef3ff;font:600 11px "DM Sans",sans-serif;}
+.dash-header-tools{display:flex;justify-content:flex-end;width:100%;margin-bottom:8px}
+.notification-button{border:1px solid #55dfea66;border-radius:12px;background:#11182b;color:#f5f7ff;padding:9px 13px;font-size:16px;cursor:pointer}
+.notification-button span{display:inline-flex;min-width:19px;height:19px;align-items:center;justify-content:center;border-radius:20px;background:#a65cff;color:#fff;font-size:10px;font-weight:800;margin-left:4px}
+.avatar-upload{display:inline-flex;cursor:pointer;position:relative}
+.avatar-upload .dash-avatar{display:flex;align-items:center;justify-content:center;overflow:hidden;background-color:#17213a;background-size:cover;background-position:center;border:1px solid #55dfea88}
+.notifications-panel{margin:18px 0;padding:18px 20px}
+.notifications-list{display:grid;gap:9px;margin-top:12px}
+.notification-item{padding:12px 14px;border:1px solid #ffffff1b;border-radius:11px;background:#0b1224}
+.notification-item.read{opacity:.62}
+.notification-item strong{display:block;color:#f1f4ff;font-size:13px}
+.notification-item p{margin:5px 0;color:#aab4cf;font-size:12px;line-height:1.5}
+.notification-item small{color:#71809f;font-size:10px}
+@media(max-width:600px){.lang-select{max-width:96px;font-size:10px;padding:6px}.dash-header-tools{margin-bottom:4px}.notifications-panel{padding:15px}}

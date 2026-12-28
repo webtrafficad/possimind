@@ -70,7 +70,7 @@ const translations = {
   }
 };
 
-let language = "en";
+let language = localStorage.getItem("possimind-language") || "en";
 let supabaseClient = null;
 let authMode = "signup";
 let recoveryMode = false;
@@ -97,17 +97,38 @@ function clearAuthFields() {
   });
 }
 
+const localeText = {
+ en:{dashboard:"Dashboard",profile:"My profile",edit:"Edit profile",close:"Close",save:"Save profile",notifications:"Notifications",markRead:"Mark all read",noNotifications:"No notifications yet.",language:"Language",first:"First name",last:"Last name",username:"Username",country:"Country",email:"Email",created:"Account created",upload:"Change profile photo",photoError:"Photo upload failed. Check that the possimind-avatars Storage bucket exists and has owner-only policies.",notifError:"Notifications are not connected yet. Create the user_notifications table and its owner-only RLS policies in Supabase.",saved:"Profile saved."},
+ bg:{dashboard:"Табло",profile:"Моят профил",edit:"Редактирай профила",close:"Затвори",save:"Запази профила",notifications:"Известия",markRead:"Маркирай всички като прочетени",noNotifications:"Все още няма известия.",language:"Език",first:"Собствено име",last:"Фамилия",username:"Потребителско име",country:"Държава",email:"Имейл",created:"Дата на регистрация",upload:"Смени снимката",photoError:"Качването не успя. Провери дали в Supabase има Storage bucket possimind-avatars с политики само за собственика.",notifError:"Известията още не са свързани. Създай таблица user_notifications и RLS политики за собственика в Supabase.",saved:"Профилът е запазен."},
+ de:{dashboard:"Dashboard",profile:"Mein Profil",edit:"Profil bearbeiten",close:"Schließen",save:"Profil speichern",notifications:"Benachrichtigungen",markRead:"Alle als gelesen markieren",noNotifications:"Noch keine Benachrichtigungen.",language:"Sprache",first:"Vorname",last:"Nachname",username:"Benutzername",country:"Land",email:"E-Mail",created:"Konto erstellt",upload:"Profilfoto ändern",photoError:"Upload fehlgeschlagen. Storage-Bucket und Eigentümerregeln prüfen.",notifError:"Benachrichtigungen sind noch nicht verbunden.",saved:"Profil gespeichert."},
+ fr:{dashboard:"Tableau de bord",profile:"Mon profil",edit:"Modifier le profil",close:"Fermer",save:"Enregistrer",notifications:"Notifications",markRead:"Tout marquer comme lu",noNotifications:"Aucune notification.",language:"Langue",first:"Prénom",last:"Nom",username:"Nom d’utilisateur",country:"Pays",email:"E-mail",created:"Compte créé",upload:"Changer la photo",photoError:"Échec du téléversement. Vérifiez le stockage Supabase.",notifError:"Les notifications ne sont pas encore connectées.",saved:"Profil enregistré."},
+ es:{dashboard:"Panel",profile:"Mi perfil",edit:"Editar perfil",close:"Cerrar",save:"Guardar perfil",notifications:"Notificaciones",markRead:"Marcar todo como leído",noNotifications:"Aún no hay notificaciones.",language:"Idioma",first:"Nombre",last:"Apellido",username:"Usuario",country:"País",email:"Correo",created:"Cuenta creada",upload:"Cambiar foto",photoError:"Error al subir. Comprueba el almacenamiento de Supabase.",notifError:"Las notificaciones aún no están conectadas.",saved:"Perfil guardado."},
+ it:{dashboard:"Dashboard",profile:"Il mio profilo",edit:"Modifica profilo",close:"Chiudi",save:"Salva profilo",notifications:"Notifiche",markRead:"Segna tutto come letto",noNotifications:"Nessuna notifica.",language:"Lingua",first:"Nome",last:"Cognome",username:"Nome utente",country:"Paese",email:"Email",created:"Account creato",upload:"Cambia foto",photoError:"Caricamento non riuscito. Controlla lo storage Supabase.",notifError:"Le notifiche non sono ancora collegate.",saved:"Profilo salvato."},
+ pt:{dashboard:"Painel",profile:"Meu perfil",edit:"Editar perfil",close:"Fechar",save:"Guardar perfil",notifications:"Notificações",markRead:"Marcar tudo como lido",noNotifications:"Ainda não há notificações.",language:"Idioma",first:"Nome",last:"Apelido",username:"Utilizador",country:"País",email:"Email",created:"Conta criada",upload:"Alterar foto",photoError:"Falha no envio. Verifique o armazenamento Supabase.",notifError:"As notificações ainda não estão ligadas.",saved:"Perfil guardado."},
+ nl:{dashboard:"Dashboard",profile:"Mijn profiel",edit:"Profiel bewerken",close:"Sluiten",save:"Profiel opslaan",notifications:"Meldingen",markRead:"Alles als gelezen markeren",noNotifications:"Nog geen meldingen.",language:"Taal",first:"Voornaam",last:"Achternaam",username:"Gebruikersnaam",country:"Land",email:"E-mail",created:"Account aangemaakt",upload:"Profielfoto wijzigen",photoError:"Upload mislukt. Controleer Supabase-opslag.",notifError:"Meldingen zijn nog niet gekoppeld.",saved:"Profiel opgeslagen."},
+ pl:{dashboard:"Panel",profile:"Mój profil",edit:"Edytuj profil",close:"Zamknij",save:"Zapisz profil",notifications:"Powiadomienia",markRead:"Oznacz wszystko jako przeczytane",noNotifications:"Brak powiadomień.",language:"Język",first:"Imię",last:"Nazwisko",username:"Nazwa użytkownika",country:"Kraj",email:"E-mail",created:"Data utworzenia konta",upload:"Zmień zdjęcie",photoError:"Przesyłanie nie powiodło się. Sprawdź pamięć Supabase.",notifError:"Powiadomienia nie są jeszcze połączone.",saved:"Profil zapisany."},
+ ro:{dashboard:"Panou",profile:"Profilul meu",edit:"Editează profilul",close:"Închide",save:"Salvează profilul",notifications:"Notificări",markRead:"Marchează tot ca citit",noNotifications:"Nu există notificări.",language:"Limbă",first:"Prenume",last:"Nume",username:"Nume de utilizator",country:"Țară",email:"E-mail",created:"Cont creat",upload:"Schimbă fotografia",photoError:"Încărcarea a eșuat. Verifică stocarea Supabase.",notifError:"Notificările nu sunt încă conectate.",saved:"Profil salvat."},
+ tr:{dashboard:"Panel",profile:"Profilim",edit:"Profili düzenle",close:"Kapat",save:"Profili kaydet",notifications:"Bildirimler",markRead:"Tümünü okundu işaretle",noNotifications:"Henüz bildirim yok.",language:"Dil",first:"Ad",last:"Soyad",username:"Kullanıcı adı",country:"Ülke",email:"E-posta",created:"Hesap oluşturuldu",upload:"Fotoğrafı değiştir",photoError:"Yükleme başarısız. Supabase depolamasını kontrol edin.",notifError:"Bildirimler henüz bağlı değil.",saved:"Profil kaydedildi."},
+ el:{dashboard:"Πίνακας",profile:"Το προφίλ μου",edit:"Επεξεργασία προφίλ",close:"Κλείσιμο",save:"Αποθήκευση",notifications:"Ειδοποιήσεις",markRead:"Σήμανση όλων ως αναγνωσμένων",noNotifications:"Δεν υπάρχουν ειδοποιήσεις.",language:"Γλώσσα",first:"Όνομα",last:"Επώνυμο",username:"Όνομα χρήστη",country:"Χώρα",email:"Email",created:"Δημιουργία λογαριασμού",upload:"Αλλαγή φωτογραφίας",photoError:"Η μεταφόρτωση απέτυχε. Ελέγξτε το Supabase Storage.",notifError:"Οι ειδοποιήσεις δεν έχουν συνδεθεί ακόμη.",saved:"Το προφίλ αποθηκεύτηκε."},
+ zh:{dashboard:"控制面板",profile:"我的资料",edit:"编辑资料",close:"关闭",save:"保存资料",notifications:"通知",markRead:"全部标记为已读",noNotifications:"暂无通知。",language:"语言",first:"名字",last:"姓氏",username:"用户名",country:"国家",email:"电子邮件",created:"账户创建时间",upload:"更换头像",photoError:"上传失败。请检查 Supabase 存储设置。",notifError:"通知功能尚未连接。",saved:"资料已保存。"}
+};
 function setLanguage(lang) {
-  language = lang;
-  document.documentElement.lang = lang;
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.dataset.i18n;
-    if (translations[lang][key]) el.innerHTML = translations[lang][key];
-  });
-  $("langToggle").innerHTML = (lang === "en" ? "EN" : "БГ") + " <span>⌄</span>";
-  $("emailInput").placeholder = lang === "en" ? "Your email address" : "Твоят имейл адрес";
+  language = localeText[lang] ? lang : "en";
+  localStorage.setItem("possimind-language", language);
+  document.documentElement.lang = language === "zh" ? "zh-CN" : language;
+  const base = translations[language] || translations.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const key=el.dataset.i18n; if(base[key]) el.innerHTML=base[key]; });
+  const selector=$("languageSelect"); if(selector) selector.value=language;
+  const t=localeText[language];
+  const navDash=document.querySelector('[data-account-nav="dashboard"]'); if(navDash) navDash.textContent=t.dashboard;
+  const profileTitle=document.querySelector('#profile .dash-panel-head h2'); if(profileTitle) profileTitle.textContent=t.profile;
+  const edit=$("profileEditToggle"); if(edit) edit.textContent=$("profileForm").hidden?t.edit:t.close;
+  const save=$("profileSave"); if(save) save.textContent=t.save;
+  const notifTitle=document.querySelector('#notificationsPanel h2'); if(notifTitle) notifTitle.textContent=t.notifications;
+  const mark=$("markNotificationsRead"); if(mark) mark.textContent=t.markRead;
+  const email=$("emailInput"); if(email) email.placeholder=language==="bg"?"Твоят имейл адрес":"Your email address";
 }
-$("langToggle").addEventListener("click", () => setLanguage(language === "en" ? "bg" : "en"));
+$("languageSelect").addEventListener("change", e => { setLanguage(e.target.value); if(supabaseClient) supabaseClient.auth.updateUser({data:{preferred_language:e.target.value}}).catch(()=>{}); });
 
 $("menuToggle").addEventListener("click", () => {
   document.querySelector(".desktop-nav").classList.toggle("open");
@@ -195,9 +216,18 @@ $("loginTab").addEventListener("click", () => setAuthMode("login"));
 
 
 
-function openDashboardSection(section) {
+async function openDashboardSection(section) {
+  // Recover the dashboard from the saved Supabase session even if a public-page
+  // navigation or stale UI state previously hid it.
+  if (supabaseClient) {
+    const { data } = await supabaseClient.auth.getSession();
+    if (data.session) showDashboard(data.session.user);
+  }
   const dashboard = $("dashboard");
-  if (!dashboard || dashboard.hidden) return;
+  if (!dashboard || dashboard.hidden) {
+    openAuth("login");
+    return;
+  }
   if (section === "dashboard") {
     dashboard.scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (section === "profile") {
@@ -227,7 +257,7 @@ function showDashboard(user) {
   const dashboard = $("dashboard");
   if (!dashboard || !user) return;
   // #dashboard is nested inside #home; hide only public sections, never their parent.
-  document.body.classList.add("dashboard-mode");
+  document.body.classList.add("dashboard-mode", "has-session");
   document.querySelectorAll(".hero, .category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = true; });
   const footer = document.querySelector(".footer");
   if (footer) footer.hidden = true;
@@ -237,6 +267,8 @@ function showDashboard(user) {
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
   $("dashAvatar").textContent = (email[0] || "P").toUpperCase();
   const meta = user.user_metadata || {};
+  if(meta.preferred_language && localeText[meta.preferred_language]) setLanguage(meta.preferred_language);
+  renderAvatar(meta.avatar_url || "", (meta.first_name?.[0] || email[0] || "P").toUpperCase());
   const first = meta.first_name || "";
   const last = meta.last_name || "";
   const full = [first, last].filter(Boolean).join(" ");
@@ -262,12 +294,32 @@ function showDashboard(user) {
 function showPublicSite() {
   const dashboard = $("dashboard");
   if (dashboard) dashboard.hidden = true;
-  document.body.classList.remove("dashboard-mode");
+  document.body.classList.remove("dashboard-mode", "has-session");
   document.querySelectorAll(".hero, .category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = false; });
   const footer = document.querySelector(".footer");
   if (footer) footer.hidden = false;
   document.title = "POSSIMIND — One mind. Many possibilities.";
 }
+
+function renderAvatar(url, fallback) {
+  const avatar=$("dashAvatar"); if(!avatar) return;
+  if(url){ avatar.textContent=""; avatar.style.backgroundImage=`url("${url}")`; avatar.style.backgroundSize="cover"; avatar.style.backgroundPosition="center"; }
+  else { avatar.style.backgroundImage=""; avatar.textContent=fallback || "P"; }
+}
+async function loadNotifications() {
+  if(!supabaseClient) return;
+  const list=$("notificationsList"), count=$("notificationCount"), msg=$("notificationsMessage");
+  try {
+    const {data,error}=await supabaseClient.from("user_notifications").select("id,title,body,created_at,is_read").order("created_at",{ascending:false}).limit(30);
+    if(error) throw error;
+    const unread=(data||[]).filter(n=>!n.is_read).length; count.textContent=String(unread);
+    list.replaceChildren();
+    if(!data?.length){ list.textContent=localeText[language].noNotifications; return; }
+    data.forEach(n=>{const item=document.createElement("article");item.className="notification-item"+(n.is_read?" read":"");const title=document.createElement("strong");title.textContent=n.title||"POSSIMIND";const body=document.createElement("p");body.textContent=n.body||"";const date=document.createElement("small");date.textContent=n.created_at?new Date(n.created_at).toLocaleString():"";item.append(title,body,date);list.append(item);});
+  } catch(err){ count.textContent="0"; msg.textContent=localeText[language].notifError; console.warn("Notifications unavailable:",err.message); }
+}
+$("notificationsButton").addEventListener("click",()=>{const panel=$("notificationsPanel");panel.hidden=!panel.hidden;if(!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"start"});loadNotifications();}});
+$("markNotificationsRead").addEventListener("click",async()=>{if(!supabaseClient)return;try{const {error}=await supabaseClient.from("user_notifications").update({is_read:true}).eq("is_read",false);if(error)throw error;loadNotifications();}catch(err){$("notificationsMessage").textContent=localeText[language].notifError;}});
 
 async function initSupabase() {
   try {
@@ -289,6 +341,21 @@ async function initSupabase() {
         : (language === "en" ? "Sign in" : "Вход");
       if (session) showDashboard(session.user);
       else showPublicSite();
+    });
+    $("avatarFile").addEventListener("change", async e => {
+      const file=e.target.files?.[0]; if(!file) return;
+      if(!file.type.startsWith("image/") || file.size>3*1024*1024){ $("profileMessage").textContent="Choose an image under 3 MB."; e.target.value=""; return; }
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const path=`${user.id}/avatar.${ext}`;
+      try {
+        const {error:upErr}=await supabaseClient.storage.from("possimind-avatars").upload(path,file,{upsert:true,contentType:file.type}); if(upErr) throw upErr;
+        const {data:pub}=supabaseClient.storage.from("possimind-avatars").getPublicUrl(path);
+        const avatar_url=pub.publicUrl+`?v=${Date.now()}`;
+        const {data,error}=await supabaseClient.auth.updateUser({data:{avatar_url}}); if(error) throw error;
+        renderAvatar(avatar_url,"P"); $("profileMessage").textContent="Profile photo updated.";
+      } catch(err){ $("profileMessage").textContent=localeText[language].photoError; console.error(err); }
+      e.target.value="";
     });
     $("profileEditToggle").addEventListener("click", () => {
       $("profileForm").hidden = !$("profileForm").hidden;
@@ -313,7 +380,7 @@ async function initSupabase() {
         }});
         if (error) throw error;
         showDashboard(data.user);
-        $("profileMessage").textContent = "Profile saved.";
+        $("profileMessage").textContent = localeText[language].saved;
         $("profileForm").hidden = true;
         $("profileEditToggle").textContent = "Edit profile";
       } catch (err) {
@@ -324,6 +391,8 @@ async function initSupabase() {
       const category = button.dataset.category;
       alert(language === "bg" ? category + " ще бъде активирана в следващия етап." : category + " will be connected in the next stage.");
     }));
+    setLanguage(language);
+    loadNotifications();
     console.info("POSSIMIND Supabase client initialized.");
   } catch (err) {
     console.error("Supabase initialization failed:", err);
@@ -458,4 +527,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+setLanguage(language);
 initSupabase();
