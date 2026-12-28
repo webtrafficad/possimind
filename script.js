@@ -77,11 +77,21 @@ const authOverlay = $("authOverlay");
 const authForm = $("authForm");
 const authStatus = $("authStatus");
 
-function status(message, isError = false) {
+function status(message, isError = false, success = false) {
   if (!authStatus) return;
   authStatus.textContent = message;
-  authStatus.style.color = isError ? "#ff7777" : "";
+  authStatus.classList.toggle("is-error", Boolean(isError));
+  authStatus.classList.toggle("is-success", Boolean(success));
+  authStatus.hidden = !message;
+  authStatus.setAttribute("role", "status");
   authStatus.setAttribute("aria-live", "polite");
+}
+
+function clearAuthFields() {
+  ["authEmail", "authPassword", "authConfirm"].forEach(id => {
+    const field = $(id);
+    if (field) field.value = "";
+  });
 }
 
 function setLanguage(lang) {
@@ -124,6 +134,9 @@ function setAuthMode(mode) {
   $("confirmWrap").hidden = isLogin;
   $("authPassword").autocomplete = isLogin ? "current-password" : "new-password";
   status("");
+  authForm.hidden = false;
+  document.querySelector(".auth-divider").hidden = false;
+  document.querySelector(".auth-providers").hidden = false;
 }
 function openAuth(mode = "signup") {
   setAuthMode(mode);
@@ -156,7 +169,7 @@ $("loginTab").addEventListener("click", () => setAuthMode("login"));
 async function initSupabase() {
   try {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-    supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+    supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
     if (data.session) $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
@@ -194,18 +207,29 @@ if (authForm) authForm.addEventListener("submit", async e => {
   status(language === "en" ? "Please wait..." : "Изчакай...");
   try {
     if (authMode === "signup") {
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/` }
+      });
       if (error) throw error;
+      clearAuthFields();
       if (data.session) {
-        status(language === "en" ? "Account created. You are signed in." : "Акаунтът е създаден. Вече си влязъл.");
+        status(language === "en" ? "Your account is ready. You are signed in." : "Акаунтът ти е готов. Вече си влязъл.", false, true);
         $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
       } else {
-        status(language === "en" ? "Registration received. Check your email to confirm the account." : "Регистрацията е приета. Провери имейла си за потвърждение.");
+        status(language === "en"
+          ? "Registration received. Open the confirmation email sent to your address, then follow its link to return to POSSIMIND. If you do not see it, check Spam."
+          : "Регистрацията е приета. Отвори имейла за потвърждение и натисни линка, за да се върнеш в POSSIMIND. Ако не го виждаш, провери и папка Спам.", false, true);
+        authForm.hidden = true;
+        document.querySelector(".auth-divider").hidden = true;
+        document.querySelector(".auth-providers").hidden = true;
       }
     } else {
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      status(language === "en" ? "Welcome back. You are signed in." : "Добре дошъл обратно. Вече си влязъл.");
+      clearAuthFields();
+      status(language === "en" ? "Welcome back. You are signed in." : "Добре дошъл обратно. Вече си влязъл.", false, true);
       $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
       setTimeout(closeAuth, 1000);
     }
@@ -227,5 +251,13 @@ $("googleAuth").addEventListener("click", async () => {
 $("appleAuth").addEventListener("click", () => status(
   language === "en" ? "Apple sign-in has not been configured yet." : "Входът с Apple още не е настроен.", true
 ));
+
+// Surface Supabase confirmation-link errors instead of leaving a blank or confusing page.
+const authParams = new URLSearchParams(window.location.search);
+const authError = authParams.get("error_description") || authParams.get("error");
+if (authError) {
+  openAuth("login");
+  status(authError, true);
+}
 
 initSupabase();
