@@ -166,18 +166,55 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !authOverl
 $("createTab").addEventListener("click", () => setAuthMode("signup"));
 $("loginTab").addEventListener("click", () => setAuthMode("login"));
 
+
+function showDashboard(user) {
+  const dashboard = $("dashboard");
+  if (!dashboard || !user) return;
+  $("home").hidden = true;
+  document.querySelectorAll(".category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = true; });
+  dashboard.hidden = false;
+  const email = user.email || "";
+  $("dashUserEmail").textContent = email;
+  $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
+  $("dashAvatar").textContent = (email[0] || "P").toUpperCase();
+  $("dashGreeting").textContent = language === "bg" ? "Добре дошъл обратно" : "Welcome back";
+  document.title = "POSSIMIND — Your space";
+}
+function showPublicSite() {
+  const dashboard = $("dashboard");
+  if (dashboard) dashboard.hidden = true;
+  const home = $("home"); if (home) home.hidden = false;
+  document.querySelectorAll(".category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = false; });
+  document.title = "POSSIMIND — One mind. Many possibilities.";
+}
+
 async function initSupabase() {
   try {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
-    if (data.session) $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
+    if (data.session) {
+      $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
+      showDashboard(data.session.user);
+    } else { showPublicSite(); }
+    supabaseClient.auth.onAuthStateChange((event, session) => {
       $("authOpen").textContent = session
         ? (language === "en" ? "Sign out" : "Изход")
         : (language === "en" ? "Sign in" : "Вход");
+      if (session) showDashboard(session.user);
+      else showPublicSite();
     });
+    $("dashSignOut").addEventListener("click", async () => {
+      const { error: signOutError } = await supabaseClient.auth.signOut();
+      if (signOutError) { console.error(signOutError); return; }
+      showPublicSite();
+      openAuth("login");
+    });
+    document.querySelectorAll(".dash-category").forEach(button => button.addEventListener("click", () => {
+      const category = button.dataset.category;
+      alert(language === "bg" ? category + " ще бъде активирана в следващия етап." : category + " will be connected in the next stage.");
+    }));
     console.info("POSSIMIND Supabase client initialized.");
   } catch (err) {
     console.error("Supabase initialization failed:", err);
@@ -231,7 +268,8 @@ if (authForm) authForm.addEventListener("submit", async e => {
       clearAuthFields();
       status(language === "en" ? "Welcome back. You are signed in." : "Добре дошъл обратно. Вече си влязъл.", false, true);
       $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
-      setTimeout(closeAuth, 1000);
+      showDashboard((await supabaseClient.auth.getUser()).data.user);
+      setTimeout(closeAuth, 500);
     }
   } catch (err) {
     status(err.message || (language === "en" ? "Authentication failed." : "Грешка при удостоверяване."), true);
