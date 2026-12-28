@@ -72,6 +72,7 @@ const translations = {
 
 let language = localStorage.getItem("possimind-language") || "en";
 let supabaseClient = null;
+let supabaseInitError = null;
 let authMode = "signup";
 let recoveryMode = false;
 
@@ -206,7 +207,7 @@ $("authOpen").addEventListener("click", async () => {
       return;
     }
   }
-  openAuth("signup");
+  openAuth("login");
 });
 $("authClose").addEventListener("click", closeAuth);
 authOverlay.addEventListener("click", e => { if (e.target === authOverlay) closeAuth(); });
@@ -395,15 +396,17 @@ async function initSupabase() {
     loadNotifications();
     console.info("POSSIMIND Supabase client initialized.");
   } catch (err) {
+    supabaseInitError = err;
     console.error("Supabase initialization failed:", err);
     status((language === "en" ? "Account connection failed: " : "Неуспешна връзка с акаунтите: ") + (err?.message || "network/CDN error"), true);
   }
 }
 
-if (authForm) authForm.addEventListener("submit", async e => {
-  e.preventDefault();
+async function handleAuthSubmit(e) {
+  if (e) e.preventDefault();
   if (!supabaseClient) {
-    status(language === "en" ? "Account service is not ready. Refresh and try again." : "Услугата за акаунти не е готова. Презареди и опитай отново.", true);
+    const detail = supabaseInitError?.message ? ` (${supabaseInitError.message})` : "";
+    status((language === "en" ? "Account service is still loading or unavailable. Refresh the page and try again." : "Услугата за акаунти още се зарежда или не е достъпна. Презареди страницата и опитай отново.") + detail, true);
     return;
   }
   const email = $("authEmail").value.trim();
@@ -482,7 +485,18 @@ if (authForm) authForm.addEventListener("submit", async e => {
   } finally {
     submit.disabled = false;
   }
-});
+}
+
+// Bind both form submission (keyboard) and a direct button action (mobile Safari).
+if (authForm) authForm.addEventListener("submit", handleAuthSubmit);
+const authSubmitButton = $("authSubmit");
+if (authSubmitButton) {
+  authSubmitButton.type = "button";
+  authSubmitButton.addEventListener("click", () => {
+    if (authForm && typeof authForm.reportValidity === "function" && !authForm.reportValidity()) return;
+    handleAuthSubmit();
+  });
+}
 
 $("forgotPassword").addEventListener("click", async () => {
   if (!supabaseClient) return status(language === "en" ? "Account service is not ready." : "Услугата за акаунти не е готова.", true);
