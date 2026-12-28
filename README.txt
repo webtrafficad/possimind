@@ -1,13 +1,9 @@
-POSSIMIND - script.js replacement
+POSSIMIND consolidated website build
 
-1. Open the GitHub repository webtrafficad/possimind.
-2. Open the existing script.js file.
-3. Choose Edit (pencil).
-4. Replace its entire contents with the contents of script.js from this folder.
-5. Commit the change to main.
+Files: index.html, styles.css, script.js
 
-Important:
-- This script expects the existing index.html element IDs used in the current project.
-- It does not configure Google OAuth provider settings in Supabase.
-- Do not put a Supabase secret/service_role key in this file.
-- Test the site after committing; if the page reports a missing element, the HTML IDs need to be aligned before using it.
+Deployment: replace the three matching files in the root of the existing GitHub repository (main branch). Keep possimind-mark.png unchanged. Do not upload or run SQL. The existing Supabase project, users, database, Storage bucket and Auth settings are not changed by this package.
+
+Included prototype data modules: Open-Meteo weather, OpenStreetMap/Overpass EV charging station map, and CoinPaprika crypto market inside FINANCE. These public endpoints are subject to provider terms, availability and rate limits. Verify commercial-use permissions and production limits before enabling paid Premium access.
+
+Google OAuth and Apple sign-in are not configured by this package. No payment processing is enabled. Some categories are dashboard placeholders until their backend services are connected.

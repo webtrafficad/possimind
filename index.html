@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -43,7 +44,7 @@
         <button class="notification-button" id="notificationsButton" type="button" aria-label="Open notifications">♧ <span id="notificationCount">0</span></button>
       </div>
     </header>
-    <div class="dash-welcome"><div class="eyebrow" data-dash="welcome">YOUR PERSONAL SPACE</div><h1><span id="dashGreeting">Welcome back</span></h1><p data-dash="question">Everything important, in one place.</p></div>
+    <div class="dash-welcome"><div class="eyebrow" data-dash-i18n="personalSpace">YOUR PERSONAL SPACE</div><h1><span id="dashGreeting">Welcome back</span></h1><p data-dash-i18n="dashQuestion">Everything important, in one place.</p></div>
     <section class="dash-panel profile-panel" id="profile" aria-label="My profile">
       <div class="dash-panel-head"><div><small>ACCOUNT</small><h2>My profile</h2></div><button class="profile-toggle" id="profileEditToggle" type="button">Edit profile</button></div>
       <form id="profileForm" class="profile-form" hidden>
@@ -69,15 +70,42 @@
     </section>
     <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
     <div class="dash-grid" id="dashCategories">
-      <button class="dash-category travel" data-category="Travel"><span>✈</span><b>TRAVEL</b><small>Trips & bookings</small></button>
-      <button class="dash-category daily" data-category="Daily & Work"><span>◷</span><b>DAILY & WORK</b><small>Tasks & reminders</small></button>
-      <button class="dash-category ai" data-category="AI Assistant"><span>✧</span><b>AI ASSISTANT</b><small>Ideas & answers</small></button>
-      <button class="dash-category finance" data-category="Finance"><span>⌁</span><b>FINANCE</b><small>Markets & updates</small></button>
-      <button class="dash-category weather" data-category="Weather"><span>☼</span><b>WEATHER</b><small>Forecasts & alerts</small></button>
-      <button class="dash-category sport" data-category="Sport"><span>◉</span><b>SPORT</b><small>Scores & fixtures</small></button>
-      <button class="dash-category life" data-category="LIFE"><span>♡</span><b>LIFE</b><small>Documents & dates</small></button>
-      <button class="dash-category charge" data-category="CHARGE"><span>⚡</span><b>CHARGE</b><small>EV charging map</small></button>
+      <button class="dash-category travel" data-category="Travel"><span>✈</span><b data-dash-i18n="travel">TRAVEL</b><small data-dash-i18n="travelSub">Trips & bookings</small></button>
+      <button class="dash-category daily" data-category="Daily & Work"><span>◷</span><b data-dash-i18n="daily">DAILY & WORK</b><small data-dash-i18n="dailySub">Tasks & reminders</small></button>
+      <button class="dash-category ai" data-category="AI Assistant"><span>✧</span><b data-dash-i18n="ai">AI ASSISTANT</b><small data-dash-i18n="aiSub">Ideas & answers</small></button>
+      <button class="dash-category finance" data-category="Finance"><span>⌁</span><b data-dash-i18n="finance">FINANCE</b><small data-dash-i18n="financeSub">Markets & updates</small></button>
+      <button class="dash-category weather" data-category="Weather"><span>☼</span><b data-dash-i18n="weather">WEATHER</b><small data-dash-i18n="weatherSub">Forecasts & alerts</small></button>
+      <button class="dash-category sport" data-category="Sport"><span>◉</span><b data-dash-i18n="sport">SPORT</b><small data-dash-i18n="sportSub">Scores & fixtures</small></button>
+      <button class="dash-category life" data-category="LIFE"><span>♡</span><b data-dash-i18n="life">LIFE</b><small data-dash-i18n="lifeSub">Documents & dates</small></button>
+      <button class="dash-category charge" data-category="CHARGE"><span>⚡</span><b data-dash-i18n="charge">CHARGE</b><small data-dash-i18n="chargeSub">EV charging map</small></button>
     </div>
+    <section class="service-modules" id="serviceModules" hidden aria-live="polite">
+      <article class="dash-panel service-panel" id="weatherModule" hidden>
+        <div class="dash-panel-head"><div><small>WEATHER</small><h2>Global weather</h2></div><span>☼</span></div>
+        <form class="service-search" id="weatherForm"><input id="weatherCity" type="search" placeholder="Enter a city" aria-label="City"><button class="button button-primary" type="submit">Search</button><button class="profile-toggle" id="weatherLocate" type="button">My location</button></form>
+        <div id="weatherResult" class="service-result"><p>Search for a city or use your location to load the forecast.</p></div>
+        <small class="data-credit">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Prototype / non-commercial use only.</small>
+      </article>
+      <article class="dash-panel service-panel" id="chargeModule" hidden>
+        <div class="dash-panel-head"><div><small>CHARGE</small><h2>EV charging stations</h2></div><span>⚡</span></div>
+        <div class="service-search"><button class="button button-primary" id="chargeLocate" type="button">Find stations near me</button><span id="chargeStatus" class="service-hint">Location permission is requested only when you press the button.</span></div>
+        <div id="chargeMap" class="charge-map" role="application" aria-label="Map of electric vehicle charging stations"></div>
+        <div id="chargeList" class="service-result"><p>Press the button to find nearby charging stations.</p></div>
+        <small class="data-credit">Station data via <a href="https://overpass.private.coffee/" target="_blank" rel="noopener">Overpass</a>; map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Availability and prices are not provided.</small>
+      </article>
+      <article class="dash-panel service-panel" id="travelModule" hidden><div class="dash-panel-head"><div><small>TRAVEL</small><h2 data-dash-i18n="travel">Travel</h2></div><span>✈</span></div><p data-dash-i18n="travelInfo">Your travel workspace will bring trips, reservations and plans together here. Booking connections are not active yet.</p></article>
+      <article class="dash-panel service-panel" id="dailyModule" hidden><div class="dash-panel-head"><div><small>DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div><p data-dash-i18n="dailyInfo">Tasks, meetings and reminders will be managed here. The task and reminder tools are not connected yet.</p></article>
+      <article class="dash-panel service-panel" id="aiModule" hidden><div class="dash-panel-head"><div><small>AI ASSISTANT</small><h2 data-dash-i18n="ai">AI Assistant</h2></div><span>✧</span></div><p data-dash-i18n="aiInfo">Your AI workspace will appear here. The assistant service is not connected yet.</p></article>
+      <article class="dash-panel service-panel" id="sportModule" hidden><div class="dash-panel-head"><div><small>SPORT</small><h2 data-dash-i18n="sport">Sport</h2></div><span>◉</span></div><p data-dash-i18n="sportInfo">Scores, fixtures and standings will be shown here when the sports data connection is added.</p></article>
+      <article class="dash-panel service-panel" id="lifeModule" hidden><div class="dash-panel-head"><div><small>LIFE</small><h2 data-dash-i18n="life">Life</h2></div><span>♡</span></div><p data-dash-i18n="lifeInfo">Your personal space for documents, deadlines, warranties and subscriptions will be built here. Document storage is not active yet.</p></article>
+      <article class="dash-panel service-panel" id="cryptoModule" hidden>
+        <div class="dash-panel-head"><div><small>FINANCE · CRYPTO</small><h2>Cryptocurrency market</h2></div><span>₿</span></div>
+        <form class="service-search" id="cryptoForm"><input id="cryptoSearch" type="search" placeholder="Search cryptocurrency" aria-label="Search cryptocurrency"><button class="button button-primary" type="submit">Search</button><button class="profile-toggle" id="cryptoReset" type="button">Top 15</button></form>
+        <div id="cryptoStatus" class="service-hint">Loading market data…</div>
+        <div class="crypto-table-wrap"><table class="crypto-table"><thead><tr><th>#</th><th>Asset</th><th>Price (USD)</th><th>24h</th><th>Market cap</th></tr></thead><tbody id="cryptoRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+        <small class="data-credit">Market data by <a href="https://coinpaprika.com/" target="_blank" rel="noopener">CoinPaprika</a> · Public API prototype; subject to provider terms and rate limits.</small>
+      </article>
+    </section>
     <div class="dash-lower">
       <article class="dash-panel"><div class="dash-panel-head"><div><small>DAILY & WORK</small><h2>Today at a glance</h2></div><span>◷</span></div><div class="dash-empty"><span>✧</span><b>Your day starts here</b><p>Your tasks and reminders will appear here as you add them.</p></div></article>
       <article class="dash-panel"><div class="dash-panel-head"><div><small>YOUR ACTIVITY</small><h2>Recently opened</h2></div><span>⌁</span></div><div class="dash-empty"><span>◇</span><b>Your space is ready</b><p>Your recent activity will appear here.</p></div></article>
@@ -176,6 +204,7 @@
   </div>
 
   <footer class="footer wrap"><a class="brand" href="#home"><img class="brand-mark brand-mark-image footer-logo" src="possimind-mark.png" alt="POSSIMIND logo"><span class="brand-word">POSSIMIND</span></a><div class="footer-stores"><span class="footer-store">▶ Google Play <small>Coming soon</small></span><span class="footer-store"><b>●</b> App Store <small>Coming soon</small></span></div><span>ONE MIND. MANY POSSIBILITIES.</span><small>© <span id="year"></span> POSSIMIND. <span data-i18n="footer">All rights reserved.</span></small></footer>
-  <script src="script.js?v=20261228-v11-fixed" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <script src="script.js?v=20261228-public-api-prototype" defer></script>
 </body>
 </html>

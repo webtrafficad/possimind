@@ -174,3 +174,22 @@ body.dashboard-mode .desktop-nav{gap:18px}
 .notification-item p{margin:5px 0;color:#aab4cf;font-size:12px;line-height:1.5}
 .notification-item small{color:#71809f;font-size:10px}
 @media(max-width:600px){.lang-select{max-width:96px;font-size:10px;padding:6px}.dash-header-tools{margin-bottom:4px}.notifications-panel{padding:15px}}
+
+/* Public API prototype modules: Weather, EV charging and Crypto */
+.service-modules{display:grid;gap:14px;margin-top:18px;scroll-margin-top:24px}
+.service-panel{min-height:0}
+.service-search{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.service-search input{flex:1;min-width:150px;height:44px;padding:0 13px;border:1px solid #606d9a66;border-radius:10px;background:#090e20;color:#fff;font:13px "DM Sans";outline:none}
+.service-search input:focus{border-color:var(--cyan)}
+.service-search .button{min-height:42px;padding:10px 16px}
+.service-hint,.data-credit{display:block;color:#8f98b5;font-size:10px;line-height:1.6}
+.data-credit{margin-top:14px}.data-credit a{color:#65e4f0}
+.service-result{margin-top:12px;color:#dfe4f7;font-size:12px;line-height:1.6}
+.weather-current{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:20px;border:1px solid #ffffff16;border-radius:14px;background:linear-gradient(120deg,#13243a,#11152b)}
+.weather-current>div:first-child{display:grid;gap:5px}.weather-current small,.weather-current span{color:#aab5d0;font-size:11px}.weather-current strong{font:600 44px "Space Grotesk";color:#62e8f1}.weather-facts{display:grid;gap:7px;color:#dce4f7;font-size:11px}
+.forecast-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
+.forecast-day{display:grid;gap:6px;padding:12px 9px;border:1px solid #ffffff14;border-radius:11px;background:#0b1122}.forecast-day b{color:#6be5f1;text-transform:capitalize;font-size:10px}.forecast-day strong{font-size:11px}.forecast-day small{font-size:9px;color:#929db9}
+.charge-map{height:360px;width:100%;margin:14px 0;border:1px solid #ffffff20;border-radius:13px;overflow:hidden;background:#10172a;z-index:1}
+.station-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.station-item{display:grid;gap:5px;padding:12px;border:1px solid #ffffff14;border-radius:10px;background:#0c1224}.station-item b{font-size:11px}.station-item small{font-size:9px;color:#929db9}.station-item a{font-size:10px;color:#64e5f1;text-decoration:none}
+.crypto-table-wrap{overflow-x:auto;border:1px solid #ffffff14;border-radius:12px}.crypto-table{width:100%;border-collapse:collapse;min-width:560px;font-size:11px}.crypto-table th,.crypto-table td{padding:12px 10px;text-align:right;border-bottom:1px solid #ffffff10;white-space:nowrap}.crypto-table th{color:#8f9ab9;font-size:9px;letter-spacing:.08em}.crypto-table th:nth-child(2),.crypto-table td:nth-child(2){text-align:left}.crypto-table td b,.crypto-table td small{display:block}.crypto-table td small{font-size:9px;color:#8f98b5;margin-top:3px}.crypto-table tr:last-child td{border-bottom:0}.crypto-table .positive{color:#62e6b2}.crypto-table .negative{color:#ff879d}
+@media(max-width:700px){.forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weather-current{align-items:flex-start;flex-direction:column}.weather-facts{grid-template-columns:1fr 1fr}.station-list{grid-template-columns:1fr}.charge-map{height:310px}.service-search>*{flex:1}.service-search .profile-toggle{min-height:42px}}

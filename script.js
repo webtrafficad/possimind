@@ -125,6 +125,22 @@ const localeText = {
  el:{dashboard:"Πίνακας",profile:"Το προφίλ μου",edit:"Επεξεργασία προφίλ",close:"Κλείσιμο",save:"Αποθήκευση",notifications:"Ειδοποιήσεις",markRead:"Σήμανση όλων ως αναγνωσμένων",noNotifications:"Δεν υπάρχουν ειδοποιήσεις.",language:"Γλώσσα",first:"Όνομα",last:"Επώνυμο",username:"Όνομα χρήστη",country:"Χώρα",email:"Email",created:"Δημιουργία λογαριασμού",upload:"Αλλαγή φωτογραφίας",photoError:"Η μεταφόρτωση απέτυχε. Ελέγξτε το Supabase Storage.",notifError:"Οι ειδοποιήσεις δεν έχουν συνδεθεί ακόμη.",saved:"Το προφίλ αποθηκεύτηκε."},
  zh:{dashboard:"控制面板",profile:"我的资料",edit:"编辑资料",close:"关闭",save:"保存资料",notifications:"通知",markRead:"全部标记为已读",noNotifications:"暂无通知。",language:"语言",first:"名字",last:"姓氏",username:"用户名",country:"国家",email:"电子邮件",created:"账户创建时间",upload:"更换头像",photoError:"上传失败。请检查 Supabase 存储设置。",notifError:"通知功能尚未连接。",saved:"资料已保存。"}
 };
+const dashTranslations = {
+ en:{personalSpace:"YOUR PERSONAL SPACE",dashQuestion:"Everything important, in one place.",travel:"TRAVEL",travelSub:"Trips & bookings",daily:"DAILY & WORK",dailySub:"Tasks & reminders",ai:"AI ASSISTANT",aiSub:"Ideas & answers",finance:"FINANCE",financeSub:"Markets & updates",weather:"WEATHER",weatherSub:"Forecasts & alerts",sport:"SPORT",sportSub:"Scores & fixtures",life:"LIFE",lifeSub:"Documents & dates",charge:"CHARGE",chargeSub:"EV charging map",travelInfo:"Your travel workspace will bring trips, reservations and plans together here. Booking connections are not active yet.",dailyInfo:"Tasks, meetings and reminders will be managed here. The task and reminder tools are not connected yet.",aiInfo:"Your AI workspace will appear here. The assistant service is not connected yet.",sportInfo:"Scores, fixtures and standings will be shown here when the sports data connection is added.",lifeInfo:"Your personal space for documents, deadlines, warranties and subscriptions will be built here. Document storage is not active yet."},
+ bg:{personalSpace:"ТВОЕТО ЛИЧНО ПРОСТРАНСТВО",dashQuestion:"Всичко важно – на едно място.",travel:"ПЪТУВАНИЯ",travelSub:"Пътувания и резервации",daily:"ДЕН И РАБОТА",dailySub:"Задачи и напомняния",ai:"AI АСИСТЕНТ",aiSub:"Идеи и отговори",finance:"ФИНАНСИ",financeSub:"Пазари и информация",weather:"ВРЕМЕ",weatherSub:"Прогнози и известия",sport:"СПОРТ",sportSub:"Резултати и програма",life:"ЖИВОТ",lifeSub:"Документи и срокове",charge:"ЗАРЕЖДАНЕ",chargeSub:"Карта за електромобили",travelInfo:"Тук ще съберем пътуванията, резервациите и плановете ти. Връзките за резервации още не са активни.",dailyInfo:"Тук ще управляваш задачи, срещи и напомняния. Инструментите още не са свързани.",aiInfo:"Твоето AI пространство ще бъде тук. Услугата на асистента още не е свързана.",sportInfo:"Тук ще се показват резултати, програма и класирания след добавяне на спортна връзка.",lifeInfo:"Тук ще бъде личното място за документи, срокове, гаранции и абонаменти. Съхранението на документи още не е активно."},
+ de:{personalSpace:"DEIN PERSÖNLICHER BEREICH",dashQuestion:"Alles Wichtige an einem Ort.",travel:"REISEN",travelSub:"Reisen & Buchungen",daily:"ALLTAG & ARBEIT",dailySub:"Aufgaben & Erinnerungen",ai:"KI-ASSISTENT",aiSub:"Ideen & Antworten",finance:"FINANZEN",financeSub:"Märkte & Updates",weather:"WETTER",weatherSub:"Vorhersagen & Hinweise",sport:"SPORT",sportSub:"Ergebnisse & Spielplan",life:"LEBEN",lifeSub:"Dokumente & Termine",charge:"LADEN",chargeSub:"Karte für E-Autos",travelInfo:"Hier werden Reisen, Reservierungen und Pläne gesammelt. Buchungsdienste sind noch nicht verbunden.",dailyInfo:"Aufgaben, Termine und Erinnerungen werden hier verwaltet. Die Funktionen sind noch nicht verbunden.",aiInfo:"Dein KI-Bereich erscheint hier. Der Assistent ist noch nicht verbunden.",sportInfo:"Ergebnisse, Spielpläne und Tabellen erscheinen nach Verbindung der Sportdaten.",lifeInfo:"Hier entsteht dein persönlicher Bereich für Dokumente, Fristen, Garantien und Abonnements."},
+ fr:{personalSpace:"TON ESPACE PERSONNEL",dashQuestion:"Tout ce qui compte, au même endroit.",travel:"VOYAGES",travelSub:"Voyages et réservations",daily:"QUOTIDIEN & TRAVAIL",dailySub:"Tâches et rappels",ai:"ASSISTANT IA",aiSub:"Idées et réponses",finance:"FINANCE",financeSub:"Marchés et actualités",weather:"MÉTÉO",weatherSub:"Prévisions et alertes",sport:"SPORT",sportSub:"Scores et calendriers",life:"VIE",lifeSub:"Documents et échéances",charge:"RECHARGE",chargeSub:"Carte des bornes",travelInfo:"Tes voyages, réservations et projets seront réunis ici. Les réservations ne sont pas encore connectées.",dailyInfo:"Les tâches, réunions et rappels seront gérés ici. Ces outils ne sont pas encore connectés.",aiInfo:"Ton espace IA apparaîtra ici. Le service assistant n’est pas encore connecté.",sportInfo:"Les scores, calendriers et classements seront affichés après connexion des données sportives.",lifeInfo:"Ton espace personnel pour les documents, échéances, garanties et abonnements sera créé ici."},
+ es:{personalSpace:"TU ESPACIO PERSONAL",dashQuestion:"Todo lo importante, en un solo lugar.",travel:"VIAJES",travelSub:"Viajes y reservas",daily:"DÍA Y TRABAJO",dailySub:"Tareas y recordatorios",ai:"ASISTENTE IA",aiSub:"Ideas y respuestas",finance:"FINANZAS",financeSub:"Mercados y novedades",weather:"TIEMPO",weatherSub:"Previsiones y alertas",sport:"DEPORTE",sportSub:"Resultados y calendario",life:"VIDA",lifeSub:"Documentos y fechas",charge:"RECARGA",chargeSub:"Mapa de carga EV",travelInfo:"Aquí reuniremos viajes, reservas y planes. Las conexiones de reserva aún no están activas.",dailyInfo:"Aquí gestionarás tareas, reuniones y recordatorios. Las herramientas aún no están conectadas.",aiInfo:"Tu espacio de IA aparecerá aquí. El asistente aún no está conectado.",sportInfo:"Los resultados, partidos y clasificaciones aparecerán al conectar los datos deportivos.",lifeInfo:"Aquí estará tu espacio para documentos, plazos, garantías y suscripciones."},
+ it:{personalSpace:"IL TUO SPAZIO PERSONALE",dashQuestion:"Tutto ciò che conta, in un unico posto.",travel:"VIAGGI",travelSub:"Viaggi e prenotazioni",daily:"QUOTIDIANO E LAVORO",dailySub:"Attività e promemoria",ai:"ASSISTENTE IA",aiSub:"Idee e risposte",finance:"FINANZA",financeSub:"Mercati e aggiornamenti",weather:"METEO",weatherSub:"Previsioni e avvisi",sport:"SPORT",sportSub:"Risultati e calendario",life:"VITA",lifeSub:"Documenti e scadenze",charge:"RICARICA",chargeSub:"Mappa ricarica EV",travelInfo:"Qui riuniremo viaggi, prenotazioni e programmi. Le prenotazioni non sono ancora collegate.",dailyInfo:"Qui gestirai attività, riunioni e promemoria. Gli strumenti non sono ancora collegati.",aiInfo:"Il tuo spazio IA apparirà qui. L’assistente non è ancora collegato.",sportInfo:"Risultati, partite e classifiche saranno mostrati dopo il collegamento dei dati sportivi.",lifeInfo:"Qui sarà disponibile il tuo spazio per documenti, scadenze, garanzie e abbonamenti."},
+ pt:{personalSpace:"O TEU ESPAÇO PESSOAL",dashQuestion:"Tudo o que importa, num só lugar.",travel:"VIAGENS",travelSub:"Viagens e reservas",daily:"DIA A DIA E TRABALHO",dailySub:"Tarefas e lembretes",ai:"ASSISTENTE IA",aiSub:"Ideias e respostas",finance:"FINANÇAS",financeSub:"Mercados e atualizações",weather:"TEMPO",weatherSub:"Previsões e alertas",sport:"DESPORTO",sportSub:"Resultados e calendário",life:"VIDA",lifeSub:"Documentos e datas",charge:"CARREGAMENTO",chargeSub:"Mapa de carregamento EV",travelInfo:"Aqui vamos reunir viagens, reservas e planos. As ligações de reservas ainda não estão ativas.",dailyInfo:"Aqui serão geridas tarefas, reuniões e lembretes. As ferramentas ainda não estão ligadas.",aiInfo:"O teu espaço de IA ficará aqui. O assistente ainda não está ligado.",sportInfo:"Resultados, jogos e classificações serão apresentados após ligar os dados desportivos.",lifeInfo:"Aqui ficará o teu espaço para documentos, prazos, garantias e subscrições."},
+ nl:{personalSpace:"JOUW PERSOONLIJKE RUIMTE",dashQuestion:"Alles wat belangrijk is, op één plek.",travel:"REIZEN",travelSub:"Reizen en boekingen",daily:"DAGELIJKS & WERK",dailySub:"Taken en herinneringen",ai:"AI-ASSISTENT",aiSub:"Ideeën en antwoorden",finance:"FINANCIËN",financeSub:"Markten en updates",weather:"WEER",weatherSub:"Verwachtingen en meldingen",sport:"SPORT",sportSub:"Scores en speelschema",life:"LEVEN",lifeSub:"Documenten en datums",charge:"LADEN",chargeSub:"EV-laadkaart",travelInfo:"Reizen, reserveringen en plannen komen hier samen. Boekingskoppelingen zijn nog niet actief.",dailyInfo:"Taken, vergaderingen en herinneringen beheer je hier. De functies zijn nog niet gekoppeld.",aiInfo:"Je AI-ruimte verschijnt hier. De assistent is nog niet gekoppeld.",sportInfo:"Scores, wedstrijden en standen verschijnen zodra sportgegevens zijn gekoppeld.",lifeInfo:"Hier komt je persoonlijke ruimte voor documenten, deadlines, garanties en abonnementen."},
+ pl:{personalSpace:"TWOJA PRZESTRZEŃ OSOBISTA",dashQuestion:"Wszystko, co ważne, w jednym miejscu.",travel:"PODRÓŻE",travelSub:"Podróże i rezerwacje",daily:"CODZIENNOŚĆ I PRACA",dailySub:"Zadania i przypomnienia",ai:"ASYSTENT AI",aiSub:"Pomysły i odpowiedzi",finance:"FINANSE",financeSub:"Rynki i aktualności",weather:"POGODA",weatherSub:"Prognozy i alerty",sport:"SPORT",sportSub:"Wyniki i terminarz",life:"ŻYCIE",lifeSub:"Dokumenty i terminy",charge:"ŁADOWANIE",chargeSub:"Mapa ładowania EV",travelInfo:"Tutaj połączymy podróże, rezerwacje i plany. Rezerwacje nie są jeszcze podłączone.",dailyInfo:"Tutaj będą zarządzane zadania, spotkania i przypomnienia. Narzędzia nie są jeszcze podłączone.",aiInfo:"Twoja przestrzeń AI pojawi się tutaj. Asystent nie jest jeszcze podłączony.",sportInfo:"Wyniki, mecze i tabele pojawią się po podłączeniu danych sportowych.",lifeInfo:"Tutaj powstanie miejsce na dokumenty, terminy, gwarancje i subskrypcje."},
+ ro:{personalSpace:"SPAȚIUL TĂU PERSONAL",dashQuestion:"Tot ce contează, într-un singur loc.",travel:"CĂLĂTORII",travelSub:"Călătorii și rezervări",daily:"ZI CU ZI ȘI MUNCĂ",dailySub:"Sarcini și mementouri",ai:"ASISTENT AI",aiSub:"Idei și răspunsuri",finance:"FINANȚE",financeSub:"Piețe și actualizări",weather:"VREME",weatherSub:"Prognoze și alerte",sport:"SPORT",sportSub:"Scoruri și program",life:"VIAȚĂ",lifeSub:"Documente și termene",charge:"ÎNCĂRCARE",chargeSub:"Hartă stații EV",travelInfo:"Aici vom reuni călătoriile, rezervările și planurile. Rezervările nu sunt încă conectate.",dailyInfo:"Aici vei gestiona sarcini, întâlniri și mementouri. Instrumentele nu sunt încă conectate.",aiInfo:"Spațiul tău AI va apărea aici. Asistentul nu este încă conectat.",sportInfo:"Scorurile, meciurile și clasamentele vor apărea după conectarea datelor sportive.",lifeInfo:"Aici va fi spațiul pentru documente, termene, garanții și abonamente."},
+ tr:{personalSpace:"KİŞİSEL ALANIN",dashQuestion:"Önemli olan her şey tek yerde.",travel:"SEYAHAT",travelSub:"Geziler ve rezervasyonlar",daily:"GÜNLÜK VE İŞ",dailySub:"Görevler ve hatırlatıcılar",ai:"YAPAY ZEKA ASİSTANI",aiSub:"Fikirler ve yanıtlar",finance:"FİNANS",financeSub:"Piyasalar ve güncellemeler",weather:"HAVA DURUMU",weatherSub:"Tahminler ve uyarılar",sport:"SPOR",sportSub:"Skorlar ve fikstür",life:"YAŞAM",lifeSub:"Belgeler ve tarihler",charge:"ŞARJ",chargeSub:"EV şarj haritası",travelInfo:"Seyahatler, rezervasyonlar ve planlar burada toplanacak. Rezervasyon bağlantıları henüz etkin değil.",dailyInfo:"Görevler, toplantılar ve hatırlatıcılar burada yönetilecek. Araçlar henüz bağlı değil.",aiInfo:"Yapay zeka alanın burada olacak. Asistan henüz bağlı değil.",sportInfo:"Spor verileri bağlandığında skorlar, maçlar ve sıralamalar burada gösterilecek.",lifeInfo:"Belgeler, tarihler, garantiler ve abonelikler için kişisel alanın burada oluşturulacak."},
+ el:{personalSpace:"Ο ΠΡΟΣΩΠΙΚΟΣ ΣΟΥ ΧΩΡΟΣ",dashQuestion:"Όλα τα σημαντικά, σε ένα μέρος.",travel:"ΤΑΞΙΔΙΑ",travelSub:"Ταξίδια και κρατήσεις",daily:"ΚΑΘΗΜΕΡΙΝΟΤΗΤΑ & ΕΡΓΑΣΙΑ",dailySub:"Εργασίες και υπενθυμίσεις",ai:"ΒΟΗΘΟΣ AI",aiSub:"Ιδέες και απαντήσεις",finance:"ΟΙΚΟΝΟΜΙΚΑ",financeSub:"Αγορές και ενημερώσεις",weather:"ΚΑΙΡΟΣ",weatherSub:"Προγνώσεις και ειδοποιήσεις",sport:"ΑΘΛΗΤΙΣΜΟΣ",sportSub:"Σκορ και πρόγραμμα",life:"ΖΩΗ",lifeSub:"Έγγραφα και ημερομηνίες",charge:"ΦΟΡΤΙΣΗ",chargeSub:"Χάρτης φόρτισης EV",travelInfo:"Εδώ θα συγκεντρώνονται ταξίδια, κρατήσεις και σχέδια. Οι κρατήσεις δεν είναι ακόμη συνδεδεμένες.",dailyInfo:"Εδώ θα διαχειρίζεσαι εργασίες, συναντήσεις και υπενθυμίσεις. Τα εργαλεία δεν έχουν συνδεθεί ακόμη.",aiInfo:"Ο χώρος AI θα εμφανίζεται εδώ. Ο βοηθός δεν έχει συνδεθεί ακόμη.",sportInfo:"Σκορ, αγώνες και βαθμολογίες θα εμφανίζονται μετά τη σύνδεση αθλητικών δεδομένων.",lifeInfo:"Εδώ θα δημιουργηθεί ο προσωπικός χώρος για έγγραφα, προθεσμίες, εγγυήσεις και συνδρομές."},
+ zh:{personalSpace:"你的个人空间",dashQuestion:"把所有重要事项集中在一处。",travel:"旅行",travelSub:"行程与预订",daily:"日常与工作",dailySub:"任务与提醒",ai:"AI 助手",aiSub:"想法与答案",finance:"财务",financeSub:"市场与动态",weather:"天气",weatherSub:"预报与提醒",sport:"体育",sportSub:"比分与赛程",life:"生活",lifeSub:"文件与日期",charge:"充电",chargeSub:"电动汽车充电地图",travelInfo:"这里将集中管理旅行、预订和计划。预订服务尚未连接。",dailyInfo:"你将在这里管理任务、会议和提醒。相关工具尚未连接。",aiInfo:"你的 AI 空间将在这里显示。助手服务尚未连接。",sportInfo:"连接体育数据后，这里将显示比分、赛程和排名。",lifeInfo:"这里将建立用于管理文件、期限、保修和订阅的个人空间。"}
+};
+
 function setLanguage(lang) {
   language = localeText[lang] ? lang : "en";
   localStorage.setItem("possimind-language", language);
@@ -133,6 +149,15 @@ function setLanguage(lang) {
   document.querySelectorAll("[data-i18n]").forEach(el => { const key=el.dataset.i18n; if(base[key]) el.innerHTML=base[key]; });
   const selector=$("languageSelect"); if(selector) selector.value=language; const profileLanguage=$("profileLanguage"); if(profileLanguage) profileLanguage.value=language;
   const t=localeText[language];
+  const dash=dashTranslations[language] || dashTranslations.en;
+  const profileLabels = {profileFirstName:t.first,profileLastName:t.last,profileUsername:t.username,profileCountry:t.country,profileLanguage:t.language};
+  Object.entries(profileLabels).forEach(([id,label]) => { const node=document.querySelector(`label[for="${id}"]`); if(node) node.textContent=label; });
+  const readonlyLabels=document.querySelectorAll(".profile-readonly span");
+  if(readonlyLabels[0]) readonlyLabels[0].textContent=t.email;
+  if(readonlyLabels[1]) readonlyLabels[1].textContent=t.created;
+  const avatarLabel=document.querySelector(".avatar-upload"); if(avatarLabel) avatarLabel.title=t.upload;
+  document.querySelectorAll("[data-dash-i18n]").forEach(el => { const key=el.dataset.dashI18n; if(dash[key]) el.textContent=dash[key]; });
+  document.querySelectorAll(".service-panel [data-dash-i18n]").forEach(el => { const key=el.dataset.dashI18n; if(dash[key]) el.textContent=dash[key]; });
   const navDash=document.querySelector('[data-account-nav="dashboard"]'); if(navDash) navDash.textContent=t.dashboard;
   const profileTitle=document.querySelector('#profile .dash-panel-head h2'); if(profileTitle) profileTitle.textContent=t.profile;
   const edit=$("profileEditToggle"); if(edit) edit.textContent=$("profileForm").hidden?t.edit:t.close;
@@ -287,7 +312,8 @@ function showDashboard(user) {
   const full = [first, last].filter(Boolean).join(" ");
   $("dashUserName").textContent = full || meta.display_name || (email ? email.split("@")[0] : "My account");
   $("dashAvatar").textContent = (first[0] || email[0] || "P").toUpperCase();
-  $("dashGreeting").textContent = (language === "bg" ? "Добре дошъл, " : "Welcome, ") + (first || (email ? email.split("@")[0] : ""));
+  const greetings = {bg:"Добре дошъл, ",en:"Welcome, ",de:"Willkommen, ",fr:"Bienvenue, ",es:"Bienvenido, ",it:"Benvenuto, ",pt:"Bem-vindo, ",nl:"Welkom, ",pl:"Witaj, ",ro:"Bun venit, ",tr:"Hoş geldin, ",el:"Καλώς ήρθες, ",zh:"欢迎，"};
+  $("dashGreeting").textContent = (greetings[language] || greetings.en) + (first || (email ? email.split("@")[0] : ""));
   $("profileFirstName").value = first;
   $("profileLastName").value = last;
   $("profileUsername").value = meta.username || "";
@@ -334,6 +360,124 @@ async function loadNotifications() {
 $("notificationsButton")?.addEventListener("click",()=>{const panel=$("notificationsPanel");if(!panel)return;panel.hidden=!panel.hidden;if(!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"start"});loadNotifications();}});
 $("markNotificationsRead").addEventListener("click",async()=>{if(!supabaseClient)return;try{const {error}=await supabaseClient.from("user_notifications").update({is_read:true}).eq("is_read",false);if(error)throw error;loadNotifications();}catch(err){$("notificationsMessage").textContent=localeText[language].notifError;}});
 
+
+// Public API prototype modules: Weather (Open-Meteo), EV stations (OSM Overpass), Crypto (CoinPaprika).
+let chargeMapInstance = null;
+let chargeMapMarkers = null;
+let lastChargeCenter = null;
+const serviceText = (bg, en) => language === "bg" ? bg : en;
+function openServiceModule(name) {
+  const modules = { Travel:"travelModule", "Daily & Work":"dailyModule", "AI Assistant":"aiModule", Finance:"cryptoModule", Weather:"weatherModule", Sport:"sportModule", LIFE:"lifeModule", CHARGE:"chargeModule" };
+  const targetId = modules[name];
+  if (!targetId) return;
+  const wrapper = $("serviceModules");
+  wrapper.hidden = false;
+  document.querySelectorAll(".service-panel").forEach(panel => panel.hidden = panel.id !== targetId);
+  wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (name === "Finance") loadCryptoMarket();
+  if (name === "CHARGE") setTimeout(() => { if (chargeMapInstance) chargeMapInstance.invalidateSize(); }, 180);
+}
+function weatherCodeLabel(code) {
+  const labels = {0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Depositing rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Slight rain",63:"Rain",65:"Heavy rain",71:"Slight snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Rain showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"};
+  return labels[code] || "Weather conditions";
+}
+async function getWeatherForCoordinates(lat, lon, placeName) {
+  const result = $("weatherResult");
+  result.innerHTML = `<p>${serviceText("Зареждане на прогнозата…", "Loading forecast…")}</p>`;
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Weather API: ${response.status}`);
+    const data = await response.json();
+    const c = data.current, d = data.daily;
+    const days = d.time.map((day, i) => `<div class="forecast-day"><b>${new Date(day + "T12:00:00").toLocaleDateString(language === "bg" ? "bg-BG" : undefined,{weekday:"short"})}</b><strong>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</strong><small>${weatherCodeLabel(d.weather_code[i])}</small><small>${serviceText("Валежи", "Rain")}: ${d.precipitation_probability_max?.[i] ?? "—"}%</small></div>`).join("");
+    result.innerHTML = `<div class="weather-current"><div><small>${placeName || serviceText("Избрано място", "Selected location")}</small><strong>${Math.round(c.temperature_2m)}°C</strong><span>${weatherCodeLabel(c.weather_code)}</span></div><div class="weather-facts"><span>${serviceText("Усеща се", "Feels like")}: ${Math.round(c.apparent_temperature)}°C</span><span>${serviceText("Влажност", "Humidity")}: ${c.relative_humidity_2m}%</span><span>${serviceText("Вятър", "Wind")}: ${Math.round(c.wind_speed_10m)} km/h</span></div></div><div class="forecast-grid">${days}</div>`;
+  } catch (error) {
+    result.textContent = serviceText("Времето не може да бъде заредено. Опитай отново след малко.", "Weather data could not be loaded. Please try again.");
+    console.warn("Weather API error", error);
+  }
+}
+async function searchWeatherCity(city) {
+  const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=${language}&format=json`);
+  if (!response.ok) throw new Error("City search failed");
+  const data = await response.json();
+  if (!data.results?.length) throw new Error(serviceText("Градът не е намерен.", "City not found."));
+  const place = data.results[0];
+  await getWeatherForCoordinates(place.latitude, place.longitude, [place.name, place.country].filter(Boolean).join(", "));
+}
+$("weatherForm")?.addEventListener("submit", async e => {
+  e.preventDefault(); const city = $("weatherCity").value.trim(); if (!city) return;
+  try { await searchWeatherCity(city); } catch (err) { $("weatherResult").textContent = err.message; }
+});
+$("weatherLocate")?.addEventListener("click", () => {
+  if (!navigator.geolocation) { $("weatherResult").textContent = serviceText("Браузърът не поддържа местоположение.", "Geolocation is not supported by this browser."); return; }
+  $("weatherResult").textContent = serviceText("Определяне на местоположението…", "Getting your location…");
+  navigator.geolocation.getCurrentPosition(pos => getWeatherForCoordinates(pos.coords.latitude, pos.coords.longitude, serviceText("Моето местоположение", "My location")), () => { $("weatherResult").textContent = serviceText("Няма разрешение за местоположение. Потърси град.", "Location permission unavailable. Search for a city instead."); }, {timeout:10000});
+});
+function initChargeMap(lat, lon) {
+  if (!window.L) { $("chargeStatus").textContent = serviceText("Картата не се зареди. Провери интернет връзката.", "Map library did not load. Check your connection."); return false; }
+  if (!chargeMapInstance) {
+    chargeMapInstance = L.map("chargeMap").setView([lat, lon], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(chargeMapInstance);
+    chargeMapMarkers = L.layerGroup().addTo(chargeMapInstance);
+  } else { chargeMapInstance.setView([lat, lon], 13); chargeMapMarkers.clearLayers(); }
+  lastChargeCenter = [lat, lon];
+  setTimeout(() => chargeMapInstance.invalidateSize(), 100);
+  return true;
+}
+async function findChargeStations(lat, lon) {
+  const statusEl = $("chargeStatus"), list = $("chargeList");
+  if (!initChargeMap(lat, lon)) return;
+  statusEl.textContent = serviceText("Търсене на зарядни станции наблизо…", "Searching for nearby charging stations…");
+  list.textContent = "";
+  try {
+    const query = `[out:json][timeout:25];(node[amenity=charging_station](around:7000,${lat},${lon});way[amenity=charging_station](around:7000,${lat},${lon});relation[amenity=charging_station](around:7000,${lat},${lon}););out center tags;`;
+    const response = await fetch("https://overpass-api.de/api/interpreter", { method:"POST", headers:{"Content-Type":"text/plain;charset=UTF-8"}, body:query });
+    if (!response.ok) throw new Error(`Overpass API: ${response.status}`);
+    const data = await response.json();
+    const stations = (data.elements || []).map(el => ({ id:el.id, lat:el.lat ?? el.center?.lat, lon:el.lon ?? el.center?.lon, tags:el.tags || {} })).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+    if (chargeMapMarkers) chargeMapMarkers.clearLayers();
+    if (!stations.length) { statusEl.textContent = serviceText("Не са намерени станции в радиус 7 км.", "No stations found within 7 km."); list.innerHTML = `<p>${serviceText("Опитай на друго място.", "Try another location.")}</p>`; return; }
+    stations.forEach(st => {
+      const name = st.tags.name || st.tags.operator || serviceText("Зарядна станция", "Charging station");
+      const connector = [st.tags.socket, st.tags["socket:type2"], st.tags["socket:ccs"], st.tags["socket:chademo"]].filter(Boolean).join(", ") || serviceText("Няма данни за конектора", "Connector details unavailable");
+      L.marker([st.lat, st.lon]).bindPopup(`<strong>${String(name).replace(/[<>]/g,"")}</strong><br>${String(connector).replace(/[<>]/g,"")}`).addTo(chargeMapMarkers);
+    });
+    list.innerHTML = `<div class="station-list">${stations.slice(0,20).map(st => { const name = st.tags.name || st.tags.operator || serviceText("Зарядна станция", "Charging station"); const operator = st.tags.operator || ""; const sockets = Object.keys(st.tags).filter(k=>k.startsWith("socket:")).map(k=>`${k.replace("socket:","")}: ${st.tags[k]}`).join(" · "); return `<div class="station-item"><b>${String(name).replace(/[<>]/g,"")}</b><small>${String(operator).replace(/[<>]/g,"")}${sockets ? " · "+String(sockets).replace(/[<>]/g,"") : ""}</small><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${st.lat}&mlon=${st.lon}#map=18/${st.lat}/${st.lon}">${serviceText("Отвори картата", "Open map")}</a></div>`; }).join("")}</div>`;
+    statusEl.textContent = serviceText(`Намерени станции: ${stations.length}.`, `Stations found: ${stations.length}.`);
+  } catch (error) {
+    statusEl.textContent = serviceText("Картата е заредена, но данните временно не са достъпни.", "Map loaded, but station data is temporarily unavailable.");
+    list.textContent = serviceText("Опитай отново след малко.", "Please try again shortly."); console.warn("Charging stations API error", error);
+  }
+}
+$("chargeLocate")?.addEventListener("click", () => {
+  if (!navigator.geolocation) { $("chargeStatus").textContent = serviceText("Браузърът не поддържа местоположение.", "Geolocation is not supported."); return; }
+  $("chargeStatus").textContent = serviceText("Определяне на местоположението…", "Getting your location…");
+  navigator.geolocation.getCurrentPosition(pos => findChargeStations(pos.coords.latitude, pos.coords.longitude), () => { $("chargeStatus").textContent = serviceText("Разреши местоположението или опитай отново.", "Allow location access and try again."); }, {enableHighAccuracy:true,timeout:12000});
+});
+let cryptoCache = [];
+async function loadCryptoMarket(query = "") {
+  const rows = $("cryptoRows"), statusEl = $("cryptoStatus");
+  rows.innerHTML = `<tr><td colspan="5">${serviceText("Зареждане…", "Loading…")}</td></tr>`;
+  statusEl.textContent = serviceText("Извличане на пазарни данни…", "Fetching market data…");
+  try {
+    if (!cryptoCache.length) {
+      const response = await fetch("https://api.coinpaprika.com/v1/tickers?quotes=USD");
+      if (!response.ok) throw new Error(`Crypto API: ${response.status}`);
+      cryptoCache = await response.json();
+    }
+    const items = query ? cryptoCache.filter(c => `${c.name} ${c.symbol} ${c.id}`.toLowerCase().includes(query.toLowerCase())).slice(0,30) : cryptoCache.slice(0,15);
+    if (!items.length) { rows.innerHTML = `<tr><td colspan="5">${serviceText("Няма намерени резултати.", "No results found.")}</td></tr>`; statusEl.textContent = ""; return; }
+    rows.innerHTML = items.map((coin,i) => { const q=coin.quotes?.USD||{}; const change=Number(q.percent_change_24h); const sign=change>0?"+":""; return `<tr><td>${coin.rank || i+1}</td><td><b>${String(coin.name).replace(/[<>]/g,"")}</b><small>${String(coin.symbol).replace(/[<>]/g,"")}</small></td><td>$${Number(q.price).toLocaleString("en-US",{maximumFractionDigits:8})}</td><td class="${change>=0?"positive":"negative"}">${sign}${Number.isFinite(change)?change.toFixed(2):"—"}%</td><td>$${Number(q.market_cap||0).toLocaleString("en-US",{notation:"compact",maximumFractionDigits:2})}</td></tr>`; }).join("");
+    statusEl.textContent = serviceText(`Показани: ${items.length}. Данните може да са забавени.`, `Showing ${items.length}. Data may be delayed.`);
+  } catch (error) {
+    rows.innerHTML = `<tr><td colspan="5">${serviceText("Пазарните данни не са достъпни в момента.", "Market data is currently unavailable.")}</td></tr>`;
+    statusEl.textContent = serviceText("Публичният API може да има ограничения или временен проблем.", "The public API may be rate-limited or temporarily unavailable."); console.warn("Crypto API error", error);
+  }
+}
+$("cryptoForm")?.addEventListener("submit", e => { e.preventDefault(); if (!cryptoCache.length) { loadCryptoMarket($("cryptoSearch").value.trim()); return; } loadCryptoMarket($("cryptoSearch").value.trim()); });
+$("cryptoReset")?.addEventListener("click", () => { $("cryptoSearch").value=""; loadCryptoMarket(); });
+
 async function initSupabase() {
   try {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
@@ -372,7 +516,8 @@ async function initSupabase() {
     });
     $("profileEditToggle")?.addEventListener("click", () => {
       $("profileForm").hidden = !$("profileForm").hidden;
-      $("profileEditToggle").textContent = $("profileForm").hidden ? "Edit profile" : "Close";
+      const t=localeText[language];
+      $("profileEditToggle").textContent = $("profileForm").hidden ? t.edit : t.close;
     });
     $("profileForm")?.addEventListener("submit", async e => {
       e.preventDefault();
@@ -395,15 +540,12 @@ async function initSupabase() {
         showDashboard(data.user);
         $("profileMessage").textContent = localeText[language].saved;
         $("profileForm").hidden = true;
-        $("profileEditToggle").textContent = "Edit profile";
+        $("profileEditToggle").textContent = localeText[language].edit;
       } catch (err) {
         $("profileMessage").textContent = err.message || "Could not save profile.";
       } finally { $("profileSave").disabled = false; }
     });
-    document.querySelectorAll(".dash-category").forEach(button => button.addEventListener("click", () => {
-      const category = button.dataset.category;
-      alert(language === "bg" ? category + " ще бъде активирана в следващия етап." : category + " will be connected in the next stage.");
-    }));
+    document.querySelectorAll(".dash-category").forEach(button => button.addEventListener("click", () => openServiceModule(button.dataset.category)));
     setLanguage(language);
     loadNotifications();
     console.info("POSSIMIND Supabase client initialized.");
