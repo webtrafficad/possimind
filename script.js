@@ -220,6 +220,12 @@ function showDashboard(user) {
   $("profileEmail").textContent = email;
   $("profileCreated").textContent = user.created_at ? new Date(user.created_at).toLocaleDateString(language === "bg" ? "bg-BG" : "en-GB") : "—";
   $("profileSummary").textContent = full || meta.display_name || email;
+  const plan = String(meta.plan || meta.subscription_plan || "free").toLowerCase();
+  const isPremium = plan === "premium";
+  $("profilePlanStatus").textContent = isPremium ? "PREMIUM PLAN" : "FREE PLAN";
+  $("profilePlanDescription").textContent = isPremium
+    ? "Your Premium access is active."
+    : "You are currently using the free plan.";
   document.title = "POSSIMIND — Your space";
 }
 function showPublicSite() {
@@ -411,5 +417,14 @@ if (authError) {
   openAuth("login");
   status(authError, true);
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const upgradeButton = document.getElementById("profileUpgrade");
+  if (upgradeButton) upgradeButton.addEventListener("click", () => {
+    showPublicSite();
+    window.location.hash = "premium";
+    setTimeout(() => document.getElementById("premium")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  });
+});
 
 initSupabase();

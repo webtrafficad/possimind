@@ -48,6 +48,14 @@
         <p class="profile-message" id="profileMessage" role="status"></p>
       </form>
       <div id="profileSummary" class="profile-summary">Your account details will appear here.</div>
+      <div class="profile-plan" aria-label="Subscription plan">
+        <div class="profile-plan-copy">
+          <small>YOUR PLAN</small>
+          <strong id="profilePlanStatus">FREE PLAN</strong>
+          <span id="profilePlanDescription">You are currently using the free plan.</span>
+        </div>
+        <button class="button button-primary profile-upgrade" id="profileUpgrade" type="button">Upgrade to Premium</button>
+      </div>
     </section>
     <div class="dash-grid" id="dashCategories">
       <button class="dash-category travel" data-category="Travel"><span>✈</span><b>TRAVEL</b><small>Trips & bookings</small></button>
@@ -120,10 +128,10 @@
 
     <section class="how-section" id="how"><div class="wrap how-inner"><div><div class="eyebrow" data-i18n="howEyebrow">SIMPLE BY DESIGN</div><h2 data-i18n="howTitle">Your world.<br><span>One intelligent space.</span></h2><p data-i18n="howLead">POSSIMIND is being designed to make everyday organisation feel simpler, more connected and more personal.</p></div><div class="steps"><div class="step"><b>01</b><div><h3 data-i18n="step1">Bring it together</h3><p data-i18n="step1p">Keep your everyday tools and information in one place.</p></div></div><div class="step"><b>02</b><div><h3 data-i18n="step2">Make it yours</h3><p data-i18n="step2p">Choose what matters to you and shape your own experience.</p></div></div><div class="step"><b>03</b><div><h3 data-i18n="step3">Move forward</h3><p data-i18n="step3p">Spend less time switching between apps and more time on life.</p></div></div></div></div></section>
 
-    <section class="premium wrap" id="premium"><div class="premium-box"><div><div class="eyebrow" data-i18n="premiumEyebrow">MORE POSSIBILITIES</div><h2 data-i18n="premiumTitle">Your way. <span>Your choice.</span></h2><p data-i18n="premiumLead">Start with the essentials. Upgrade when you want more from POSSIMIND.</p></div><div class="plan-pills"><span>FREE</span><span class="premium-pill">✦ PREMIUM</span></div>
-      <div class="price-grid">
-        <div class="price-option"><small>MONTHLY</small><strong>$3.99</strong><span>per month</span></div>
-        <div class="price-option price-yearly"><small>YEARLY</small><strong>$39.99</strong><span>per year · Save 16.7%</span></div>
+    <section class="premium wrap" id="premium"><div class="premium-box"><div><div class="eyebrow" data-i18n="premiumEyebrow">MORE POSSIBILITIES</div><h2 data-i18n="premiumTitle">Your way. <span>Your choice.</span></h2><p data-i18n="premiumLead">Start with the essentials. Upgrade when you want more from POSSIMIND.</p></div>
+      <div class="plan-comparison">
+        <article class="plan-card free-plan"><div class="plan-label">FREE</div><strong class="plan-price">$0</strong><h3>Free plan</h3><ul><li>Essential features</li><li>Basic POSSIMIND access</li><li>No advertising</li></ul></article>
+        <article class="plan-card premium-plan"><div class="plan-label">✦ PREMIUM</div><strong class="plan-price">$3.99 <small>/ month</small></strong><h3>Premium plan</h3><p class="yearly-price">Or <strong>$39.99 / year</strong></p><ul><li>Full Premium access</li><li>Additional features</li><li>No advertising</li></ul><span class="saving-note">Yearly plan saves 16.7%</span></article>
       </div>
       <small data-i18n="noAds">No advertising. Your experience stays yours.</small></div></section>
 

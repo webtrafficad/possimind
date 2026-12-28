@@ -103,3 +103,37 @@ body.dashboard-mode #dashboard { display: block !important; }
   .profile-form { grid-template-columns:1fr; }
   .profile-form .button,.profile-message { grid-column:auto; }
 }
+
+/* Mobile dashboard and clear Free/Premium comparison */
+.profile-panel { min-height:0 !important; padding:18px 20px !important; }
+.profile-panel .profile-summary { margin-top:12px; }
+.plan-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:26px; }
+.plan-card { min-width:0; border:1px solid #ffffff24; border-radius:15px; padding:22px; background:linear-gradient(145deg,#10172b,#090e20); }
+.plan-card.premium-plan { border-color:#a65cff9c; background:linear-gradient(145deg,#21163d,#10172b); box-shadow:0 0 25px #a34cff16; }
+.plan-label { color:#67e5f1; font-size:11px; font-weight:800; letter-spacing:.14em; }
+.premium-plan .plan-label { color:#d5a0ff; }
+.plan-price { display:block; margin-top:13px; font:700 clamp(27px,4vw,36px)/1.1 "Space Grotesk"; color:#f7f8ff; }
+.plan-price small { font:500 13px "DM Sans"; color:#aab0c7; }
+.plan-card h3 { margin:12px 0 8px; font:600 16px "Space Grotesk"; }
+.plan-card ul { margin:12px 0 0; padding-left:18px; color:#aab0c7; font-size:12px; line-height:1.9; }
+.yearly-price { margin:8px 0 0; color:#b9bfd4; font-size:12px; }
+.yearly-price strong { color:#e7c8ff; }
+.saving-note { display:inline-block; margin-top:12px; color:#d5a0ff; font-size:10px; font-weight:700; }
+@media(max-width:600px) { .plan-comparison { grid-template-columns:1fr; gap:12px; } .plan-card { padding:19px; } .profile-panel { padding:17px !important; } }
+
+
+/* Subscription status inside the dashboard profile */
+.profile-plan{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin-top:22px;padding:18px;border:1px solid rgba(67,220,239,.28);
+  border-radius:18px;background:linear-gradient(120deg,rgba(39,211,231,.08),rgba(157,75,255,.09));
+}
+.profile-plan-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.profile-plan-copy small{color:#51dce9;font-size:.72rem;font-weight:800;letter-spacing:.16em}
+.profile-plan-copy strong{color:#f4f5ff;font-size:1.05rem}
+.profile-plan-copy span{color:#9ba6c1;font-size:.88rem;line-height:1.4}
+.profile-upgrade{white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){
+  .profile-plan{align-items:stretch;flex-direction:column}
+  .profile-upgrade{width:100%}
+}
