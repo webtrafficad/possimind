@@ -170,8 +170,11 @@ $("loginTab").addEventListener("click", () => setAuthMode("login"));
 function showDashboard(user) {
   const dashboard = $("dashboard");
   if (!dashboard || !user) return;
-  $("home").hidden = true;
-  document.querySelectorAll(".category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = true; });
+  // #dashboard is nested inside #home; hide only public sections, never their parent.
+  document.body.classList.add("dashboard-mode");
+  document.querySelectorAll(".hero, .category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = true; });
+  const footer = document.querySelector(".footer");
+  if (footer) footer.hidden = true;
   dashboard.hidden = false;
   const email = user.email || "";
   $("dashUserEmail").textContent = email;
@@ -183,8 +186,10 @@ function showDashboard(user) {
 function showPublicSite() {
   const dashboard = $("dashboard");
   if (dashboard) dashboard.hidden = true;
-  const home = $("home"); if (home) home.hidden = false;
-  document.querySelectorAll(".category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = false; });
+  document.body.classList.remove("dashboard-mode");
+  document.querySelectorAll(".hero, .category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = false; });
+  const footer = document.querySelector(".footer");
+  if (footer) footer.hidden = false;
   document.title = "POSSIMIND — One mind. Many possibilities.";
 }
 
