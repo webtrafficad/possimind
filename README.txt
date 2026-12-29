@@ -7,3 +7,10 @@ Deployment: replace the three matching files in the root of the existing GitHub 
 Included prototype data modules: Open-Meteo weather, OpenStreetMap/Overpass EV charging station map, and CoinPaprika crypto market inside FINANCE. These public endpoints are subject to provider terms, availability and rate limits. Verify commercial-use permissions and production limits before enabling paid Premium access.
 
 Google OAuth and Apple sign-in are not configured by this package. No payment processing is enabled. Some categories are dashboard placeholders until their backend services are connected.
+
+
+Dashboard layout update: The signed-in dashboard now places WELCOME, MY PROFILE and MY PLAN in one compact horizontal row, with the eight categories directly underneath. Existing Supabase IDs and account-related handlers are preserved. This is a front-end layout update only; it does not activate payments or Premium entitlements.
+
+DAILY & WORK first integration: The dashboard now includes personal task creation, listing, completion and deletion using the existing Supabase `tasks` table and the signed-in user's RLS scope. It also looks up or creates a `DAILY & WORK` row in the existing `categories` table. No SQL migration is included or required by this front-end change. The integration assumes the previously created schema fields: tasks(id,user_id,category_id,title,description,status,due_at,created_at) and categories(id,user_id,name,icon,sort_order,created_at). Calendar synchronization and scheduled push reminders are not enabled.
+
+Still pending configuration: SPORT requires a provider API token and a server-side Cloudflare Worker secret; AI ASSISTANT requires an OpenAI API key stored only as a Worker secret; LIFE requires a separate private document Storage bucket and access policies. These services remain clearly marked as not connected until those credentials and server-side settings are configured. Do not put secret keys in script.js or commit them to GitHub.

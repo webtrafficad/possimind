@@ -375,6 +375,7 @@ function openServiceModule(name) {
   document.querySelectorAll(".service-panel").forEach(panel => panel.hidden = panel.id !== targetId);
   wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
   if (name === "Finance") loadCryptoMarket();
+  if (name === "Daily & Work") loadDailyTasks();
   if (name === "CHARGE") setTimeout(() => { if (chargeMapInstance) chargeMapInstance.invalidateSize(); }, 180);
 }
 function weatherCodeLabel(code) {
@@ -477,6 +478,98 @@ async function loadCryptoMarket(query = "") {
 }
 $("cryptoForm")?.addEventListener("submit", e => { e.preventDefault(); if (!cryptoCache.length) { loadCryptoMarket($("cryptoSearch").value.trim()); return; } loadCryptoMarket($("cryptoSearch").value.trim()); });
 $("cryptoReset")?.addEventListener("click", () => { $("cryptoSearch").value=""; loadCryptoMarket(); });
+
+let dailyTasksLoaded = false;
+async function ensureDailyCategory(userId) {
+  const { data: existing, error: findError } = await supabaseClient.from("categories")
+    .select("id").eq("user_id", userId).eq("name", "DAILY & WORK").limit(1).maybeSingle();
+  if (findError) throw findError;
+  if (existing?.id) return existing.id;
+  const { data, error } = await supabaseClient.from("categories")
+    .insert({ user_id: userId, name: "DAILY & WORK", icon: "◷", sort_order: 2 })
+    .select("id").single();
+  if (error) throw error;
+  return data.id;
+}
+function renderDailyTasks(tasks) {
+  const list = $("dailyTaskList");
+  if (!list) return;
+  list.replaceChildren();
+  if (!tasks?.length) {
+    const empty = document.createElement("p");
+    empty.textContent = serviceText("Нямаш добавени задачи.", "No tasks yet. Add your first task above.");
+    list.append(empty);
+    return;
+  }
+  tasks.forEach(task => {
+    const item = document.createElement("article");
+    item.className = "daily-task-item" + (task.status === "done" ? " is-done" : "");
+    const check = document.createElement("input");
+    check.type = "checkbox"; check.checked = task.status === "done";
+    check.setAttribute("aria-label", serviceText("Отбележи задачата като изпълнена", "Mark task as complete"));
+    check.addEventListener("change", () => updateDailyTask(task.id, check.checked));
+    const copy = document.createElement("div"); copy.className = "daily-task-copy";
+    const title = document.createElement("strong"); title.textContent = task.title;
+    copy.append(title);
+    if (task.description) { const desc = document.createElement("p"); desc.textContent = task.description; copy.append(desc); }
+    if (task.due_at) { const due = document.createElement("small"); due.textContent = serviceText("Срок: ", "Due: ") + new Date(task.due_at + "T00:00:00").toLocaleDateString(language === "bg" ? "bg-BG" : undefined); copy.append(due); }
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "daily-task-delete"; remove.textContent = serviceText("Изтрий", "Delete");
+    remove.addEventListener("click", () => deleteDailyTask(task.id));
+    item.append(check, copy, remove); list.append(item);
+  });
+}
+async function loadDailyTasks() {
+  if (!supabaseClient) return;
+  const list = $("dailyTaskList"), statusEl = $("dailyStatus");
+  if (list) list.textContent = serviceText("Зареждане на задачите…", "Loading tasks…");
+  try {
+    const { data, error } = await supabaseClient.from("tasks")
+      .select("id,title,description,status,due_at,created_at").order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    renderDailyTasks(data || []); dailyTasksLoaded = true;
+    if (statusEl) statusEl.textContent = serviceText("Задачите се пазят в твоя личен акаунт.", "Your tasks are saved to your personal account.");
+  } catch (error) {
+    if (list) list.textContent = serviceText("Задачите не могат да се заредят. Провери таблицата tasks и RLS настройките.", "Tasks could not be loaded. Check the tasks table and its RLS policies.");
+    if (statusEl) statusEl.textContent = error.message || "Task service unavailable.";
+    console.warn("Daily tasks unavailable:", error);
+  }
+}
+async function addDailyTask(event) {
+  event.preventDefault();
+  const title = $("dailyTaskTitle").value.trim();
+  if (!title || !supabaseClient) return;
+  const submit = $("dailyTaskForm").querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user) throw userError || new Error("Please sign in again.");
+    const category_id = await ensureDailyCategory(user.id);
+    const dueValue = $("dailyTaskDue").value;
+    const payload = { user_id: user.id, category_id, title, description: $("dailyTaskDescription").value.trim(), status: "open", ...(dueValue ? { due_at: new Date(dueValue + "T12:00:00").toISOString() } : {}) };
+    const { error } = await supabaseClient.from("tasks").insert(payload);
+    if (error) throw error;
+    $("dailyTaskForm").reset(); $("dailyTaskDescription").value = "";
+    await loadDailyTasks();
+  } catch (error) {
+    $("dailyStatus").textContent = error.message || serviceText("Задачата не беше запазена.", "Task could not be saved.");
+  } finally { submit.disabled = false; }
+}
+async function updateDailyTask(id, done) {
+  try {
+    const { error } = await supabaseClient.from("tasks").update({ status: done ? "done" : "open" }).eq("id", id);
+    if (error) throw error;
+    await loadDailyTasks();
+  } catch (error) { $("dailyStatus").textContent = error.message || "Could not update task."; await loadDailyTasks(); }
+}
+async function deleteDailyTask(id) {
+  if (!confirm(serviceText("Да изтрия ли тази задача?", "Delete this task?"))) return;
+  try {
+    const { error } = await supabaseClient.from("tasks").delete().eq("id", id);
+    if (error) throw error;
+    await loadDailyTasks();
+  } catch (error) { $("dailyStatus").textContent = error.message || "Could not delete task."; }
+}
+$("dailyTaskForm")?.addEventListener("submit", addDailyTask);
 
 async function initSupabase() {
   try {
