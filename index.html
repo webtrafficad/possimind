@@ -36,12 +36,12 @@
   <section class="dashboard wrap" id="dashboard" hidden aria-label="POSSIMIND personal dashboard">
     <header class="dash-header">
       <div class="dash-user">
-        <label class="avatar-upload" for="avatarFile" title="Change profile photo"><span class="dash-avatar" id="dashAvatar">P</span></label>
+        <label class="avatar-upload" for="avatarFile" title="Change profile photo"><span class="dash-avatar" id="dashAvatar" aria-label="Profile photo"></span></label>
         <input id="avatarFile" type="file" accept="image/*" hidden>
         <div><strong id="dashUserName">My account</strong><small id="dashUserEmail"></small></div>
       </div>
       <div class="dash-header-tools">
-        <button class="notification-button" id="notificationsButton" type="button" aria-label="Open notifications">♧ <span id="notificationCount">0</span></button>
+        <button class="notification-button" id="notificationsButton" type="button" aria-label="Open notifications"><svg class="notification-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notificationCount">0</span></button>
       </div>
     </header>
     <div class="dash-top-row" id="dashTopRow">
@@ -101,11 +101,12 @@
         <div class="dash-panel-head"><div><small>DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
         <p class="service-hint" id="dailyStatus">Your personal tasks are saved to your POSSIMIND account.</p>
         <form class="service-search daily-task-form" id="dailyTaskForm">
-          <input id="dailyTaskTitle" type="text" maxlength="120" placeholder="What needs to be done?" aria-label="Task title" required>
-          <input id="dailyTaskDue" type="date" aria-label="Due date">
-          <button class="button button-primary" type="submit">Add task</button>
+          <input id="dailyTaskTitle" type="text" maxlength="120" placeholder="Какво трябва да се свърши?" aria-label="Заглавие на задачата" required>
+          <textarea id="dailyTaskDescription" class="daily-task-description" rows="2" maxlength="1000" placeholder="Подробности (незадължително)" aria-label="Подробности за задачата"></textarea>
+          <label class="daily-task-date-label" for="dailyTaskDue">Краен срок</label>
+          <input id="dailyTaskDue" type="date" aria-label="Краен срок">
+          <button class="button button-primary" type="submit">Добави задача</button>
         </form>
-        <textarea id="dailyTaskDescription" class="daily-task-description" rows="2" maxlength="1000" placeholder="Details (optional)" aria-label="Task details"></textarea>
         <div id="dailyTaskList" class="daily-task-list"><p>Loading your tasks…</p></div>
         <small class="data-credit">Personal tasks are stored in your Supabase account. Calendar sync and scheduled push reminders are not connected yet.</small>
       </article>

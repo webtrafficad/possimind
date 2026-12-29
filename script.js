@@ -303,15 +303,13 @@ function showDashboard(user) {
   const email = user.email || "";
   $("dashUserEmail").textContent = email;
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
-  $("dashAvatar").textContent = (email[0] || "P").toUpperCase();
   const meta = user.user_metadata || {};
   if(meta.preferred_language && localeText[meta.preferred_language]) setLanguage(meta.preferred_language);
-  renderAvatar(meta.avatar_url || "", (meta.first_name?.[0] || email[0] || "P").toUpperCase());
+  renderAvatar(meta.avatar_url || "");
   const first = meta.first_name || "";
   const last = meta.last_name || "";
   const full = [first, last].filter(Boolean).join(" ");
   $("dashUserName").textContent = full || meta.display_name || (email ? email.split("@")[0] : "My account");
-  $("dashAvatar").textContent = (first[0] || email[0] || "P").toUpperCase();
   const greetings = {bg:"Добре дошъл, ",en:"Welcome, ",de:"Willkommen, ",fr:"Bienvenue, ",es:"Bienvenido, ",it:"Benvenuto, ",pt:"Bem-vindo, ",nl:"Welkom, ",pl:"Witaj, ",ro:"Bun venit, ",tr:"Hoş geldin, ",el:"Καλώς ήρθες, ",zh:"欢迎，"};
   $("dashGreeting").textContent = (greetings[language] || greetings.en) + (first || (email ? email.split("@")[0] : ""));
   $("profileFirstName").value = first;
@@ -340,10 +338,13 @@ function showPublicSite() {
   document.title = "POSSIMIND — One mind. Many possibilities.";
 }
 
-function renderAvatar(url, fallback) {
+function renderAvatar(url) {
   const avatar=$("dashAvatar"); if(!avatar) return;
-  if(url){ avatar.textContent=""; avatar.style.backgroundImage=`url("${url}")`; avatar.style.backgroundSize="cover"; avatar.style.backgroundPosition="center"; }
-  else { avatar.style.backgroundImage=""; avatar.textContent=fallback || "P"; }
+  avatar.textContent="";
+  avatar.style.backgroundImage = url ? `url("${url}")` : "none";
+  avatar.style.backgroundSize="cover";
+  avatar.style.backgroundPosition="center";
+  avatar.classList.toggle("has-photo", Boolean(url));
 }
 async function loadNotifications() {
   if(!supabaseClient) return;
