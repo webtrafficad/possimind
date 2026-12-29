@@ -286,7 +286,9 @@ document.querySelectorAll("[data-account-nav]").forEach(link => {
 document.querySelectorAll(".brand").forEach(brandLink => brandLink.addEventListener("click", event => {
   if (document.body.classList.contains("dashboard-mode")) {
     event.preventDefault();
-    showPublicSite();
+    showPublicSite(true);
+    // Keep the account action in sync while the user is on the public page.
+    $("authOpen").textContent = language === "en" ? "Sign out" : "Изход";
     window.scrollTo({ top: 0, behavior: "smooth" });
     history.replaceState(null, "", "#home");
   }
@@ -329,10 +331,12 @@ function showDashboard(user) {
     : "You are currently using the free plan.";
   document.title = "POSSIMIND — Your space";
 }
-function showPublicSite() {
+function showPublicSite(authenticated = document.body.classList.contains("has-session")) {
   const dashboard = $("dashboard");
   if (dashboard) dashboard.hidden = true;
-  document.body.classList.remove("dashboard-mode", "has-session");
+  // Public landing navigation must not clear the authenticated UI state.
+  document.body.classList.remove("dashboard-mode");
+  document.body.classList.toggle("has-session", Boolean(authenticated));
   document.querySelectorAll(".hero, .category-strip, .section, .how-section, .premium, .early").forEach(el => { el.hidden = false; });
   const footer = document.querySelector(".footer");
   if (footer) footer.hidden = false;
@@ -736,7 +740,7 @@ async function initSupabase() {
         ? (language === "en" ? "Sign out" : "Изход")
         : (language === "en" ? "Sign in" : "Вход");
       if (session) showDashboard(session.user);
-      else showPublicSite();
+      else showPublicSite(false);
     });
     $("avatarFile")?.addEventListener("change", async e => {
       const file=e.target.files?.[0]; if(!file) return;

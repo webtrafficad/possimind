@@ -548,3 +548,34 @@ body.has-session:not(.dashboard-mode) .desktop-nav a:not(.dashboard-nav-link){di
 .footer-play{color:#49e6c1}
 .footer-apple{color:#f4f6ff}
 @media(max-width:600px){body.has-session:not(.dashboard-mode) .desktop-nav.open .dashboard-nav-link{display:flex}}
+
+
+/* Final mobile cards: readable welcome row, two balanced action cards below. */
+@media(max-width:600px){
+  .dash-top-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
+  .dash-top-row>.dash-top-card{min-width:0!important;min-height:150px!important;height:100%!important;padding:13px 11px!important}
+  .dash-top-row>.dash-welcome{grid-column:1 / -1;min-height:0!important;padding:16px 14px!important}
+  .dash-top-row .dash-welcome h1{font-size:clamp(20px,5.5vw,27px)!important;line-height:1.15!important}
+  .dash-top-row .dash-welcome .eyebrow{font-size:8px!important;letter-spacing:.1em!important}
+  .dash-top-row .dash-welcome p{font-size:11px!important;line-height:1.45!important}
+  .dash-top-row .dash-panel-head{flex-direction:row!important;align-items:center!important;gap:6px}
+  .dash-top-row .dash-panel-head h2{font-size:14px!important}
+  .dash-top-row .dash-panel-head small{font-size:8px!important}
+  .dash-top-row .plan-panel p{font-size:10px!important;line-height:1.4}
+  .dash-top-row .plan-panel .profile-upgrade{font-size:10px!important;padding:8px 11px!important}
+  .dash-top-row .profile-summary{font-size:11px!important;overflow-wrap:anywhere}
+}
+@media(max-width:380px){.dash-top-row>.dash-top-card{padding:11px 9px!important}.dash-top-row .dash-panel-head h2{font-size:12px!important}}
+
+/* Store marks use familiar official-style lockups; intentionally non-clickable until listings exist. */
+.store-badge{min-width:184px;min-height:62px}
+.store-copy small{font-size:8px;letter-spacing:.04em;text-transform:none}
+.store-copy b{font-size:14px}
+.store-soon{display:none!important}
+.footer-store{min-width:128px}
+.footer-store-icon{width:21px;height:21px;flex:0 0 21px}
+.footer-store span{display:flex;flex-direction:column;gap:2px;font-size:11px}
+.footer-store small{font-size:7px!important;letter-spacing:.05em;text-transform:none}
+/* Authenticated visitors retain a visible route back to their dashboard. */
+body.has-session:not(.dashboard-mode) .desktop-nav .account-nav-link{display:inline-flex!important}
+@media(max-width:600px){body.has-session:not(.dashboard-mode) .desktop-nav.open .account-nav-link{display:flex!important}}

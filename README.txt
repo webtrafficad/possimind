@@ -39,3 +39,11 @@ Final navigation and usability refinement:
 - The DAILY & WORK calendar is collapsed by default and opens/closes with a dedicated Show calendar / Hide calendar control. Task form and task list remain visible.
 - Google Play and Apple App Store badges use proper vector marks and are non-clickable Coming Soon indicators. They do not point to placeholder destinations.
 - No Supabase schema, account, storage, or user data changes are included.
+
+
+December 29 navigation and mobile refinement (based on the supplied latest files):
+- Public-page navigation from the POSSIMIND brand now preserves the authenticated has-session UI state while hiding the dashboard; the Dashboard link remains available and reopens the existing Supabase session.
+- The sign-in/sign-out button continues to follow the actual Supabase session; no sign-out is performed by brand navigation.
+- Mobile dashboard top cards now use a readable full-width welcome card with two balanced plan/profile cards below.
+- App Store and Google Play marks use store-style lockups and official platform wording without Coming soon labels. They remain non-clickable because the app listings do not exist yet; no placeholder URLs are added.
+- The collapsible calendar and existing Supabase data/auth logic are retained. No SQL, schema, user, storage or account changes are included.
