@@ -567,6 +567,40 @@ $("cryptoForm")?.addEventListener("submit", e => { e.preventDefault(); if (!cryp
 $("cryptoReset")?.addEventListener("click", () => { $("cryptoSearch").value=""; loadCryptoMarket(); });
 
 let dailyTasksLoaded = false;
+let dailyCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let dailyCalendarSelected = null;
+let dailyTasksCache = [];
+const dailyCalendarLocale = () => ({bg:"bg-BG",de:"de-DE",fr:"fr-FR",es:"es-ES",it:"it-IT",pt:"pt-PT",nl:"nl-NL",pl:"pl-PL",ro:"ro-RO",tr:"tr-TR",el:"el-GR",zh:"zh-CN"}[language] || "en-US");
+function renderDailyCalendar(tasks=dailyTasksCache){
+  const grid=$("dailyCalendarGrid"), weekdays=$("dailyCalendarWeekdays"), title=$("dailyCalendarMonth");
+  if(!grid||!weekdays||!title)return;
+  const locale=dailyCalendarLocale(), y=dailyCalendarMonth.getFullYear(), m=dailyCalendarMonth.getMonth();
+  title.textContent=dailyCalendarMonth.toLocaleDateString(locale,{month:"long",year:"numeric"});
+  weekdays.replaceChildren(); grid.replaceChildren();
+  const weekdayNames=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(locale,{weekday:"short"}));
+  weekdayNames.forEach(day=>{const el=document.createElement("span");el.textContent=day;weekdays.append(el);});
+  const firstDay=(new Date(y,m,1).getDay()+6)%7, daysInMonth=new Date(y,m+1,0).getDate();
+  const taskDates=new Set((tasks||[]).filter(t=>t.due_at).map(t=>new Date(t.due_at).toISOString().slice(0,10)));
+  const today=new Date().toISOString().slice(0,10);
+  for(let i=0;i<firstDay;i++){const blank=document.createElement("span");blank.className="daily-calendar-day is-empty";grid.append(blank);}
+  for(let day=1;day<=daysInMonth;day++){
+    const date=`${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    const cell=document.createElement("button");cell.type="button";cell.className="daily-calendar-day";
+    if(date===today)cell.classList.add("is-today");
+    if(taskDates.has(date))cell.classList.add("has-tasks");
+    if(date===dailyCalendarSelected)cell.classList.add("is-selected");
+    cell.textContent=String(day);
+    const count=(tasks||[]).filter(t=>t.due_at&&new Date(t.due_at).toISOString().slice(0,10)===date).length;
+    if(count){const small=document.createElement("small");small.textContent=String(count);cell.append(small);}
+    cell.setAttribute("aria-label",new Date(y,m,day).toLocaleDateString(locale,{dateStyle:"full"})+(count?`, ${count} tasks`:""));
+    cell.addEventListener("click",()=>{dailyCalendarSelected=date;const due=$("dailyTaskDue");if(due)due.value=date;renderDailyCalendar();});
+    grid.append(cell);
+  }
+  $("dailyCalendarNote").textContent=serviceText("Датите в календара се зареждат от задачите в личния ти Supabase акаунт. Избери ден, за да зададеш срок.", "Calendar dates are loaded from tasks in your private Supabase account. Select a day to set the task due date.");
+}
+$("dailyCalendarPrev")?.addEventListener("click",()=>{dailyCalendarMonth=new Date(dailyCalendarMonth.getFullYear(),dailyCalendarMonth.getMonth()-1,1);renderDailyCalendar();});
+$("dailyCalendarNext")?.addEventListener("click",()=>{dailyCalendarMonth=new Date(dailyCalendarMonth.getFullYear(),dailyCalendarMonth.getMonth()+1,1);renderDailyCalendar();});
+
 async function ensureDailyCategory(userId) {
   const { data: existing, error: findError } = await supabaseClient.from("categories")
     .select("id").eq("user_id", userId).eq("name", "DAILY & WORK").limit(1).maybeSingle();
@@ -578,7 +612,21 @@ async function ensureDailyCategory(userId) {
   if (error) throw error;
   return data.id;
 }
+function applyDailyWorkLanguage(){
+  const bg=language==="bg";
+  const set=(id,bgText,enText)=>{const el=$(id);if(el)el.textContent=bg?bgText:enText;};
+  const attr=(id,name,bgText,enText)=>{const el=$(id);if(el)el.setAttribute(name,bg?bgText:enText);};
+  attr("dailyTaskTitle","placeholder","Какво трябва да се свърши?","What needs to be done?");
+  attr("dailyTaskTitle","aria-label","Заглавие на задачата","Task title");
+  attr("dailyTaskDescription","placeholder","Подробности (незадължително)","Details (optional)");
+  attr("dailyTaskDescription","aria-label","Task details","Task details");
+  set("dailyTaskDueLabel","Краен срок","Due date");
+  set("dailyTaskSubmit","Добави задача","Add task");
+}
 function renderDailyTasks(tasks) {
+  applyDailyWorkLanguage();
+  dailyTasksCache = Array.isArray(tasks) ? tasks : [];
+  renderDailyCalendar(dailyTasksCache);
   const list = $("dailyTaskList");
   if (!list) return;
   list.replaceChildren();
@@ -599,7 +647,7 @@ function renderDailyTasks(tasks) {
     const title = document.createElement("strong"); title.textContent = task.title;
     copy.append(title);
     if (task.description) { const desc = document.createElement("p"); desc.textContent = task.description; copy.append(desc); }
-    if (task.due_at) { const due = document.createElement("small"); due.textContent = serviceText("Срок: ", "Due: ") + new Date(task.due_at + "T00:00:00").toLocaleDateString(language === "bg" ? "bg-BG" : undefined); copy.append(due); }
+    if (task.due_at) { const due = document.createElement("small"); due.textContent = serviceText("Срок: ", "Due: ") + new Date(task.due_at).toLocaleDateString(dailyCalendarLocale()); copy.append(due); }
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "daily-task-delete"; remove.textContent = serviceText("Изтрий", "Delete");
     remove.addEventListener("click", () => deleteDailyTask(task.id));
     item.append(check, copy, remove); list.append(item);
@@ -646,7 +694,7 @@ async function updateDailyTask(id, done) {
     const { error } = await supabaseClient.from("tasks").update({ status: done ? "done" : "open" }).eq("id", id);
     if (error) throw error;
     await loadDailyTasks();
-  } catch (error) { $("dailyStatus").textContent = error.message || "Could not update task."; await loadDailyTasks(); }
+  } catch (error) { $("dailyStatus").textContent = error.message || serviceText("Задачата не беше обновена.","Task could not be updated."); await loadDailyTasks(); }
 }
 async function deleteDailyTask(id) {
   if (!confirm(serviceText("Да изтрия ли тази задача?", "Delete this task?"))) return;
@@ -654,7 +702,7 @@ async function deleteDailyTask(id) {
     const { error } = await supabaseClient.from("tasks").delete().eq("id", id);
     if (error) throw error;
     await loadDailyTasks();
-  } catch (error) { $("dailyStatus").textContent = error.message || "Could not delete task."; }
+  } catch (error) { $("dailyStatus").textContent = error.message || serviceText("Задачата не беше изтрита.","Task could not be deleted."); }
 }
 $("dailyTaskForm")?.addEventListener("submit", addDailyTask);
 

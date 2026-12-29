@@ -17,3 +17,17 @@ Still pending configuration: SPORT requires a provider API token and a server-si
 
 
 Update layered on the supplied v9 baseline: SPORT module now uses the existing POSSIMIND API Worker endpoints (/api/matches and /api/standings), with competition selector and 13-language SPORT labels. Profile editing now opens in a centered modal overlay with internal scrolling, close button, backdrop click and Escape support. Existing Supabase account/data logic and all original modules are retained.
+
+
+Responsive dashboard refinement:
+- Desktop and mobile top cards now use equal-height layout rules; mobile welcome text scales down without splitting words unnecessarily.
+- Upgrade is aligned to the right inside YOUR PLAN.
+- Notification bell and unread count remain on one horizontal line.
+- SPORT Standings uses a dark surface with high-contrast cyan text and border.
+
+DAILY & WORK calendar:
+- Added a month calendar view based on the user's existing Supabase `tasks` rows and their `due_at` values.
+- Calendar month navigation and day selection are client-side; selecting a day fills the existing task due-date field.
+- Creating, completing, and deleting tasks continues to use the existing `tasks` table and the authenticated user's RLS policies.
+- No new table, SQL migration, external calendar provider, or scheduled push notifications are introduced. This is a Supabase-backed task calendar, not a separate events/reminders service.
+- The task form labels are translated for Bulgarian and English; other interface translations remain as already present in the supplied build and should be completed in the next localization pass.

@@ -108,15 +108,25 @@
       <article class="dash-panel service-panel" id="dailyModule" hidden>
         <div class="dash-panel-head"><div><small>DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
         <p class="service-hint" id="dailyStatus">Your personal tasks are saved to your POSSIMIND account.</p>
+        <section class="daily-calendar" aria-label="Task calendar">
+          <div class="daily-calendar-head">
+            <button type="button" class="profile-toggle" id="dailyCalendarPrev" aria-label="Previous month">‹</button>
+            <h3 id="dailyCalendarMonth">Calendar</h3>
+            <button type="button" class="profile-toggle" id="dailyCalendarNext" aria-label="Next month">›</button>
+          </div>
+          <div class="daily-calendar-weekdays" id="dailyCalendarWeekdays"></div>
+          <div class="daily-calendar-grid" id="dailyCalendarGrid"></div>
+          <p class="daily-calendar-note" id="dailyCalendarNote">Calendar dates come from tasks saved in your Supabase account.</p>
+        </section>
         <form class="service-search daily-task-form" id="dailyTaskForm">
-          <input id="dailyTaskTitle" type="text" maxlength="120" placeholder="Какво трябва да се свърши?" aria-label="Заглавие на задачата" required>
+          <input id="dailyTaskTitle" type="text" maxlength="120" placeholder="What needs to be done?" aria-label="Task title" required>
           <textarea id="dailyTaskDescription" class="daily-task-description" rows="2" maxlength="1000" placeholder="Подробности (незадължително)" aria-label="Подробности за задачата"></textarea>
-          <label class="daily-task-date-label" for="dailyTaskDue">Краен срок</label>
+          <label class="daily-task-date-label" id="dailyTaskDueLabel" for="dailyTaskDue">Due date</label>
           <input id="dailyTaskDue" type="date" aria-label="Краен срок">
-          <button class="button button-primary" type="submit">Добави задача</button>
+          <button class="button button-primary" id="dailyTaskSubmit" type="submit">Add task</button>
         </form>
         <div id="dailyTaskList" class="daily-task-list"><p>Loading your tasks…</p></div>
-        <small class="data-credit">Personal tasks are stored in your Supabase account. Calendar sync and scheduled push reminders are not connected yet.</small>
+        <small class="data-credit" id="dailyDataCredit">Calendar and tasks use the same private Supabase tasks table. Scheduled push reminders are not enabled.</small>
       </article>
       <article class="dash-panel service-panel" id="aiModule" hidden><div class="dash-panel-head"><div><small>AI ASSISTANT</small><h2 data-dash-i18n="ai">AI Assistant</h2></div><span>✧</span></div><p data-dash-i18n="aiInfo">Your AI workspace will appear here. The assistant service is not connected yet.</p></article>
       <article class="dash-panel service-panel" id="sportModule" hidden>
