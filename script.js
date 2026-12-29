@@ -303,13 +303,15 @@ function showDashboard(user) {
   const email = user.email || "";
   $("dashUserEmail").textContent = email;
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
+  $("dashAvatar").textContent = (email[0] || "P").toUpperCase();
   const meta = user.user_metadata || {};
   if(meta.preferred_language && localeText[meta.preferred_language]) setLanguage(meta.preferred_language);
-  renderAvatar(meta.avatar_url || "");
+  renderAvatar(meta.avatar_url || "", (meta.first_name?.[0] || email[0] || "P").toUpperCase());
   const first = meta.first_name || "";
   const last = meta.last_name || "";
   const full = [first, last].filter(Boolean).join(" ");
   $("dashUserName").textContent = full || meta.display_name || (email ? email.split("@")[0] : "My account");
+  $("dashAvatar").textContent = (first[0] || email[0] || "P").toUpperCase();
   const greetings = {bg:"Добре дошъл, ",en:"Welcome, ",de:"Willkommen, ",fr:"Bienvenue, ",es:"Bienvenido, ",it:"Benvenuto, ",pt:"Bem-vindo, ",nl:"Welkom, ",pl:"Witaj, ",ro:"Bun venit, ",tr:"Hoş geldin, ",el:"Καλώς ήρθες, ",zh:"欢迎，"};
   $("dashGreeting").textContent = (greetings[language] || greetings.en) + (first || (email ? email.split("@")[0] : ""));
   $("profileFirstName").value = first;
@@ -338,13 +340,10 @@ function showPublicSite() {
   document.title = "POSSIMIND — One mind. Many possibilities.";
 }
 
-function renderAvatar(url) {
+function renderAvatar(url, fallback) {
   const avatar=$("dashAvatar"); if(!avatar) return;
-  avatar.textContent="";
-  avatar.style.backgroundImage = url ? `url("${url}")` : "none";
-  avatar.style.backgroundSize="cover";
-  avatar.style.backgroundPosition="center";
-  avatar.classList.toggle("has-photo", Boolean(url));
+  if(url){ avatar.textContent=""; avatar.style.backgroundImage=`url("${url}")`; avatar.style.backgroundSize="cover"; avatar.style.backgroundPosition="center"; }
+  else { avatar.style.backgroundImage=""; avatar.textContent=fallback || "P"; }
 }
 async function loadNotifications() {
   if(!supabaseClient) return;
@@ -376,9 +375,95 @@ function openServiceModule(name) {
   document.querySelectorAll(".service-panel").forEach(panel => panel.hidden = panel.id !== targetId);
   wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
   if (name === "Finance") loadCryptoMarket();
-  if (name === "Daily & Work") loadDailyTasks();
   if (name === "CHARGE") setTimeout(() => { if (chargeMapInstance) chargeMapInstance.invalidateSize(); }, 180);
+
+  if (name === "Sport") loadSportMatches();
 }
+
+const SPORT_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+const sportUiText = {
+  en:{competition:"Competition",matches:"Matches · next 7 days",standings:"Standings",choose:"Choose a competition to load matches or standings.",loading:"Loading football data…",matchesTitle:"Upcoming and recent matches",noMatches:"No matches found for this period.",standingsTitle:"League table",noStandings:"No standings are available for this competition.",played:"Played",won:"Won",drawn:"Drawn",lost:"Lost",points:"Points",error:"Football data could not be loaded. Check the connection and try again.",finished:"Finished",scheduled:"Scheduled"},
+  bg:{competition:"Първенство",matches:"Мачове · следващи 7 дни",standings:"Класиране",choose:"Избери първенство, за да заредиш мачове или класиране.",loading:"Зареждане на футболни данни…",matchesTitle:"Предстоящи и последни мачове",noMatches:"Няма намерени мачове за този период.",standingsTitle:"Класиране",noStandings:"Няма налично класиране за това първенство.",played:"Мачове",won:"Победи",drawn:"Равенства",lost:"Загуби",points:"Точки",error:"Футболните данни не могат да се заредят. Провери връзката и опитай отново.",finished:"Завършил",scheduled:"Предстоящ"},
+  de:{competition:"Wettbewerb",matches:"Spiele · nächste 7 Tage",standings:"Tabelle",choose:"Wähle einen Wettbewerb.",loading:"Fußballdaten werden geladen…",matchesTitle:"Kommende und letzte Spiele",noMatches:"Keine Spiele in diesem Zeitraum.",standingsTitle:"Ligatabelle",noStandings:"Keine Tabelle verfügbar.",played:"Spiele",won:"Siege",drawn:"Unentschieden",lost:"Niederlagen",points:"Punkte",error:"Fußballdaten konnten nicht geladen werden.",finished:"Beendet",scheduled:"Geplant"},
+  fr:{competition:"Compétition",matches:"Matchs · 7 prochains jours",standings:"Classement",choose:"Choisis une compétition.",loading:"Chargement des données…",matchesTitle:"Matchs à venir et récents",noMatches:"Aucun match pour cette période.",standingsTitle:"Classement",noStandings:"Classement indisponible.",played:"Joués",won:"Victoires",drawn:"Nuls",lost:"Défaites",points:"Points",error:"Impossible de charger les données.",finished:"Terminé",scheduled:"Programmé"},
+  es:{competition:"Competición",matches:"Partidos · próximos 7 días",standings:"Clasificación",choose:"Elige una competición.",loading:"Cargando datos…",matchesTitle:"Próximos partidos y recientes",noMatches:"No hay partidos en este periodo.",standingsTitle:"Tabla de la liga",noStandings:"Clasificación no disponible.",played:"Jugados",won:"Victorias",drawn:"Empates",lost:"Derrotas",points:"Puntos",error:"No se pudieron cargar los datos.",finished:"Finalizado",scheduled:"Programado"},
+  it:{competition:"Competizione",matches:"Partite · prossimi 7 giorni",standings:"Classifica",choose:"Scegli una competizione.",loading:"Caricamento dati…",matchesTitle:"Partite recenti e future",noMatches:"Nessuna partita in questo periodo.",standingsTitle:"Classifica",noStandings:"Classifica non disponibile.",played:"Giocate",won:"Vinte",drawn:"Pareggiate",lost:"Perse",points:"Punti",error:"Impossibile caricare i dati.",finished:"Terminata",scheduled:"Programmata"},
+  pt:{competition:"Competição",matches:"Jogos · próximos 7 dias",standings:"Classificação",choose:"Escolhe uma competição.",loading:"A carregar dados…",matchesTitle:"Próximos jogos e recentes",noMatches:"Não há jogos neste período.",standingsTitle:"Tabela da liga",noStandings:"Classificação indisponível.",played:"Jogos",won:"Vitórias",drawn:"Empates",lost:"Derrotas",points:"Pontos",error:"Não foi possível carregar os dados.",finished:"Terminado",scheduled:"Agendado"},
+  nl:{competition:"Competitie",matches:"Wedstrijden · komende 7 dagen",standings:"Stand",choose:"Kies een competitie.",loading:"Voetbalgegevens laden…",matchesTitle:"Komende en recente wedstrijden",noMatches:"Geen wedstrijden in deze periode.",standingsTitle:"Competitiestand",noStandings:"Stand niet beschikbaar.",played:"Gespeeld",won:"Gewonnen",drawn:"Gelijk",lost:"Verloren",points:"Punten",error:"Voetbalgegevens konden niet worden geladen.",finished:"Afgelopen",scheduled:"Gepland"},
+  pl:{competition:"Rozgrywki",matches:"Mecze · następne 7 dni",standings:"Tabela",choose:"Wybierz rozgrywki.",loading:"Ładowanie danych…",matchesTitle:"Nadchodzące i ostatnie mecze",noMatches:"Brak meczów w tym okresie.",standingsTitle:"Tabela ligi",noStandings:"Tabela jest niedostępna.",played:"Mecze",won:"Wygrane",drawn:"Remisy",lost:"Porażki",points:"Punkty",error:"Nie udało się załadować danych.",finished:"Zakończony",scheduled:"Zaplanowany"},
+  ro:{competition:"Competiție",matches:"Meciuri · următoarele 7 zile",standings:"Clasament",choose:"Alege o competiție.",loading:"Se încarcă datele…",matchesTitle:"Meciuri viitoare și recente",noMatches:"Nu există meciuri în această perioadă.",standingsTitle:"Clasamentul ligii",noStandings:"Clasamentul nu este disponibil.",played:"Jucate",won:"Victorii",drawn:"Egaluri",lost:"Înfrângeri",points:"Puncte",error:"Datele nu au putut fi încărcate.",finished:"Încheiat",scheduled:"Programat"},
+  tr:{competition:"Turnuva",matches:"Maçlar · sonraki 7 gün",standings:"Puan durumu",choose:"Bir turnuva seç.",loading:"Futbol verileri yükleniyor…",matchesTitle:"Yaklaşan ve son maçlar",noMatches:"Bu dönem için maç bulunamadı.",standingsTitle:"Lig tablosu",noStandings:"Puan durumu mevcut değil.",played:"Oynanan",won:"Galibiyet",drawn:"Beraberlik",lost:"Mağlubiyet",points:"Puan",error:"Futbol verileri yüklenemedi.",finished:"Tamamlandı",scheduled:"Planlandı"},
+  el:{competition:"Διοργάνωση",matches:"Αγώνες · επόμενες 7 ημέρες",standings:"Βαθμολογία",choose:"Επίλεξε διοργάνωση.",loading:"Φόρτωση δεδομένων…",matchesTitle:"Προσεχείς και πρόσφατοι αγώνες",noMatches:"Δεν βρέθηκαν αγώνες για αυτή την περίοδο.",standingsTitle:"Βαθμολογία πρωταθλήματος",noStandings:"Η βαθμολογία δεν είναι διαθέσιμη.",played:"Αγώνες",won:"Νίκες",drawn:"Ισοπαλίες",lost:"Ήττες",points:"Βαθμοί",error:"Δεν ήταν δυνατή η φόρτωση των δεδομένων.",finished:"Ολοκληρώθηκε",scheduled:"Προγραμματισμένος"},
+  zh:{competition:"赛事",matches:"比赛 · 未来7天",standings:"积分榜",choose:"请选择一项赛事。",loading:"正在加载足球数据…",matchesTitle:"即将进行和近期比赛",noMatches:"此时间段没有比赛。",standingsTitle:"联赛积分榜",noStandings:"暂无积分榜。",played:"已赛",won:"胜",drawn:"平",lost:"负",points:"积分",error:"无法加载足球数据。",finished:"已结束",scheduled:"已安排"}
+};
+function sportText(key){return (sportUiText[language] || sportUiText.en)[key] || sportUiText.en[key] || key;}
+function sportDate(offsetDays=0){
+  const d=new Date(); d.setDate(d.getDate()+offsetDays);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function sportNode(tag, text, cls){
+  const el=document.createElement(tag); if(cls)el.className=cls; if(text!==undefined)el.textContent=text; return el;
+}
+async function sportFetch(path){
+  const response=await fetch(`${SPORT_API_BASE}${path}`,{headers:{Accept:"application/json"}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(payload.message || payload.error || `HTTP ${response.status}`);
+  return payload;
+}
+function renderSportMatches(payload){
+  const root=$("sportResults"); root.replaceChildren();
+  const heading=sportNode("h3",sportText("matchesTitle")); root.append(heading);
+  const matches=payload.matches || [];
+  if(!matches.length){root.append(sportNode("p",sportText("noMatches")));return;}
+  matches.forEach(match=>{
+    const card=sportNode("article",undefined,"sport-match");
+    const date=new Date(match.utcDate);
+    const dateLabel=Number.isNaN(date.getTime())?"":date.toLocaleString(language==="bg"?"bg-BG":undefined,{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+    card.append(sportNode("small",`${dateLabel} · ${match.status==="FINISHED"?sportText("finished"):match.status==="SCHEDULED"?sportText("scheduled"):match.status}`,"sport-match-meta"));
+    const score=match.score?.fullTime;
+    const scoreText=score && score.home!==null && score.away!==null ? `${score.home} : ${score.away}` : "— : —";
+    const line=sportNode("div",undefined,"sport-match-line");
+    line.append(sportNode("strong",match.homeTeam?.name || "Home"),sportNode("b",scoreText,"sport-score"),sportNode("strong",match.awayTeam?.name || "Away"));
+    card.append(line); root.append(card);
+  });
+}
+function renderSportStandings(payload){
+  const root=$("sportResults"); root.replaceChildren();
+  root.append(sportNode("h3",sportText("standingsTitle")));
+  const tableData=payload.standings?.find(x=>x.type==="TOTAL")?.table || payload.standings?.[0]?.table || [];
+  if(!tableData.length){root.append(sportNode("p",sportText("noStandings")));return;}
+  const wrap=sportNode("div",undefined,"sport-table-wrap"), table=sportNode("table",undefined,"sport-table");
+  const thead=sportNode("thead"), hr=sportNode("tr");
+  ["#","Team",sportText("played"),sportText("won"),sportText("drawn"),sportText("lost"),sportText("points")].forEach(t=>hr.append(sportNode("th",t)));
+  thead.append(hr); table.append(thead);
+  const tbody=sportNode("tbody");
+  tableData.forEach(row=>{
+    const tr=sportNode("tr");
+    [row.position,row.team?.name,row.playedGames,row.won,row.draw,row.lost,row.points].forEach((v,i)=>tr.append(sportNode("td",String(v ?? "—"),i===1?"sport-team-name":"")));
+    tbody.append(tr);
+  });
+  table.append(tbody);wrap.append(table);root.append(wrap);
+}
+async function loadSportMatches(){
+  const status=$("sportStatus"), code=$("sportCompetition")?.value || "PL";
+  status.textContent=sportText("loading");
+  try{
+    const data=await sportFetch(`/api/matches?competition=${encodeURIComponent(code)}&dateFrom=${sportDate(-3)}&dateTo=${sportDate(7)}`);
+    renderSportMatches(data); status.textContent=`${data.resultSet?.count ?? (data.matches||[]).length} · ${sportText("matchesTitle")}`;
+  }catch(err){status.textContent=sportText("error");$("sportResults").textContent=err.message || sportText("error");console.warn("POSSIMIND SPORT matches:",err);}
+}
+async function loadSportStandings(){
+  const status=$("sportStatus"), code=$("sportCompetition")?.value || "PL";
+  status.textContent=sportText("loading");
+  try{
+    const data=await sportFetch(`/api/standings?competition=${encodeURIComponent(code)}`);
+    renderSportStandings(data); status.textContent=sportText("standingsTitle");
+  }catch(err){status.textContent=sportText("error");$("sportResults").textContent=err.message || sportText("error");console.warn("POSSIMIND SPORT standings:",err);}
+}
+$("sportLoadMatches")?.addEventListener("click",loadSportMatches);
+$("sportLoadStandings")?.addEventListener("click",loadSportStandings);
+$("sportCompetition")?.addEventListener("change",loadSportMatches);
+
 function weatherCodeLabel(code) {
   const labels = {0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Depositing rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Slight rain",63:"Rain",65:"Heavy rain",71:"Slight snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Rain showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"};
   return labels[code] || "Weather conditions";
@@ -479,98 +564,6 @@ async function loadCryptoMarket(query = "") {
 }
 $("cryptoForm")?.addEventListener("submit", e => { e.preventDefault(); if (!cryptoCache.length) { loadCryptoMarket($("cryptoSearch").value.trim()); return; } loadCryptoMarket($("cryptoSearch").value.trim()); });
 $("cryptoReset")?.addEventListener("click", () => { $("cryptoSearch").value=""; loadCryptoMarket(); });
-
-let dailyTasksLoaded = false;
-async function ensureDailyCategory(userId) {
-  const { data: existing, error: findError } = await supabaseClient.from("categories")
-    .select("id").eq("user_id", userId).eq("name", "DAILY & WORK").limit(1).maybeSingle();
-  if (findError) throw findError;
-  if (existing?.id) return existing.id;
-  const { data, error } = await supabaseClient.from("categories")
-    .insert({ user_id: userId, name: "DAILY & WORK", icon: "◷", sort_order: 2 })
-    .select("id").single();
-  if (error) throw error;
-  return data.id;
-}
-function renderDailyTasks(tasks) {
-  const list = $("dailyTaskList");
-  if (!list) return;
-  list.replaceChildren();
-  if (!tasks?.length) {
-    const empty = document.createElement("p");
-    empty.textContent = serviceText("Нямаш добавени задачи.", "No tasks yet. Add your first task above.");
-    list.append(empty);
-    return;
-  }
-  tasks.forEach(task => {
-    const item = document.createElement("article");
-    item.className = "daily-task-item" + (task.status === "done" ? " is-done" : "");
-    const check = document.createElement("input");
-    check.type = "checkbox"; check.checked = task.status === "done";
-    check.setAttribute("aria-label", serviceText("Отбележи задачата като изпълнена", "Mark task as complete"));
-    check.addEventListener("change", () => updateDailyTask(task.id, check.checked));
-    const copy = document.createElement("div"); copy.className = "daily-task-copy";
-    const title = document.createElement("strong"); title.textContent = task.title;
-    copy.append(title);
-    if (task.description) { const desc = document.createElement("p"); desc.textContent = task.description; copy.append(desc); }
-    if (task.due_at) { const due = document.createElement("small"); due.textContent = serviceText("Срок: ", "Due: ") + new Date(task.due_at + "T00:00:00").toLocaleDateString(language === "bg" ? "bg-BG" : undefined); copy.append(due); }
-    const remove = document.createElement("button"); remove.type = "button"; remove.className = "daily-task-delete"; remove.textContent = serviceText("Изтрий", "Delete");
-    remove.addEventListener("click", () => deleteDailyTask(task.id));
-    item.append(check, copy, remove); list.append(item);
-  });
-}
-async function loadDailyTasks() {
-  if (!supabaseClient) return;
-  const list = $("dailyTaskList"), statusEl = $("dailyStatus");
-  if (list) list.textContent = serviceText("Зареждане на задачите…", "Loading tasks…");
-  try {
-    const { data, error } = await supabaseClient.from("tasks")
-      .select("id,title,description,status,due_at,created_at").order("created_at", { ascending: false }).limit(100);
-    if (error) throw error;
-    renderDailyTasks(data || []); dailyTasksLoaded = true;
-    if (statusEl) statusEl.textContent = serviceText("Задачите се пазят в твоя личен акаунт.", "Your tasks are saved to your personal account.");
-  } catch (error) {
-    if (list) list.textContent = serviceText("Задачите не могат да се заредят. Провери таблицата tasks и RLS настройките.", "Tasks could not be loaded. Check the tasks table and its RLS policies.");
-    if (statusEl) statusEl.textContent = error.message || "Task service unavailable.";
-    console.warn("Daily tasks unavailable:", error);
-  }
-}
-async function addDailyTask(event) {
-  event.preventDefault();
-  const title = $("dailyTaskTitle").value.trim();
-  if (!title || !supabaseClient) return;
-  const submit = $("dailyTaskForm").querySelector('button[type="submit"]');
-  submit.disabled = true;
-  try {
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-    if (userError || !user) throw userError || new Error("Please sign in again.");
-    const category_id = await ensureDailyCategory(user.id);
-    const dueValue = $("dailyTaskDue").value;
-    const payload = { user_id: user.id, category_id, title, description: $("dailyTaskDescription").value.trim(), status: "open", ...(dueValue ? { due_at: new Date(dueValue + "T12:00:00").toISOString() } : {}) };
-    const { error } = await supabaseClient.from("tasks").insert(payload);
-    if (error) throw error;
-    $("dailyTaskForm").reset(); $("dailyTaskDescription").value = "";
-    await loadDailyTasks();
-  } catch (error) {
-    $("dailyStatus").textContent = error.message || serviceText("Задачата не беше запазена.", "Task could not be saved.");
-  } finally { submit.disabled = false; }
-}
-async function updateDailyTask(id, done) {
-  try {
-    const { error } = await supabaseClient.from("tasks").update({ status: done ? "done" : "open" }).eq("id", id);
-    if (error) throw error;
-    await loadDailyTasks();
-  } catch (error) { $("dailyStatus").textContent = error.message || "Could not update task."; await loadDailyTasks(); }
-}
-async function deleteDailyTask(id) {
-  if (!confirm(serviceText("Да изтрия ли тази задача?", "Delete this task?"))) return;
-  try {
-    const { error } = await supabaseClient.from("tasks").delete().eq("id", id);
-    if (error) throw error;
-    await loadDailyTasks();
-  } catch (error) { $("dailyStatus").textContent = error.message || "Could not delete task."; }
-}
-$("dailyTaskForm")?.addEventListener("submit", addDailyTask);
 
 async function initSupabase() {
   try {

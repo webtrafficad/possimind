@@ -36,41 +36,38 @@
   <section class="dashboard wrap" id="dashboard" hidden aria-label="POSSIMIND personal dashboard">
     <header class="dash-header">
       <div class="dash-user">
-        <label class="avatar-upload" for="avatarFile" title="Change profile photo"><span class="dash-avatar" id="dashAvatar" aria-label="Profile photo"></span></label>
+        <label class="avatar-upload" for="avatarFile" title="Change profile photo"><span class="dash-avatar" id="dashAvatar">P</span></label>
         <input id="avatarFile" type="file" accept="image/*" hidden>
         <div><strong id="dashUserName">My account</strong><small id="dashUserEmail"></small></div>
       </div>
       <div class="dash-header-tools">
-        <button class="notification-button" id="notificationsButton" type="button" aria-label="Open notifications"><svg class="notification-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notificationCount">0</span></button>
+        <button class="notification-button" id="notificationsButton" type="button" aria-label="Open notifications">♧ <span id="notificationCount">0</span></button>
       </div>
     </header>
-    <div class="dash-top-row" id="dashTopRow">
-      <section class="dash-welcome dash-top-card" aria-label="Welcome">
-        <div class="eyebrow" data-dash-i18n="personalSpace">YOUR PERSONAL SPACE</div>
-        <h1><span id="dashGreeting">Welcome back</span></h1>
-        <p data-dash-i18n="dashQuestion">Everything important, in one place.</p>
-      </section>
-      <section class="dash-panel plan-panel dash-top-card" id="my-plan" aria-label="Subscription plan">
-        <div class="dash-panel-head"><div><small>YOUR PLAN</small><h2 id="profilePlanStatus">FREE PLAN</h2></div></div>
-        <p id="profilePlanDescription">You are currently using the free plan.</p>
-        <button class="button button-primary profile-upgrade" id="profileUpgrade" type="button">Upgrade</button>
-      </section>
-      <section class="dash-panel profile-panel dash-top-card" id="profile" aria-label="My profile">
-        <div class="dash-panel-head"><div><small>ACCOUNT</small><h2>My profile</h2></div><button class="profile-toggle" id="profileEditToggle" type="button">Edit</button></div>
-        <form id="profileForm" class="profile-form" hidden>
-          <label for="profileFirstName">First name</label><input id="profileFirstName" autocomplete="given-name" maxlength="60">
-          <label for="profileLastName">Last name</label><input id="profileLastName" autocomplete="family-name" maxlength="60">
-          <label for="profileUsername">Username</label><input id="profileUsername" autocomplete="username" maxlength="40">
-          <label for="profileCountry">Country</label><input id="profileCountry" autocomplete="country-name" maxlength="80">
-          <label for="profileLanguage">Language</label><select id="profileLanguage"><option value="en">English</option><option value="bg">Български</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="ro">Română</option><option value="tr">Türkçe</option><option value="el">Ελληνικά</option><option value="zh">简体中文</option></select>
-          <div class="profile-readonly"><span>Email</span><strong id="profileEmail"></strong></div>
-          <div class="profile-readonly"><span>Account created</span><strong id="profileCreated"></strong></div>
-          <button class="button button-primary" id="profileSave" type="submit">Save profile</button>
-          <p class="profile-message" id="profileMessage" role="status"></p>
-        </form>
-        <div id="profileSummary" class="profile-summary">Your account details will appear here.</div>
-      </section>
-    </div>
+    <div class="dash-welcome"><div class="eyebrow" data-dash-i18n="personalSpace">YOUR PERSONAL SPACE</div><h1><span id="dashGreeting">Welcome back</span></h1><p data-dash-i18n="dashQuestion">Everything important, in one place.</p></div>
+    <section class="dash-panel profile-panel" id="profile" aria-label="My profile">
+      <div class="dash-panel-head"><div><small>ACCOUNT</small><h2>My profile</h2></div><button class="profile-toggle" id="profileEditToggle" type="button">Edit profile</button></div>
+      <form id="profileForm" class="profile-form" hidden>
+        <label for="profileFirstName">First name</label><input id="profileFirstName" autocomplete="given-name" maxlength="60">
+        <label for="profileLastName">Last name</label><input id="profileLastName" autocomplete="family-name" maxlength="60">
+        <label for="profileUsername">Username</label><input id="profileUsername" autocomplete="username" maxlength="40">
+        <label for="profileCountry">Country</label><input id="profileCountry" autocomplete="country-name" maxlength="80">
+        <label for="profileLanguage">Language</label><select id="profileLanguage"><option value="en">English</option><option value="bg">Български</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="ro">Română</option><option value="tr">Türkçe</option><option value="el">Ελληνικά</option><option value="zh">简体中文</option></select>
+        <div class="profile-readonly"><span>Email</span><strong id="profileEmail"></strong></div>
+        <div class="profile-readonly"><span>Account created</span><strong id="profileCreated"></strong></div>
+        <button class="button button-primary" id="profileSave" type="submit">Save profile</button>
+        <p class="profile-message" id="profileMessage" role="status"></p>
+      </form>
+      <div id="profileSummary" class="profile-summary">Your account details will appear here.</div>
+      <div class="profile-plan" id="my-plan" aria-label="Subscription plan">
+        <div class="profile-plan-copy">
+          <small>YOUR PLAN</small>
+          <strong id="profilePlanStatus">FREE PLAN</strong>
+          <span id="profilePlanDescription">You are currently using the free plan.</span>
+        </div>
+        <button class="button button-primary profile-upgrade" id="profileUpgrade" type="button">Upgrade to Premium</button>
+      </div>
+    </section>
     <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
     <div class="dash-grid" id="dashCategories">
       <button class="dash-category travel" data-category="Travel"><span>✈</span><b data-dash-i18n="travel">TRAVEL</b><small data-dash-i18n="travelSub">Trips & bookings</small></button>
@@ -97,21 +94,29 @@
         <small class="data-credit">Station data via <a href="https://overpass.private.coffee/" target="_blank" rel="noopener">Overpass</a>; map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Availability and prices are not provided.</small>
       </article>
       <article class="dash-panel service-panel" id="travelModule" hidden><div class="dash-panel-head"><div><small>TRAVEL</small><h2 data-dash-i18n="travel">Travel</h2></div><span>✈</span></div><p data-dash-i18n="travelInfo">Your travel workspace will bring trips, reservations and plans together here. Booking connections are not active yet.</p></article>
-      <article class="dash-panel service-panel" id="dailyModule" hidden>
-        <div class="dash-panel-head"><div><small>DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
-        <p class="service-hint" id="dailyStatus">Your personal tasks are saved to your POSSIMIND account.</p>
-        <form class="service-search daily-task-form" id="dailyTaskForm">
-          <input id="dailyTaskTitle" type="text" maxlength="120" placeholder="Какво трябва да се свърши?" aria-label="Заглавие на задачата" required>
-          <textarea id="dailyTaskDescription" class="daily-task-description" rows="2" maxlength="1000" placeholder="Подробности (незадължително)" aria-label="Подробности за задачата"></textarea>
-          <label class="daily-task-date-label" for="dailyTaskDue">Краен срок</label>
-          <input id="dailyTaskDue" type="date" aria-label="Краен срок">
-          <button class="button button-primary" type="submit">Добави задача</button>
-        </form>
-        <div id="dailyTaskList" class="daily-task-list"><p>Loading your tasks…</p></div>
-        <small class="data-credit">Personal tasks are stored in your Supabase account. Calendar sync and scheduled push reminders are not connected yet.</small>
-      </article>
+      <article class="dash-panel service-panel" id="dailyModule" hidden><div class="dash-panel-head"><div><small>DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div><p data-dash-i18n="dailyInfo">Tasks, meetings and reminders will be managed here. The task and reminder tools are not connected yet.</p></article>
       <article class="dash-panel service-panel" id="aiModule" hidden><div class="dash-panel-head"><div><small>AI ASSISTANT</small><h2 data-dash-i18n="ai">AI Assistant</h2></div><span>✧</span></div><p data-dash-i18n="aiInfo">Your AI workspace will appear here. The assistant service is not connected yet.</p></article>
-      <article class="dash-panel service-panel" id="sportModule" hidden><div class="dash-panel-head"><div><small>SPORT</small><h2 data-dash-i18n="sport">Sport</h2></div><span>◉</span></div><p data-dash-i18n="sportInfo">Scores, fixtures and standings will be shown here when the sports data connection is added.</p></article>
+      <article class="dash-panel service-panel" id="sportModule" hidden>
+        <div class="dash-panel-head"><div><small>SPORT</small><h2 data-dash-i18n="sport">Sport</h2></div><span>◉</span></div>
+        <div class="sport-controls">
+          <label for="sportCompetition" id="sportCompetitionLabel">Competition</label>
+          <select id="sportCompetition">
+            <option value="PL">Premier League</option><option value="CL">UEFA Champions League</option>
+            <option value="BL1">Bundesliga</option><option value="PD">La Liga</option>
+            <option value="SA">Serie A</option><option value="FL1">Ligue 1</option>
+            <option value="DED">Eredivisie</option><option value="PPL">Primeira Liga</option>
+            <option value="ELC">Championship</option><option value="BSA">Campeonato Brasileiro Série A</option>
+            <option value="WC">FIFA World Cup</option><option value="EC">European Championship</option>
+          </select>
+          <div class="sport-actions">
+            <button class="button button-primary" id="sportLoadMatches" type="button">Matches · next 7 days</button>
+            <button class="button button-outline" id="sportLoadStandings" type="button">Standings</button>
+          </div>
+        </div>
+        <p class="service-hint" id="sportStatus" role="status" aria-live="polite">Choose a competition to load matches or standings.</p>
+        <div class="sport-results" id="sportResults"><p>Football data will appear here.</p></div>
+        <small class="data-credit">Football data via <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a>. Coverage depends on your API plan and competition availability.</small>
+      </article>
       <article class="dash-panel service-panel" id="lifeModule" hidden><div class="dash-panel-head"><div><small>LIFE</small><h2 data-dash-i18n="life">Life</h2></div><span>♡</span></div><p data-dash-i18n="lifeInfo">Your personal space for documents, deadlines, warranties and subscriptions will be built here. Document storage is not active yet.</p></article>
       <article class="dash-panel service-panel" id="cryptoModule" hidden>
         <div class="dash-panel-head"><div><small>FINANCE · CRYPTO</small><h2>Cryptocurrency market</h2></div><span>₿</span></div>
