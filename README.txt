@@ -31,3 +31,11 @@ DAILY & WORK calendar:
 - Creating, completing, and deleting tasks continues to use the existing `tasks` table and the authenticated user's RLS policies.
 - No new table, SQL migration, external calendar provider, or scheduled push notifications are introduced. This is a Supabase-backed task calendar, not a separate events/reminders service.
 - The task form labels are translated for Bulgarian and English; other interface translations remain as already present in the supplied build and should be completed in the next localization pass.
+
+
+Final navigation and usability refinement:
+- Clicking the POSSIMIND logo/name from the signed-in dashboard returns to the public landing page without signing out or clearing the Supabase session.
+- The Dashboard navigation link remains available on the public landing page while a session is active and returns to the signed-in dashboard.
+- The DAILY & WORK calendar is collapsed by default and opens/closes with a dedicated Show calendar / Hide calendar control. Task form and task list remain visible.
+- Google Play and Apple App Store badges use proper vector marks and are non-clickable Coming Soon indicators. They do not point to placeholder destinations.
+- No Supabase schema, account, storage, or user data changes are included.

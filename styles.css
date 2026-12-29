@@ -531,3 +531,20 @@ body.dashboard-mode .desktop-nav{gap:18px}
 .daily-calendar-day small{display:block;color:#9daac8;font-size:8px;margin-top:3px}
 .daily-calendar-note{margin:10px 0 0;color:#8996b4;font-size:10px;line-height:1.5}
 @media(max-width:480px){.daily-calendar{padding:10px}.daily-calendar-weekdays,.daily-calendar-grid{gap:3px}.daily-calendar-day{min-height:42px;padding:5px 1px;font-size:11px}}
+
+/* Final navigation, collapsible calendar and non-clickable store badges */
+body.has-session:not(.dashboard-mode) .dashboard-nav-link{display:inline-flex}
+body.has-session:not(.dashboard-mode) .desktop-nav a:not(.dashboard-nav-link){display:inline-flex}
+.calendar-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 14px;padding:10px 14px;border:1px solid #5b7de888;border-radius:10px;background:linear-gradient(120deg,#121a31,#17102a);color:#72e8f3;font:700 12px "DM Sans";cursor:pointer}
+.calendar-toggle:hover{border-color:var(--cyan);box-shadow:0 0 18px #39e6f422}
+.daily-calendar-panel[hidden]{display:none!important}
+.daily-calendar-panel{margin-bottom:16px}
+.store-badge{cursor:default;user-select:none}
+.store-icon{width:26px;height:26px;flex:0 0 26px}
+.play-icon{color:#49e6c1;filter:drop-shadow(0 0 5px #49e6c133)}
+.apple-icon{color:#f4f6ff}
+.footer-store{display:inline-flex;align-items:center;gap:8px;cursor:default}
+.footer-store small{display:block}
+.footer-play{color:#49e6c1}
+.footer-apple{color:#f4f6ff}
+@media(max-width:600px){body.has-session:not(.dashboard-mode) .desktop-nav.open .dashboard-nav-link{display:flex}}

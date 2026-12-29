@@ -283,13 +283,14 @@ document.querySelectorAll("[data-account-nav]").forEach(link => {
   });
 });
 
-const brandLink = document.querySelector(".brand");
-if (brandLink) brandLink.addEventListener("click", event => {
+document.querySelectorAll(".brand").forEach(brandLink => brandLink.addEventListener("click", event => {
   if (document.body.classList.contains("dashboard-mode")) {
     event.preventDefault();
-    openDashboardSection("dashboard");
+    showPublicSite();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    history.replaceState(null, "", "#home");
   }
-});
+}));
 
 function showDashboard(user) {
   const dashboard = $("dashboard");
@@ -597,6 +598,16 @@ function renderDailyCalendar(tasks=dailyTasksCache){
     grid.append(cell);
   }
   $("dailyCalendarNote").textContent=serviceText("Датите в календара се зареждат от задачите в личния ти Supabase акаунт. Избери ден, за да зададеш срок.", "Calendar dates are loaded from tasks in your private Supabase account. Select a day to set the task due date.");
+}
+const dailyCalendarToggle=$("dailyCalendarToggle"), dailyCalendarPanel=$("dailyCalendarPanel");
+if(dailyCalendarToggle && dailyCalendarPanel){
+  dailyCalendarToggle.addEventListener("click",()=>{
+    const opening=dailyCalendarPanel.hidden;
+    dailyCalendarPanel.hidden=!opening;
+    dailyCalendarToggle.setAttribute("aria-expanded",String(opening));
+    dailyCalendarToggle.textContent=serviceText("Скрий календара","Hide calendar");
+    if(!opening) dailyCalendarToggle.textContent=serviceText("Покажи календара","Show calendar");
+  });
 }
 $("dailyCalendarPrev")?.addEventListener("click",()=>{dailyCalendarMonth=new Date(dailyCalendarMonth.getFullYear(),dailyCalendarMonth.getMonth()-1,1);renderDailyCalendar();});
 $("dailyCalendarNext")?.addEventListener("click",()=>{dailyCalendarMonth=new Date(dailyCalendarMonth.getFullYear(),dailyCalendarMonth.getMonth()+1,1);renderDailyCalendar();});
