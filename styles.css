@@ -579,3 +579,47 @@ body.has-session:not(.dashboard-mode) .desktop-nav a:not(.dashboard-nav-link){di
 /* Authenticated visitors retain a visible route back to their dashboard. */
 body.has-session:not(.dashboard-mode) .desktop-nav .account-nav-link{display:inline-flex!important}
 @media(max-width:600px){body.has-session:not(.dashboard-mode) .desktop-nav.open .account-nav-link{display:flex!important}}
+
+
+/* About and Information cards — final override matching feature cards */
+main > section#about-us.info-pages,
+main > section#information.info-pages {
+  display: block !important;
+  width: min(1160px, calc(100% - 48px)) !important;
+  max-width: none !important;
+  margin: 0 auto 24px !important;
+  padding: 28px 30px !important;
+  border: 1px solid #ffffff20 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(145deg, #14192d, #0c1020) !important;
+  box-shadow: 0 12px 36px #00000018 !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+main > section#about-us.info-pages::after,
+main > section#information.info-pages::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  right: -65px;
+  bottom: -85px;
+  border-radius: 50%;
+  background: #4b6aff12;
+  filter: blur(42px);
+  pointer-events: none;
+}
+main > section#about-us.info-pages > *,
+main > section#information.info-pages > * {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 600px) {
+  main > section#about-us.info-pages,
+  main > section#information.info-pages {
+    width: calc(100% - 34px) !important;
+    margin: 0 auto 18px !important;
+    padding: 22px 20px !important;
+    border-radius: 16px !important;
+  }
+}
