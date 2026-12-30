@@ -11,6 +11,19 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .life-upload-form{display:grid;gap:12px;margin:18px 0;padding:16px;border:1px solid rgba(95,210,255,.2);border-radius:16px;background:rgba(13,25,48,.55)}
+    .life-upload-form input[type=file]{width:100%;max-width:100%;color:var(--text,#eef4ff)}
+    .life-file-label{font-size:.92rem;color:var(--muted,#a9b7cb)}
+    .life-documents-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+    .life-documents-head h3{margin:0;font-size:1.05rem}
+    .life-document-list{display:grid;gap:10px;margin-top:12px}
+    .life-document-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(130,160,210,.18);border-radius:12px;background:rgba(255,255,255,.025)}
+    .life-document-copy{min-width:0;display:grid;gap:4px}.life-document-copy strong{overflow-wrap:anywhere}.life-document-copy small{color:var(--muted,#a9b7cb)}
+    .life-document-actions{display:flex;gap:8px;flex-shrink:0}.life-document-actions button{font:inherit;cursor:pointer}
+    @media(max-width:560px){.life-document-item{align-items:flex-start;flex-direction:column}.life-document-actions{width:100%}.life-document-actions button{flex:1}}
+  </style>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -153,7 +166,19 @@
         <div class="sport-results" id="sportResults"><p>Football data will appear here.</p></div>
         <small class="data-credit">Football data via <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a>. Coverage depends on your API plan and competition availability.</small>
       </article>
-      <article class="dash-panel service-panel" id="lifeModule" hidden><div class="dash-panel-head"><div><small>LIFE</small><h2 data-dash-i18n="life">Life</h2></div><span>♡</span></div><p data-dash-i18n="lifeInfo">Your personal space for documents, deadlines, warranties and subscriptions will be built here. Document storage is not active yet.</p></article>
+      <article class="dash-panel service-panel" id="lifeModule" hidden>
+        <div class="dash-panel-head"><div><small>LIFE · PERSONAL VAULT</small><h2 data-dash-i18n="life">Life</h2></div><span>♡</span></div>
+        <p id="lifeIntro">Лично място за важните ти документи. Файловете се пазят в частно хранилище и са достъпни само за твоя акаунт.</p>
+        <form class="life-upload-form" id="lifeUploadForm">
+          <label class="life-file-label" for="lifeFile">Избери документ (PDF, снимка или Office файл)</label>
+          <input id="lifeFile" name="lifeFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt" required>
+          <button class="button button-primary" id="lifeUploadButton" type="submit">Качи документ</button>
+        </form>
+        <p class="service-hint" id="lifeStatus" role="status" aria-live="polite">Подготовка на личното хранилище…</p>
+        <div class="life-documents-head"><h3>Моите документи</h3><button class="profile-toggle" id="lifeRefresh" type="button">Обнови</button></div>
+        <div class="life-document-list" id="lifeDocumentList"><p>Документите ще се покажат тук.</p></div>
+        <small class="data-credit">Частно хранилище · достъпът се ограничава чрез Supabase Storage RLS.</small>
+      </article>
       <article class="dash-panel service-panel" id="cryptoModule" hidden>
         <div class="dash-panel-head"><div><small>FINANCE · CRYPTO</small><h2>Cryptocurrency market</h2></div><span>₿</span></div>
         <form class="service-search" id="cryptoForm"><input id="cryptoSearch" type="search" placeholder="Search cryptocurrency" aria-label="Search cryptocurrency"><button class="button button-primary" type="submit">Search</button><button class="profile-toggle" id="cryptoReset" type="button">Top 15</button></form>
@@ -267,6 +292,6 @@
 
   <footer class="footer wrap"><a class="brand" href="#home"><img class="brand-mark brand-mark-image footer-logo" src="possimind-mark.png" alt="POSSIMIND logo"><span class="brand-word">POSSIMIND</span></a><div class="footer-stores" aria-label="App platforms"><span class="footer-store"><svg class="footer-store-icon footer-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 2.8v18.4L20.8 12 3.5 2.8Z" fill="currentColor"/></svg><span><small>GET IT ON</small>Google Play</span></span><span class="footer-store"><svg class="footer-store-icon footer-apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2 1.6-3 1.7-3.1a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.3.7-2.9.7s-1.5-.7-2.5-.7a3.9 3.9 0 0 0-3.3 2c-1.4 2.4-.4 6 1 8 .7 1 1.5 2.1 2.5 2.1 1 0 1.3-.7 2.5-.7s1.5.7 2.5.7 1.7-1 2.4-2a9 9 0 0 0 1.1-2.2 3.4 3.4 0 0 1-2.1-3.2ZM14.8 6.7a3.5 3.5 0 0 0 .8-2.6 3.8 3.8 0 0 0-2.4 1.2 3.3 3.3 0 0 0-.8 2.5 3.2 3.2 0 0 0 2.4-1.1Z"/></svg><span><small>Download on the</small>App Store</span></span></div><span>ONE MIND. MANY POSSIBILITIES.</span><small>© <span id="year"></span> POSSIMIND. <span data-i18n="footer">All rights reserved.</span></small></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
-  <script src="script.js?v=20261228-public-api-prototype" defer></script>
+  <script src="script.js?v=20261230-life-v2" defer></script>
 </body>
 </html>

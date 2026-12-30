@@ -382,6 +382,7 @@ function openServiceModule(name) {
   wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
   if (name === "Finance") loadCryptoMarket();
   if (name === "Daily & Work") loadDailyTasks();
+  if (name === "LIFE") loadLifeDocuments();
   if (name === "Sport") loadSportMatches();
   if (name === "CHARGE") setTimeout(() => { if (chargeMapInstance) chargeMapInstance.invalidateSize(); }, 180);
 }
@@ -720,6 +721,59 @@ async function deleteDailyTask(id) {
   } catch (error) { $("dailyStatus").textContent = error.message || serviceText("Задачата не беше изтрита.","Task could not be deleted."); }
 }
 $("dailyTaskForm")?.addEventListener("submit", addDailyTask);
+
+// LIFE private document vault. Bucket and owner-only Storage policies are provisioned separately.
+const LIFE_BUCKET = "possimind-life";
+const LIFE_MAX_FILE_SIZE = 15 * 1024 * 1024;
+const LIFE_ALLOWED_EXTENSIONS = new Set(["pdf","png","jpg","jpeg","webp","doc","docx","xls","xlsx","txt"]);
+function lifeMessage(bg,en){ const el=$("lifeStatus"); if(el) el.textContent=serviceText(bg,en); }
+function lifeSafeName(name){ return String(name||"document").normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,100)||"document"; }
+async function loadLifeDocuments(){
+  if(!supabaseClient) return;
+  const list=$("lifeDocumentList"); if(list) list.textContent=serviceText("Зареждане на документите…","Loading documents…");
+  try{
+    const {data:{user},error:userError}=await supabaseClient.auth.getUser(); if(userError||!user) throw userError||new Error("Please sign in again.");
+    const {data,error}=await supabaseClient.storage.from(LIFE_BUCKET).list(user.id,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+    if(error) throw error;
+    if(!list) return; list.replaceChildren();
+    const files=(data||[]).filter(f=>f.name&&!f.name.endsWith("/"));
+    if(!files.length){list.textContent=serviceText("Все още нямаш качени документи.","No documents uploaded yet.");return;}
+    for(const file of files){
+      const item=document.createElement("article"); item.className="life-document-item";
+      const copy=document.createElement("div"); copy.className="life-document-copy";
+      const title=document.createElement("strong"); title.textContent=file.name;
+      const meta=document.createElement("small"); meta.textContent=file.created_at?new Date(file.created_at).toLocaleString():serviceText("Личен документ","Personal document");
+      copy.append(title,meta);
+      const actions=document.createElement("div"); actions.className="life-document-actions";
+      const open=document.createElement("button"); open.type="button"; open.className="profile-toggle"; open.textContent=serviceText("Отвори","Open");
+      open.addEventListener("click",async()=>{try{const {data:link,error:linkError}=await supabaseClient.storage.from(LIFE_BUCKET).createSignedUrl(`${user.id}/${file.name}`,60);if(linkError)throw linkError;window.open(link.signedUrl,"_blank","noopener,noreferrer");}catch(err){lifeMessage("Файлът не може да се отвори: "+err.message,"Could not open file: "+err.message);}});
+      const remove=document.createElement("button"); remove.type="button"; remove.className="profile-toggle"; remove.textContent=serviceText("Изтрий","Delete");
+      remove.addEventListener("click",async()=>{if(!confirm(serviceText("Да изтрия ли документа? Това действие е необратимо.","Delete this document? This cannot be undone.")))return;remove.disabled=true;try{const {error:removeError}=await supabaseClient.storage.from(LIFE_BUCKET).remove([`${user.id}/${file.name}`]);if(removeError)throw removeError;await loadLifeDocuments();}catch(err){lifeMessage("Изтриването не успя: "+err.message,"Delete failed: "+err.message);remove.disabled=false;}});
+      actions.append(open,remove);item.append(copy,actions);list.append(item);
+    }
+    lifeMessage("Документите са заредени от личното ти хранилище.","Documents loaded from your private vault.");
+  }catch(err){
+    if(list) list.textContent=serviceText("Хранилището още не е настроено или нямаш достъп.","The document vault is not configured yet or access is denied.");
+    lifeMessage("Настрой bucket-а "+LIFE_BUCKET+" и owner-only Storage RLS политиките. Подробности: "+err.message,"Set up bucket "+LIFE_BUCKET+" and owner-only Storage RLS policies. Details: "+err.message);
+  }
+}
+async function uploadLifeDocument(event){
+  event.preventDefault(); if(!supabaseClient)return;
+  const input=$("lifeFile"),file=input?.files?.[0],button=$("lifeUploadButton"); if(!file)return;
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(!LIFE_ALLOWED_EXTENSIONS.has(ext)){lifeMessage("Този файлов формат не е разрешен.","This file type is not allowed.");return;}
+  if(file.size>LIFE_MAX_FILE_SIZE){lifeMessage("Максималният размер е 15 MB.","Maximum file size is 15 MB.");return;}
+  button.disabled=true; lifeMessage("Качване на документа…","Uploading document…");
+  try{
+    const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user)throw userError||new Error("Please sign in again.");
+    const safeName=lifeSafeName(file.name); const path=`${user.id}/${crypto.randomUUID()}-${safeName}`;
+    const {error}=await supabaseClient.storage.from(LIFE_BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type||"application/octet-stream",upsert:false});if(error)throw error;
+    input.value="";lifeMessage("Документът е качен успешно.","Document uploaded successfully.");await loadLifeDocuments();
+  }catch(err){lifeMessage("Качването не успя: "+err.message,"Upload failed: "+err.message);}
+  finally{button.disabled=false;}
+}
+$("lifeUploadForm")?.addEventListener("submit",uploadLifeDocument);
+$("lifeRefresh")?.addEventListener("click",loadLifeDocuments);
 
 async function initSupabase() {
   try {
