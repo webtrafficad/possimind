@@ -381,6 +381,7 @@ function openServiceModule(name) {
   document.querySelectorAll(".service-panel").forEach(panel => panel.hidden = panel.id !== targetId);
   wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
   if (name === "Finance") loadCryptoMarket();
+  if (name === "AI Assistant") renderPossiChat();
   if (name === "Daily & Work") loadDailyTasks();
   if (name === "LIFE") loadLifeDocuments();
   if (name === "Sport") loadSportMatches();
@@ -774,6 +775,98 @@ async function uploadLifeDocument(event){
 }
 $("lifeUploadForm")?.addEventListener("submit",uploadLifeDocument);
 $("lifeRefresh")?.addEventListener("click",loadLifeDocuments);
+
+// POSSIMIND AI Assistant: authenticated chat through the existing API Worker.
+const POSSI_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+function renderPossiChat() {
+  const panel = $("aiModule");
+  if (!panel || $("possiChatForm")) return;
+  const isBg = language === "bg";
+  panel.querySelector("p[data-dash-i18n='aiInfo']")?.remove();
+  const intro = document.createElement("p");
+  intro.className = "service-hint";
+  intro.textContent = isBg
+    ? "Задай въпрос на Possi. Чатът използва защитената връзка към твоя акаунт."
+    : "Ask Possi a question. Chat uses the secure connection to your account.";
+  const log = document.createElement("div");
+  log.id = "possiChatLog";
+  log.className = "service-result";
+  log.setAttribute("role", "log");
+  log.setAttribute("aria-live", "polite");
+  const form = document.createElement("form");
+  form.id = "possiChatForm";
+  form.className = "service-search";
+  const input = document.createElement("textarea");
+  input.id = "possiChatInput";
+  input.name = "message";
+  input.required = true;
+  input.maxLength = 4000;
+  input.rows = 3;
+  input.placeholder = isBg ? "Напиши съобщение до Possi..." : "Write a message to Possi...";
+  input.setAttribute("aria-label", isBg ? "Съобщение до Possi" : "Message to Possi");
+  input.style.cssText = "flex:1;min-width:0;resize:vertical;padding:12px;border:1px solid rgba(95,210,255,.25);border-radius:12px;background:rgba(7,9,20,.75);color:inherit;font:inherit";
+  const button = document.createElement("button");
+  button.type = "submit";
+  button.className = "button button-primary";
+  button.textContent = isBg ? "Изпрати" : "Send";
+  form.append(input, button);
+  panel.append(intro, log, form);
+  form.addEventListener("submit", sendPossiMessage);
+}
+function addPossiChatMessage(who, message) {
+  const log = $("possiChatLog");
+  if (!log) return;
+  const item = document.createElement("article");
+  item.className = "notification-item";
+  const heading = document.createElement("strong");
+  heading.textContent = who;
+  const body = document.createElement("p");
+  body.style.whiteSpace = "pre-wrap";
+  body.textContent = message;
+  item.append(heading, body);
+  log.append(item);
+  log.scrollTop = log.scrollHeight;
+}
+async function sendPossiMessage(event) {
+  event.preventDefault();
+  const form = $("possiChatForm");
+  const input = $("possiChatInput");
+  const button = form?.querySelector('button[type="submit"]');
+  const message = input?.value.trim();
+  if (!message || !supabaseClient || !button) return;
+  button.disabled = true;
+  input.disabled = true;
+  addPossiChatMessage(language === "bg" ? "Ти" : "You", message);
+  input.value = "";
+  const waitingText = language === "bg" ? "Possi подготвя отговор…" : "Possi is preparing a reply…";
+  addPossiChatMessage("Possi", waitingText);
+  const waiting = $("possiChatLog")?.lastElementChild;
+  try {
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.access_token) throw new Error(language === "bg" ? "Влез отново в акаунта си." : "Please sign in again.");
+    const response = await fetch(`${POSSI_API_BASE}/api/assistant`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({ message })
+    });
+    let data;
+    try { data = await response.json(); } catch { data = {}; }
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+    if (waiting) waiting.remove();
+    addPossiChatMessage("Possi", data.reply || (language === "bg" ? "Няма текст в отговора." : "The response was empty."));
+  } catch (error) {
+    if (waiting) waiting.remove();
+    addPossiChatMessage("Possi", (language === "bg" ? "Грешка: " : "Error: ") + (error?.message || "Request failed"));
+  } finally {
+    button.disabled = false;
+    input.disabled = false;
+    input.focus();
+  }
+}
 
 async function initSupabase() {
   try {
