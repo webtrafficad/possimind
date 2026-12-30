@@ -18,7 +18,7 @@ Important legal status:
 privacy-policy.html and terms.html are preliminary templates, not legally verified final policies. The operator/data-controller identity, legal bases, processors, international transfers, retention periods, applicable law, consumer information and other mandatory details have not been supplied and must be completed/reviewed before the documents are relied on as binding or used as the final GDPR notice.
 
 Premium:
-The displayed prices are $3.99/month and $39.99/year. Payment processing and Premium entitlement activation are not enabled in the supplied build; the information page states this clearly.
+The displayed prices are €3.99/month and €39.99/year. Payment processing and Premium entitlement activation are not enabled in the supplied build; the information page states this clearly.
 
 Contact:
 info@possimind.eu
