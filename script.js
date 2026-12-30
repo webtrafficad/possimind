@@ -1091,7 +1091,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-const POSSIMIND_API_BASE = "https://possimind.kokoaleksiev.workers.dev";
+const POSSIMIND_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
 
 async function refreshSubscriptionStatus() {
   if (!supabaseClient) return;
