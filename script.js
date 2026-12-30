@@ -330,6 +330,7 @@ function showDashboard(user) {
     ? "Your Premium access is active."
     : "You are currently using the free plan.";
   document.title = "POSSIMIND — Your space";
+  refreshSubscriptionStatus();
 }
 function showPublicSite(authenticated = document.body.classList.contains("has-session")) {
   const dashboard = $("dashboard");
@@ -1087,6 +1088,90 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.hash = "premium";
     setTimeout(() => document.getElementById("premium")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   });
+});
+
+
+const POSSIMIND_API_BASE = "https://possimind.kokoaleksiev.workers.dev";
+
+async function refreshSubscriptionStatus() {
+  if (!supabaseClient) return;
+  try {
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user) return;
+    const { data, error } = await supabaseClient
+      .from("subscriptions")
+      .select("plan,status,current_period_end,created_at")
+      .eq("user_id", user.id)
+      .eq("status", "ACTIVE")
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error) throw error;
+    const active = Array.isArray(data) && data.length > 0 ? data[0] : null;
+    const isPremium = Boolean(active);
+    const status = document.getElementById("profilePlanStatus");
+    const description = document.getElementById("profilePlanDescription");
+    if (status) status.textContent = isPremium ? "PREMIUM PLAN" : "FREE PLAN";
+    if (description) {
+      description.textContent = isPremium
+        ? `Your ${active.plan} Premium subscription is active${active.current_period_end ? ` until ${new Date(active.current_period_end).toLocaleDateString()}` : ""}.`
+        : "You are currently using the free plan.";
+    }
+  } catch (error) {
+    console.error("Could not load subscription status", error);
+  }
+}
+
+async function startPayPalCheckout(plan, button) {
+  const status = document.getElementById("paypalCheckoutStatus");
+  const say = message => { if (status) status.textContent = message; };
+  if (!supabaseClient) { say("Account service is not ready. Please try again."); return; }
+  const originalText = button?.textContent || "Subscribe";
+  if (button) { button.disabled = true; button.textContent = "Connecting to PayPal…"; }
+  say("");
+  try {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error || !session?.access_token) {
+      say(language === "bg" ? "Влез в акаунта си, преди да избереш Premium." : "Please sign in before choosing Premium.");
+      openAuth("login");
+      return;
+    }
+    const response = await fetch(`${POSSIMIND_API_BASE}/api/paypal/create-subscription`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({ plan })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.approveUrl) throw new Error(result.error || "Could not start PayPal checkout");
+    window.location.assign(result.approveUrl);
+  } catch (error) {
+    console.error("PayPal checkout error", error);
+    say(error.message || "PayPal is temporarily unavailable. Please try again.");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = originalText; }
+  }
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-paypal-plan]");
+  if (!button) return;
+  startPayPalCheckout(button.dataset.paypalPlan, button);
+});
+
+window.addEventListener("load", () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("paypal") === "success") {
+    const status = document.getElementById("paypalCheckoutStatus");
+    if (status) status.textContent = "PayPal approval received. Premium will appear after the server verifies the subscription.";
+    if (supabaseClient) refreshSubscriptionStatus();
+    history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+  } else if (params.get("paypal") === "cancel") {
+    const status = document.getElementById("paypalCheckoutStatus");
+    if (status) status.textContent = "PayPal checkout was cancelled. No Premium access was activated.";
+    history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+  }
 });
 
 setLanguage(language);

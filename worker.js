@@ -1,0 +1,595 @@
+/**
+ * POSSIMIND API
+ * Football-data.org v4 + Possi AI assistant
+ */
+
+const API_BASE = "https://api.football-data.org/v4";
+const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
+
+const ALLOWED_COMPETITIONS = new Set([
+  "WC", "CL", "BL1", "DED", "BSA", "PD",
+  "FL1", "ELC", "PPL", "EC", "SA", "PL"
+]);
+
+const ALLOWED_ORIGINS = new Set([
+  "https://possimind.eu",
+  "https://www.possimind.eu",
+  "https://possimind.kokoaleksiev.workers.dev"
+]);
+
+function corsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin":
+      ALLOWED_ORIGINS.has(origin) ? origin : "https://possimind.eu",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...corsHeaders(origin)
+    }
+  });
+}
+
+function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value;
+}
+
+async function fetchFootballData(path, token, cacheSeconds) {
+  const cache = caches.default;
+  const cacheKey = new Request("https://possimind-cache.invalid" + path);
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  const upstream = await fetch(API_BASE + path, {
+    method: "GET",
+    headers: {
+      "X-Auth-Token": token,
+      "Accept": "application/json"
+    }
+  });
+
+  const body = await upstream.text();
+  const response = new Response(body, {
+    status: upstream.status,
+    headers: {
+      "Content-Type": upstream.headers.get("Content-Type") || "application/json",
+      "Cache-Control": `public, max-age=${cacheSeconds}`
+    }
+  });
+
+  if (upstream.ok) await cache.put(cacheKey, response.clone());
+  return response;
+}
+
+async function verifySupabaseUser(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ")) return null;
+
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    throw new Error("Supabase authentication is not configured");
+  }
+
+  const response = await fetch(
+    env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user",
+    {
+      method: "GET",
+      headers: {
+        "apikey": env.SUPABASE_ANON_KEY,
+        "Authorization": authorization
+      }
+    }
+  );
+
+  if (!response.ok) return null;
+  const user = await response.json();
+  return user && user.id ? user : null;
+}
+
+function extractOutputText(data) {
+  const pieces = [];
+  for (const item of data.output || []) {
+    if (item.type !== "message" || !Array.isArray(item.content)) continue;
+    for (const part of item.content) {
+      if (part.type === "output_text" && typeof part.text === "string") {
+        pieces.push(part.text);
+      }
+    }
+  }
+  return pieces.join("\n").trim();
+}
+
+async function handlePossi(request, env, origin) {
+  if (!env.OPENAI_API_KEY) {
+    return json({ error: "Missing OPENAI_API_KEY" }, 503, origin);
+  }
+
+  let user;
+  try {
+    user = await verifySupabaseUser(request, env);
+  } catch {
+    return json({ error: "Supabase authentication is not configured" }, 503, origin);
+  }
+
+  if (!user) {
+    return json({ error: "Please sign in to use Possi" }, 401, origin);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid JSON request body" }, 400, origin);
+  }
+
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) return json({ error: "Message is required" }, 400, origin);
+  if (message.length > 4000) {
+    return json({ error: "Message is too long" }, 413, origin);
+  }
+
+  const model = env.OPENAI_MODEL || "gpt-6.3-astra";
+
+  try {
+    const upstream = await fetch(OPENAI_RESPONSES_URL, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model,
+        store: false,
+        instructions:
+          "You are Possi, the personal AI assistant inside POSSIMIND. " +
+          "Reply in the user's language. Be practical and concise. " +
+          "Never claim to have completed actions without confirmation from a connected tool. " +
+          "Never request passwords or API keys. Ask confirmation before destructive, financial, booking, or message-sending actions.",
+        input: message,
+        max_output_tokens: 700
+      })
+    });
+
+    const raw = await upstream.text();
+    let data;
+
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = { raw };
+    }
+
+    // Improved OpenAI error handling
+    if (!upstream.ok) {
+      console.error("OpenAI API error:", upstream.status, data);
+
+      return json({
+        error: data?.error?.message || "OpenAI request failed",
+        status: upstream.status,
+        code: data?.error?.code || null,
+        type: data?.error?.type || null
+      }, 502, origin);
+    }
+
+    const reply = extractOutputText(data);
+
+    if (!reply) {
+      return json({ error: "Empty response from Possi" }, 502, origin);
+    }
+
+    return json({ assistant: "Possi", reply, model }, 200, origin);
+
+  } catch (error) {
+    console.error("Possi fetch failed:", error);
+
+    return json({
+      error: "Possi service unavailable"
+    }, 502, origin);
+  }
+}
+
+
+// PayPal Live subscription integration. Secrets are configured in Cloudflare.
+const PAYPAL_API = "https://api-m.paypal.com";
+const PAYPAL_MONTHLY_PLAN_ID = "P-05793327PK555030DNM2SSWQ";
+const PAYPAL_YEARLY_PLAN_ID = "P-24U537651V561490DNM2TDIQ";
+
+async function getPayPalAccessToken(env) {
+  if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_CLIENT_SECRET) {
+    throw new Error("PayPal credentials are not configured");
+  }
+  const credentials = btoa(`${env.PAYPAL_CLIENT_ID}:${env.PAYPAL_CLIENT_SECRET}`);
+  const response = await fetch(`${PAYPAL_API}/v1/oauth2/token`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Basic ${credentials}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Accept": "application/json"
+    },
+    body: "grant_type=client_credentials"
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) {
+    console.error("PayPal OAuth failed", response.status, data);
+    throw new Error("Could not authenticate with PayPal");
+  }
+  return data.access_token;
+}
+
+async function supabaseAdminRequest(env, path, options = {}) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase admin configuration is missing");
+  }
+  return fetch(`${env.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "Authorization": `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=minimal",
+      ...(options.headers || {})
+    }
+  });
+}
+
+async function handleCreatePayPalSubscription(request, env, origin) {
+  let user;
+  try { user = await verifySupabaseUser(request, env); }
+  catch { return json({ error: "Supabase authentication is not configured" }, 503, origin); }
+  if (!user) return json({ error: "Please sign in before subscribing" }, 401, origin);
+
+  let body;
+  try { body = await request.json(); }
+  catch { return json({ error: "Invalid JSON request body" }, 400, origin); }
+  const plan = body.plan === "monthly" ? "monthly" : body.plan === "yearly" ? "yearly" : null;
+  if (!plan) return json({ error: "Choose monthly or yearly plan" }, 400, origin);
+  const planId = plan === "monthly" ? PAYPAL_MONTHLY_PLAN_ID : PAYPAL_YEARLY_PLAN_ID;
+
+  try {
+    const accessToken = await getPayPalAccessToken(env);
+    const response = await fetch(`${PAYPAL_API}/v1/billing/subscriptions`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "PayPal-Request-Id": crypto.randomUUID()
+      },
+      body: JSON.stringify({
+        plan_id: planId,
+        custom_id: user.id,
+        application_context: {
+          brand_name: "POSSIMIND",
+          locale: "en-GB",
+          user_action: "SUBSCRIBE_NOW",
+          shipping_preference: "NO_SHIPPING",
+          return_url: "https://possimind.eu/?paypal=success",
+          cancel_url: "https://possimind.eu/?paypal=cancel"
+        }
+      })
+    });
+    const subscription = await response.json().catch(() => ({}));
+    if (!response.ok || !subscription.id) {
+      console.error("PayPal create subscription failed", response.status, subscription);
+      return json({ error: "PayPal could not create the subscription" }, 502, origin);
+    }
+    const approveUrl = (subscription.links || []).find(link => link.rel === "approve")?.href;
+    if (!approveUrl || !approveUrl.startsWith("https://www.paypal.com/")) {
+      console.error("PayPal approval URL missing or unexpected", subscription.id);
+      return json({ error: "PayPal approval link was not returned" }, 502, origin);
+    }
+
+    const dbResponse = await supabaseAdminRequest(
+      env,
+      "subscriptions?on_conflict=paypal_subscription_id",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: user.id,
+          paypal_subscription_id: subscription.id,
+          plan,
+          status: "APPROVAL_PENDING",
+          updated_at: new Date().toISOString()
+        })
+      }
+    );
+    if (!dbResponse.ok) {
+      console.error("Could not save pending subscription", dbResponse.status, await dbResponse.text());
+      return json({ error: "Could not save subscription record" }, 502, origin);
+    }
+    return json({ subscriptionId: subscription.id, approveUrl }, 200, origin);
+  } catch (error) {
+    console.error("PayPal subscription creation error", error);
+    return json({ error: "PayPal subscription service unavailable" }, 502, origin);
+  }
+}
+
+async function syncPayPalSubscription(subscriptionId, env) {
+  const accessToken = await getPayPalAccessToken(env);
+  const response = await fetch(`${PAYPAL_API}/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    headers: { "Authorization": `Bearer ${accessToken}`, "Accept": "application/json" }
+  });
+  const details = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`PayPal subscription lookup failed: ${response.status}`);
+
+  const userId = String(details.custom_id || "");
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (!uuidPattern.test(userId)) throw new Error("Subscription has no valid POSSIMIND user ID");
+
+  let plan;
+  if (details.plan_id === PAYPAL_MONTHLY_PLAN_ID) plan = "monthly";
+  else if (details.plan_id === PAYPAL_YEARLY_PLAN_ID) plan = "yearly";
+  else throw new Error("Subscription plan ID is not recognised");
+
+  const allowedStatuses = new Set(["APPROVAL_PENDING", "APPROVED", "ACTIVE", "SUSPENDED", "CANCELLED", "EXPIRED"]);
+  const status = String(details.status || "").toUpperCase();
+  if (!allowedStatuses.has(status)) throw new Error(`Unsupported PayPal subscription status: ${status}`);
+
+  const record = {
+    user_id: userId,
+    paypal_subscription_id: subscriptionId,
+    plan,
+    status,
+    payer_id: details.subscriber?.payer_id || null,
+    current_period_start: details.start_time || null,
+    current_period_end: details.billing_info?.next_billing_time || null,
+    updated_at: new Date().toISOString()
+  };
+  const dbResponse = await supabaseAdminRequest(env, "subscriptions?on_conflict=paypal_subscription_id", {
+    method: "POST",
+    body: JSON.stringify(record)
+  });
+  if (!dbResponse.ok) throw new Error(`Supabase subscription sync failed: ${dbResponse.status} ${await dbResponse.text()}`);
+}
+
+async function handlePayPalWebhook(request, env, origin) {
+  if (!env.PAYPAL_WEBHOOK_ID) {
+    console.error("Missing PAYPAL_WEBHOOK_ID");
+    return json({ error: "PayPal webhook is not configured yet" }, 503, origin);
+  }
+  let event;
+  try { event = await request.json(); }
+  catch { return json({ error: "Invalid webhook JSON" }, 400, origin); }
+
+  try {
+    const accessToken = await getPayPalAccessToken(env);
+    const h = request.headers;
+    const verification = {
+      auth_algo: h.get("PAYPAL-AUTH-ALGO"),
+      cert_url: h.get("PAYPAL-CERT-URL"),
+      transmission_id: h.get("PAYPAL-TRANSMISSION-ID"),
+      transmission_sig: h.get("PAYPAL-TRANSMISSION-SIG"),
+      transmission_time: h.get("PAYPAL-TRANSMISSION-TIME"),
+      webhook_id: env.PAYPAL_WEBHOOK_ID,
+      webhook_event: event
+    };
+    if (Object.values(verification).some(value => !value)) {
+      return json({ error: "PayPal webhook headers are incomplete" }, 400, origin);
+    }
+    const verifyResponse = await fetch(`${PAYPAL_API}/v1/notifications/verify-webhook-signature`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify(verification)
+    });
+    const verifyData = await verifyResponse.json().catch(() => ({}));
+    if (!verifyResponse.ok || verifyData.verification_status !== "SUCCESS") {
+      console.error("PayPal webhook signature rejected", verifyResponse.status, verifyData);
+      return json({ error: "Invalid PayPal webhook signature" }, 400, origin);
+    }
+
+    const eventType = String(event.event_type || "");
+    const resource = event.resource || {};
+    const subscriptionId = resource.id?.startsWith("I-")
+      ? resource.id
+      : resource.billing_agreement_id || resource.subscription_id;
+    const supportedEvents = new Set([
+      "BILLING.SUBSCRIPTION.CREATED",
+      "BILLING.SUBSCRIPTION.ACTIVATED",
+      "BILLING.SUBSCRIPTION.UPDATED",
+      "BILLING.SUBSCRIPTION.CANCELLED",
+      "BILLING.SUBSCRIPTION.SUSPENDED",
+      "BILLING.SUBSCRIPTION.EXPIRED",
+      "BILLING.SUBSCRIPTION.PAYMENT.FAILED",
+      "PAYMENT.SALE.COMPLETED"
+    ]);
+    if (supportedEvents.has(eventType) && subscriptionId) {
+      await syncPayPalSubscription(subscriptionId, env);
+    }
+    return json({ received: true }, 200, origin);
+  } catch (error) {
+    console.error("PayPal webhook processing failed", error);
+    return json({ error: "Webhook processing failed" }, 500, origin);
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const cors = corsHeaders(origin);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/paypal/webhook") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      return handlePayPalWebhook(request, env, origin);
+    }
+
+    if (url.pathname === "/api/paypal/create-subscription") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handleCreatePayPalSubscription(request, env, origin);
+    }
+
+    if (url.pathname === "/api/assistant") {
+      if (request.method !== "POST") {
+        return json({ error: "Method not allowed" }, 405, origin);
+      }
+
+      if (origin && !ALLOWED_ORIGINS.has(origin)) {
+        return json({ error: "Origin not allowed" }, 403, origin);
+      }
+
+      return handlePossi(request, env, origin);
+    }
+
+    if (request.method !== "GET") {
+      return json({ error: "Method not allowed" }, 405, origin);
+    }
+
+    if (url.pathname === "/") {
+      return json({
+        service: "POSSIMIND API",
+        status: "online",
+        endpoints: [
+          "/api/health",
+          "/api/competitions",
+          "/api/matches",
+          "/api/standings",
+          "POST /api/assistant",
+          "POST /api/paypal/create-subscription",
+          "POST /api/paypal/webhook"
+        ]
+      }, 200, origin);
+    }
+
+    if (url.pathname === "/api/health") {
+      return json({
+        service: "POSSIMIND API",
+        status: "online"
+      }, 200, origin);
+    }
+
+    const token = env.FOOTBALL_DATA_TOKEN;
+
+    if (!token) {
+      return json({
+        error: "Missing FOOTBALL_DATA_TOKEN configuration"
+      }, 500, origin);
+    }
+
+    let path;
+    let cacheSeconds = 60;
+
+    if (url.pathname === "/api/competitions") {
+      path = "/competitions";
+      cacheSeconds = 21600;
+
+    } else if (url.pathname === "/api/matches") {
+      const competition =
+        (url.searchParams.get("competition") || "").toUpperCase();
+
+      if (!ALLOWED_COMPETITIONS.has(competition)) {
+        return json({
+          error: "Unsupported competition code"
+        }, 400, origin);
+      }
+
+      const params = new URLSearchParams();
+
+      const dateFrom = url.searchParams.get("dateFrom");
+      const dateTo = url.searchParams.get("dateTo");
+      const status = url.searchParams.get("status");
+      const matchday = url.searchParams.get("matchday");
+
+      if (dateFrom && !validDate(dateFrom)) {
+        return json({
+          error: "dateFrom must use YYYY-MM-DD"
+        }, 400, origin);
+      }
+
+      if (dateTo && !validDate(dateTo)) {
+        return json({
+          error: "dateTo must use YYYY-MM-DD"
+        }, 400, origin);
+      }
+
+      if (dateFrom) params.set("dateFrom", dateFrom);
+      if (dateTo) params.set("dateTo", dateTo);
+
+      const allowedStatuses = [
+        "SCHEDULED",
+        "LIVE",
+        "IN_PLAY",
+        "PAUSED",
+        "FINISHED",
+        "POSTPONED",
+        "CANCELLED"
+      ];
+
+      if (status && allowedStatuses.includes(status)) {
+        params.set("status", status);
+      }
+
+      if (matchday && /^\d{1,2}$/.test(matchday)) {
+        params.set("matchday", matchday);
+      }
+
+      path =
+        `/competitions/${competition}/matches` +
+        (params.size ? "?" + params.toString() : "");
+
+      cacheSeconds = 60;
+
+    } else if (url.pathname === "/api/standings") {
+      const competition =
+        (url.searchParams.get("competition") || "").toUpperCase();
+
+      if (!ALLOWED_COMPETITIONS.has(competition)) {
+        return json({
+          error: "Unsupported competition code"
+        }, 400, origin);
+      }
+
+      path = `/competitions/${competition}/standings`;
+      cacheSeconds = 900;
+
+    } else {
+      return json({
+        error: "Endpoint not found"
+      }, 404, origin);
+    }
+
+    try {
+      const upstream = await fetchFootballData(
+        path,
+        token,
+        cacheSeconds
+      );
+
+      const body = await upstream.text();
+
+      return new Response(body, {
+        status: upstream.status,
+        headers: {
+          "Content-Type":
+            upstream.headers.get("Content-Type") ||
+            "application/json",
+          "Cache-Control": `public, max-age=${cacheSeconds}`,
+          ...cors
+        }
+      });
+
+    } catch (error) {
+      console.error("Football data error:", error);
+
+      return json({
+        error: "Football data service unavailable"
+      }, 502, origin);
+    }
+  }
+};

@@ -623,3 +623,7 @@ main > section#information.info-pages > * {
     border-radius: 16px !important;
   }
 }
+
+
+/* PayPal subscription actions */
+.paypal-plan-actions{display:grid;gap:9px;margin-top:18px}.paypal-plan-actions button{width:100%;min-height:44px}.paypal-checkout-status{min-height:1.4em;margin:2px 0 0;color:#9cecf2;font-size:12px;line-height:1.5}.paypal-plan-actions button:disabled{opacity:.65;cursor:wait}

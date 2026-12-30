@@ -1,0 +1,44 @@
+POSSIMIND — PayPal integration deployment package
+
+Included:
+- worker.js: existing API routes plus PayPal subscription creation and webhook verification
+- index.html: EUR Premium prices and monthly/yearly PayPal checkout buttons
+- script.js: authenticated checkout request and subscription status display
+- styles.css: checkout button/status styling
+
+Cloudflare Production variables/secrets already shown as configured by the owner:
+- PAYPAL_CLIENT_ID
+- PAYPAL_CLIENT_SECRET
+- PAYPAL_WEBHOOK_ID
+- SUPABASE_URL
+- SUPABASE_ANON_KEY
+- SUPABASE_SERVICE_ROLE_KEY
+- existing football/OpenAI secrets
+
+PayPal Live plan IDs embedded in worker.js:
+- Monthly: P-05793327PK555030DNM2SSWQ
+- Yearly: P-24U537651V561490DNM2TDIQ
+
+IMPORTANT BEFORE LIVE DEPLOYMENT:
+1. Confirm in PayPal that both plan IDs are LIVE plans priced in EUR:
+   monthly EUR 3.99; yearly EUR 39.99.
+2. Confirm the webhook URL is exactly:
+   https://possimind.kokoaleksiev.workers.dev/api/paypal/webhook
+3. Confirm webhook events include the subscription events selected in PayPal:
+   BILLING.SUBSCRIPTION.CREATED, ACTIVATED, CANCELLED, SUSPENDED, EXPIRED,
+   PAYMENT.FAILED. UPDATED is also supported by the Worker.
+4. Confirm the Supabase public.subscriptions table has a UNIQUE constraint on
+   paypal_subscription_id and the columns used by worker.js:
+   user_id, paypal_subscription_id, plan, status, payer_id,
+   current_period_start, current_period_end, updated_at, created_at.
+5. Confirm signed-in users can SELECT only their own rows in subscriptions
+   (RLS: auth.uid() = user_id). The Worker uses the service-role key only
+   server-side for writes.
+
+Deployment order:
+A. Deploy worker.js to the existing possimind-api Worker.
+B. Upload index.html, script.js and styles.css to the website hosting.
+C. Test checkout with care. These are LIVE PayPal plan IDs; approving a
+   subscription can charge the user. Do not use a real payment as a casual test.
+
+No deployment has been performed by this package creation.
