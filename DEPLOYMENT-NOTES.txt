@@ -1,15 +1,12 @@
-POSSIMIND — Push subscription client update
+POSSIMIND Push subscription update v3
 
-Files:
-- script.js: adds browser Push subscription registration and saves endpoint, p256dh and auth to Supabase.
-- index.html: adds the Enable phone notifications control and updates the script cache version.
-- sw.js: handles incoming push payloads and notification clicks.
+This update fixes the Supabase NOT NULL error by saving the full browser subscription JSON in the required `subscription` column, alongside endpoint, p256dh and auth.
 
-Deployment:
-1. Replace the website's script.js and index.html with these files.
-2. Upload sw.js to the website root (https://possimind.eu/sw.js).
-3. Sign in to POSSIMIND on the iPhone home-screen app and press Enable phone notifications again.
-4. Check user_push_subscriptions: the same user's row should have endpoint, p256dh and auth populated.
+Replace these files in the website repository and deploy the site:
+- index.html
+- script.js
+- sw.js (site root)
 
-Important:
-This update registers and stores the complete browser subscription. It does NOT add the server-side VAPID sender or the Supabase database webhook. A new row in user_notifications will not reach the phone until the Worker sender and webhook are configured and deployed. Do not claim end-to-end push delivery until that separate server-side step is completed.
+Then sign in to POSSIMIND and press “Enable phone notifications” again.
+
+This fixes client-side subscription registration. It does not by itself prove end-to-end push delivery; the Supabase-to-Worker webhook still needs to be configured and tested.

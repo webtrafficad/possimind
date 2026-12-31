@@ -422,6 +422,7 @@ async function enablePhoneNotifications() {
       .upsert({
         user_id: session.user.id,
         endpoint: subscription.endpoint,
+        subscription: jsonSubscription,
         p256dh,
         auth
       }, { onConflict: "endpoint" });
