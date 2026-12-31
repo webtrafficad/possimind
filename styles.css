@@ -663,3 +663,12 @@ main > section#information.info-pages > * {
 /* Compact Premium card after removing payment brand logos. */
 .payment-methods{display:none!important}
 .paypal-checkout-status:empty{display:none}
+
+
+/* Desktop-only equal-height pricing cards; mobile layout remains unchanged. */
+@media (min-width:761px){
+  .plan-comparison{align-items:stretch !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  .plan-card{height:100% !important;min-height:0 !important;align-self:stretch !important;display:flex !important;flex-direction:column !important;box-sizing:border-box !important;}
+  .free-plan-actions{margin-top:auto !important;padding-top:18px !important;width:100% !important;}
+  .premium-plan .paypal-plan-actions{margin-top:auto !important;padding-top:18px !important;width:100% !important;}
+}
