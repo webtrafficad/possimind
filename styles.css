@@ -640,3 +640,22 @@ main > section#information.info-pages > * {
 .payment-methods small{width:100%;text-align:center;color:#858da8;font-size:9px;line-height:1.5;}
 .notification-settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0;color:#9da8c5;font-size:11px;}
 .notification-settings button{font-size:11px;}
+
+/* Responsive, content-sized pricing cards (desktop + mobile) */
+.plan-comparison{align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.plan-card{height:auto;min-height:0;align-self:start;justify-content:flex-start;box-sizing:border-box;padding:22px}
+.plan-card ul{min-height:0;margin:10px 0 0;line-height:1.65}
+.free-plan-actions{margin-top:14px;padding-top:0}
+.paypal-plan-actions{margin-top:14px;width:100%}
+.paypal-plan-actions button{width:100%;min-height:44px}
+.paypal-plan-actions button[data-paypal-plan="yearly"]{background:var(--primary,linear-gradient(110deg,#16c8e8,#5275ff));color:#fff;border-color:transparent}
+@media(max-width:760px){
+  .plan-comparison{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
+  .plan-card{width:100%;padding:18px}
+  .plan-card ul{font-size:12px;line-height:1.7}
+  .free-plan-actions,.paypal-plan-actions{margin-top:14px}
+}
+@media(min-width:761px){
+  .plan-card{max-width:none}
+  .plan-comparison{gap:16px}
+}
