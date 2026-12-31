@@ -234,8 +234,6 @@ function closeAuth() {
   document.body.style.overflow = "";
 }
 
-$("freeRegisterButton")?.addEventListener("click", () => openAuth("signup"));
-
 $("authOpen").addEventListener("click", async () => {
   if (supabaseClient) {
     const { data } = await supabaseClient.auth.getSession();
@@ -366,36 +364,85 @@ async function loadNotifications() {
     data.forEach(n=>{const item=document.createElement("article");item.className="notification-item"+(n.is_read?" read":"");const title=document.createElement("strong");title.textContent=n.title||"POSSIMIND";const body=document.createElement("p");body.textContent=n.body||"";const date=document.createElement("small");date.textContent=n.created_at?new Date(n.created_at).toLocaleString():"";item.append(title,body,date);list.append(item);});
   } catch(err){ if(count) count.textContent="0"; if(msg) msg.textContent=localeText[language].notifError; console.warn("Notifications unavailable:",err.message); }
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&supabaseClient&&document.body.classList.contains("has-session"))loadNotifications();});
 $("notificationsButton")?.addEventListener("click",()=>{const panel=$("notificationsPanel");if(!panel)return;panel.hidden=!panel.hidden;if(!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"start"});loadNotifications();}});
 $("markNotificationsRead").addEventListener("click",async()=>{if(!supabaseClient)return;try{const {error}=await supabaseClient.from("user_notifications").update({is_read:true}).eq("is_read",false);if(error)throw error;loadNotifications();}catch(err){$("notificationsMessage").textContent=localeText[language].notifError;}});
 
-// Register the shared service worker and persist push subscriptions for this signed-in account.
-async function enablePhoneNotifications(){
-  const statusEl=$("pushStatus"), button=$("enablePushButton");
-  if(!supabaseClient){if(statusEl)statusEl.textContent="Sign in first.";return;}
-  if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){if(statusEl)statusEl.textContent="Push notifications are not supported by this browser.";return;}
-  button.disabled=true;
-  try{
-    const permission=await Notification.requestPermission();
-    if(permission!=="granted")throw new Error("Notification permission was not granted.");
-    const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-    if(sessionError||!session)throw sessionError||new Error("Please sign in again.");
-    const configResponse=await fetch(`${POSSIMIND_API_BASE}/api/push/public-key`);
-    const config=await configResponse.json();
-    if(!configResponse.ok||!config.publicKey)throw new Error(config.error||"Push service is not configured yet.");
-    const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
-    const existing=await registration.pushManager.getSubscription();
-    const subscription=existing||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(config.publicKey)});
-    const {error}=await supabaseClient.from("user_push_subscriptions").upsert({user_id:session.user.id,endpoint:subscription.endpoint,subscription:subscription.toJSON(),updated_at:new Date().toISOString()},{onConflict:"endpoint"});
-    if(error)throw error;
-    if(statusEl)statusEl.textContent=language==="bg"?"Известията към телефона са включени.":"Phone notifications are enabled.";
-  }catch(error){if(statusEl)statusEl.textContent=error.message||"Could not enable notifications.";}
-  finally{button.disabled=false;}
+
+// POSSIMIND Web Push subscription registration.
+function pushBase64UrlToBytes(value) {
+  const padding = "=".repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from(raw, character => character.charCodeAt(0));
 }
-function urlBase64ToUint8Array(value){const padding="=".repeat((4-value.length%4)%4);const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(base64);return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)));}
-$("enablePushButton")?.addEventListener("click",enablePhoneNotifications);
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(err=>console.warn("Service worker registration failed",err)));
+
+async function enablePhoneNotifications() {
+  const button = $("enablePushButton");
+  const statusEl = $("pushStatus");
+  const say = message => { if (statusEl) statusEl.textContent = message; };
+  if (!supabaseClient) { say(language === "bg" ? "Първо влез в акаунта си." : "Please sign in first."); return; }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    say(language === "bg" ? "Този браузър не поддържа Push известия." : "This browser does not support push notifications.");
+    return;
+  }
+  if (button) button.disabled = true;
+  try {
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.user?.id) throw new Error(language === "bg" ? "Влез отново в акаунта си." : "Please sign in again.");
+
+    const permission = Notification.permission === "granted"
+      ? "granted"
+      : await Notification.requestPermission();
+    if (permission !== "granted") throw new Error(language === "bg" ? "Разрешението за известия не е дадено." : "Notification permission was not granted.");
+
+    const keyResponse = await fetch(`${POSSIMIND_API_BASE}/api/push/public-key`, { cache: "no-store" });
+    const keyData = await keyResponse.json().catch(() => ({}));
+    if (!keyResponse.ok || !keyData.publicKey) throw new Error(keyData.error || "Push public key is unavailable.");
+
+    const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: pushBase64UrlToBytes(keyData.publicKey)
+      });
+    }
+
+    const jsonSubscription = subscription.toJSON();
+    const p256dh = jsonSubscription.keys?.p256dh;
+    const auth = jsonSubscription.keys?.auth;
+    if (!subscription.endpoint || !p256dh || !auth) {
+      throw new Error("The browser did not return a complete push subscription.");
+    }
+
+    const { error: saveError } = await supabaseClient
+      .from("user_push_subscriptions")
+      .upsert({
+        user_id: session.user.id,
+        endpoint: subscription.endpoint,
+        p256dh,
+        auth
+      }, { onConflict: "endpoint" });
+    if (saveError) throw saveError;
+
+    say(language === "bg" ? "Push абонаментът е записан успешно." : "Push subscription saved successfully.");
+  } catch (error) {
+    console.error("POSSIMIND push subscription error:", error);
+    say(error?.message || (language === "bg" ? "Неуспешно включване на известията." : "Could not enable notifications."));
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+$("enablePushButton")?.addEventListener("click", enablePhoneNotifications);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" })
+      .catch(error => console.warn("POSSIMIND service worker registration failed:", error));
+  });
+}
 
 
 // Public API prototype modules: Weather (Open-Meteo), EV stations (OSM Overpass), Crypto (CoinPaprika).
@@ -973,7 +1020,6 @@ async function initSupabase() {
     document.querySelectorAll(".dash-category").forEach(button => button.addEventListener("click", () => openServiceModule(button.dataset.category)));
     setLanguage(language);
     loadNotifications();
-    supabaseClient.channel("possimind-user-notifications").on("postgres_changes",{event:"*",schema:"public",table:"user_notifications"},()=>loadNotifications()).subscribe();
     console.info("POSSIMIND Supabase client initialized.");
   } catch (err) {
     supabaseInitError = err;

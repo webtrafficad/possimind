@@ -24,7 +24,7 @@
     .life-document-actions{display:flex;gap:8px;flex-shrink:0}.life-document-actions button{font:inherit;cursor:pointer}
     @media(max-width:560px){.life-document-item{align-items:flex-start;flex-direction:column}.life-document-actions{width:100%}.life-document-actions button{flex:1}}
   </style>
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#070914"></head>
+</head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
@@ -92,7 +92,7 @@
         </section>
       </div>
     </div>
-    <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button></div><div class="notification-settings"><button class="profile-toggle" id="enablePushButton" type="button">Enable phone notifications</button><span id="pushStatus" role="status"></span></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
+    <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button></div><div class="notification-settings"><button class="profile-toggle" id="enablePushButton" type="button">Enable phone notifications</button><span id="pushStatus" role="status" aria-live="polite"></span></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
     <div class="dash-grid" id="dashCategories">
       <button class="dash-category travel" data-category="Travel"><span>✈</span><b data-dash-i18n="travel">TRAVEL</b><small data-dash-i18n="travelSub">Trips & bookings</small></button>
       <button class="dash-category daily" data-category="Daily & Work"><span>◷</span><b data-dash-i18n="daily">DAILY & WORK</b><small data-dash-i18n="dailySub">Tasks & reminders</small></button>
@@ -258,8 +258,8 @@
 
     <section class="premium wrap" id="premium"><div class="premium-box"><div><div class="eyebrow" data-i18n="premiumEyebrow">MORE POSSIBILITIES</div><h2 data-i18n="premiumTitle">Your way. <span>Your choice.</span></h2><p data-i18n="premiumLead">Start with the essentials. Upgrade when you want more from POSSIMIND.</p></div>
       <div class="plan-comparison">
-        <article class="plan-card free-plan"><div class="plan-label">FREE</div><strong class="plan-price">€0</strong><h3>Free plan</h3><ul><li>Essential features</li><li>Basic POSSIMIND access</li><li>Free Possi AI text chat</li><li>Personal tasks and reminders</li><li>No advertising</li></ul><div class="free-plan-actions"><button class="button button-primary" id="freeRegisterButton" type="button">Create account</button></div></article>
-        <article class="plan-card premium-plan"><div class="plan-label">✦ PREMIUM</div><strong class="plan-price">€3.99 <small>/ month</small></strong><h3>Premium plan</h3><p class="yearly-price">Or <strong>€39.99 / year</strong></p><ul><li>Full Premium access</li><li>Additional features</li><li>No advertising</li></ul><span class="saving-note">Yearly plan saves 16.7%</span><div class="paypal-plan-actions"><button class="button button-primary" type="button" data-paypal-plan="monthly">Subscribe monthly · €3.99</button><button class="button button-primary" type="button" data-paypal-plan="yearly">Subscribe yearly · €39.99</button><p id="paypalCheckoutStatus" class="paypal-checkout-status" role="status" aria-live="polite"></p></div></article>
+        <article class="plan-card free-plan"><div class="plan-label">FREE</div><strong class="plan-price">€0</strong><h3>Free plan</h3><ul><li>Essential features</li><li>Basic POSSIMIND access</li><li>No advertising</li></ul></article>
+        <article class="plan-card premium-plan"><div class="plan-label">✦ PREMIUM</div><strong class="plan-price">€3.99 <small>/ month</small></strong><h3>Premium plan</h3><p class="yearly-price">Or <strong>€39.99 / year</strong></p><ul><li>Full Premium access</li><li>Additional features</li><li>No advertising</li></ul><span class="saving-note">Yearly plan saves 16.7%</span><div class="paypal-plan-actions"><button class="button button-primary" type="button" data-paypal-plan="monthly">Subscribe monthly · €3.99</button><button class="button button-outline" type="button" data-paypal-plan="yearly">Subscribe yearly · €39.99</button><p id="paypalCheckoutStatus" class="paypal-checkout-status" role="status" aria-live="polite"></p></div></article>
       </div>
       <small data-i18n="noAds">No advertising. Your experience stays yours.</small></div></section>
 
@@ -307,6 +307,6 @@
 
   <footer class="footer wrap"><a class="brand" href="#home"><img class="brand-mark brand-mark-image footer-logo" src="possimind-mark.png" alt="POSSIMIND logo"><span class="brand-word">POSSIMIND</span></a><div class="footer-stores" aria-label="App platforms"><span class="footer-store"><svg class="footer-store-icon footer-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 2.8v18.4L20.8 12 3.5 2.8Z" fill="currentColor"/></svg><span><small>GET IT ON</small>Google Play</span></span><span class="footer-store"><svg class="footer-store-icon footer-apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2 1.6-3 1.7-3.1a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.3.7-2.9.7s-1.5-.7-2.5-.7a3.9 3.9 0 0 0-3.3 2c-1.4 2.4-.4 6 1 8 .7 1 1.5 2.1 2.5 2.1 1 0 1.3-.7 2.5-.7s1.5.7 2.5.7 1.7-1 2.4-2a9 9 0 0 0 1.1-2.2 3.4 3.4 0 0 1-2.1-3.2ZM14.8 6.7a3.5 3.5 0 0 0 .8-2.6 3.8 3.8 0 0 0-2.4 1.2 3.3 3.3 0 0 0-.8 2.5 3.2 3.2 0 0 0 2.4-1.1Z"/></svg><span><small>Download on the</small>App Store</span></span></div><span>ONE MIND. MANY POSSIBILITIES.</span><nav class="footer-links" aria-label="Footer"><a href="about.html">About Us</a><a href="information.html">Information</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="contact.html">Contact Us</a></nav><small>© <span id="year"></span> POSSIMIND. <span data-i18n="footer">All rights reserved.</span></small></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
-  <script src="script.js?v=paypal-integration-v1" defer></script>
+  <script src="script.js?v=push-subscription-v2" defer></script>
 </body>
 </html>

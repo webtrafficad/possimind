@@ -1,27 +1,15 @@
-POSSIMIND — update package (31 Dec 2026)
+POSSIMIND — Push subscription client update
 
-Task 1 implemented in website files:
-- Free plan now has a Create account button opening the existing signup modal.
-- Free and Premium cards share aligned layout and matching text hierarchy.
-- PayPal, Visa, Mastercard, American Express and Discover brand marks shown with a note that availability depends on PayPal checkout and region.
-- Existing PayPal checkout handlers, plan IDs, and prices were left unchanged.
+Files:
+- script.js: adds browser Push subscription registration and saves endpoint, p256dh and auth to Supabase.
+- index.html: adds the Enable phone notifications control and updates the script cache version.
+- sw.js: handles incoming push payloads and notification clicks.
 
-Task 2 implemented in website files (requires backend setup below):
-- Existing notifications list, unread count and mark-all-read remain in place.
-- Live refresh via Supabase Realtime and refresh when tab becomes visible.
-- Service worker and notification click handling added.
-- Enable phone notifications requests permission and saves Web Push subscription to user_push_subscriptions.
-- Notifications data and subscriptions are owner-scoped by supplied RLS SQL.
+Deployment:
+1. Replace the website's script.js and index.html with these files.
+2. Upload sw.js to the website root (https://possimind.eu/sw.js).
+3. Sign in to POSSIMIND on the iPhone home-screen app and press Enable phone notifications again.
+4. Check user_push_subscriptions: the same user's row should have endpoint, p256dh and auth populated.
 
-REQUIRED BEFORE TASK 2 CAN SEND REAL PUSH WHILE THE SITE IS CLOSED:
-1. Run SUPABASE-NOTIFICATIONS.sql in Supabase SQL Editor.
-2. Enable Realtime for public.user_notifications in Supabase (publication step in SQL comment).
-3. Configure Web Push VAPID public/private keys in Cloudflare Worker and deploy a push-send endpoint that signs and sends Web Push payloads to stored subscriptions. This package does NOT include a VAPID sender or automatic database-to-push delivery; therefore push delivery while closed is not yet complete.
-4. Add a trusted server-side event/notification creation flow. Do not expose service-role keys or VAPID private key in website JavaScript.
-5. Upload sw.js and manifest.webmanifest at the domain root (same origin as the website), then deploy index.html, styles.css and script.js.
-
-No website or Worker deployment was performed. No live PayPal plan or checkout behavior was changed.
-
-Cloudflare Worker addition in this package:
-- GET /api/push/public-key returns VAPID_PUBLIC_KEY only (public part). Add VAPID_PUBLIC_KEY as a Worker variable before deploying. The private key must never be exposed.
-- The package still does not contain VAPID request signing / push delivery endpoint. The push registration UI will correctly report service-not-configured until the public key exists, but saving a subscription alone does not send push notifications.
+Important:
+This update registers and stores the complete browser subscription. It does NOT add the server-side VAPID sender or the Supabase database webhook. A new row in user_notifications will not reach the phone until the Worker sender and webhook are configured and deployed. Do not claim end-to-end push delivery until that separate server-side step is completed.
