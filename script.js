@@ -460,12 +460,92 @@ function openServiceModule(name) {
   document.querySelectorAll(".service-panel").forEach(panel => panel.hidden = panel.id !== targetId);
   wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
   if (name === "Finance") loadCryptoMarket();
+  if (name === "Travel") initTravelLinks();
   if (name === "AI Assistant") renderPossiChat();
   if (name === "Daily & Work") loadDailyTasks();
   if (name === "LIFE") loadLifeDocuments();
   if (name === "Sport") loadSportMatches();
   if (name === "CHARGE") setTimeout(() => { if (chargeMapInstance) chargeMapInstance.invalidateSize(); }, 180);
 }
+const TRAVEL_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+let travelLinksInitialized = false;
+function initTravelLinks() {
+  const form = $("travelLinkForm");
+  if (!form || travelLinksInitialized) return;
+  travelLinksInitialized = true;
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const input = $("travelLinkUrl");
+    const button = $("travelLinkSubmit");
+    const status = $("travelStatus");
+    const results = $("travelResults");
+    const rawUrl = input?.value.trim() || "";
+    if (!rawUrl) return;
+    let parsed;
+    try { parsed = new URL(rawUrl); }
+    catch { if (status) status.textContent = "Въведи валиден HTTPS адрес."; return; }
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+      if (status) status.textContent = "Използвай публичен HTTPS адрес без потребителско име или парола.";
+      return;
+    }
+    if (!supabaseClient) {
+      if (status) status.textContent = "Услугата за акаунти още не е готова. Опитай отново.";
+      return;
+    }
+    const original = button?.textContent || "Create partner link";
+    if (button) { button.disabled = true; button.textContent = "Създаване…"; }
+    if (status) status.textContent = "Свързване с Travelpayouts…";
+    try {
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      if (error || !session?.access_token) {
+        openAuth("login");
+        throw new Error("Влез в акаунта си, за да създадеш партньорски линк.");
+      }
+      const response = await fetch(`${TRAVEL_API_BASE}/api/travel/links`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
+        body: JSON.stringify({ links: [{ url: parsed.toString() }], shorten: true })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Travelpayouts заявката не успя (${response.status}).`);
+      const findUrl = value => {
+        if (typeof value === "string" && /^https:\/\//i.test(value)) return value;
+        if (Array.isArray(value)) { for (const item of value) { const found = findUrl(item); if (found) return found; } }
+        if (value && typeof value === "object") {
+          for (const key of ["short_url", "shortUrl", "url", "link", "affiliate_url", "affiliateUrl"]) {
+            if (typeof value[key] === "string" && /^https:\/\//i.test(value[key])) return value[key];
+          }
+          for (const item of Object.values(value)) { const found = findUrl(item); if (found) return found; }
+        }
+        return null;
+      };
+      const partnerUrl = findUrl(data.result);
+      if (!partnerUrl) throw new Error("Travelpayouts не върна разпознаваем партньорски линк. Провери достъпа до партньора и настройките TRS/MARKER.");
+      if (results) {
+        results.replaceChildren();
+        const heading = document.createElement("strong");
+        heading.textContent = "Твоят партньорски линк";
+        const link = document.createElement("a");
+        link.href = partnerUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.textContent = partnerUrl;
+        link.style.cssText = "display:block;overflow-wrap:anywhere;margin:10px 0;color:#5ce5f1";
+        const copy = document.createElement("button");
+        copy.type = "button"; copy.className = "button button-outline"; copy.textContent = "Копирай линка";
+        copy.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(partnerUrl); copy.textContent = "Копирано"; }
+          catch { if (status) status.textContent = "Копирането не е разрешено от браузъра. Отвори линка и го копирай ръчно."; }
+        });
+        results.append(heading, link, copy);
+      }
+      if (status) status.textContent = "Партньорският линк е създаден.";
+    } catch (error) {
+      if (status) status.textContent = error?.message || "Travelpayouts временно не е достъпен.";
+    } finally {
+      if (button) { button.disabled = false; button.textContent = original; }
+    }
+  });
+}
+
 const SPORT_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
 const sportUiText = {
   en:{competition:"Competition",matches:"Matches · next 7 days",standings:"Standings",choose:"Choose a competition to load matches or standings.",loading:"Loading football data…",matchesTitle:"Upcoming and recent matches",noMatches:"No matches found for this period.",standingsTitle:"League table",noStandings:"No standings are available for this competition.",played:"Played",won:"Won",drawn:"Drawn",lost:"Lost",points:"Points",error:"Football data could not be loaded. Check the connection and try again.",finished:"Finished",scheduled:"Scheduled"},

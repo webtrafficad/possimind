@@ -24,17 +24,6 @@
     .life-document-actions{display:flex;gap:8px;flex-shrink:0}.life-document-actions button{font:inherit;cursor:pointer}
     @media(max-width:560px){.life-document-item{align-items:flex-start;flex-direction:column}.life-document-actions{width:100%}.life-document-actions button{flex:1}}
   </style>
-
-  <!-- Travelpayouts Drive tracking -->
-  <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
-    (function () {
-        var script = document.createElement("script");
-        script.async = 1;
-        script.setAttribute("data-cmp-ab","2");
-        script.src = 'https://emrld.ltd/NjI5Njc4.js?t=629678';
-        document.head.appendChild(script);
-    })();
-  </script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -128,7 +117,17 @@
         <div id="chargeList" class="service-result"><p>Press the button to find nearby charging stations.</p></div>
         <small class="data-credit">Station data via <a href="https://overpass.private.coffee/" target="_blank" rel="noopener">Overpass</a>; map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Availability and prices are not provided.</small>
       </article>
-      <article class="dash-panel service-panel" id="travelModule" hidden><div class="dash-panel-head"><div><small>TRAVEL</small><h2 data-dash-i18n="travel">Travel</h2></div><span>✈</span></div><p data-dash-i18n="travelInfo">Your travel workspace will bring trips, reservations and plans together here. Booking connections are not active yet.</p></article>
+      <article class="dash-panel service-panel" id="travelModule" hidden>
+        <div class="dash-panel-head"><div><small>TRAVEL</small><h2 data-dash-i18n="travel">Travel</h2></div><span>✈</span></div>
+        <p class="service-hint" id="travelIntro">Постави линк към оферта от поддържан Travelpayouts партньор и създай свой партньорски линк.</p>
+        <form class="service-search" id="travelLinkForm">
+          <input id="travelLinkUrl" type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="https://…" aria-label="Travel offer URL" required>
+          <button class="button button-primary" id="travelLinkSubmit" type="submit">Създай партньорски линк</button>
+        </form>
+        <p class="service-hint" id="travelStatus" role="status" aria-live="polite">Travelpayouts · партньорски линкове</p>
+        <div class="service-result" id="travelResults"><p>Добави HTTPS адрес към оферта от поддържан партньор.</p></div>
+        <small class="data-credit">Линковете са партньорски. Резервацията се извършва на сайта на съответния доставчик. Това не е търсачка за наличности.</small>
+      </article>
       <article class="dash-panel service-panel" id="dailyModule" hidden>
         <div class="dash-panel-head"><div><small>DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
         <p class="service-hint" id="dailyStatus">Your personal tasks are saved to your POSSIMIND account.</p>
