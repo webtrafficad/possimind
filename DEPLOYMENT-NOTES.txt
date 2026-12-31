@@ -1,44 +1,27 @@
-POSSIMIND — PayPal integration deployment package
+POSSIMIND — update package (31 Dec 2026)
 
-Included:
-- worker.js: existing API routes plus PayPal subscription creation and webhook verification
-- index.html: EUR Premium prices and monthly/yearly PayPal checkout buttons
-- script.js: authenticated checkout request and subscription status display
-- styles.css: checkout button/status styling
+Task 1 implemented in website files:
+- Free plan now has a Create account button opening the existing signup modal.
+- Free and Premium cards share aligned layout and matching text hierarchy.
+- PayPal, Visa, Mastercard, American Express and Discover brand marks shown with a note that availability depends on PayPal checkout and region.
+- Existing PayPal checkout handlers, plan IDs, and prices were left unchanged.
 
-Cloudflare Production variables/secrets already shown as configured by the owner:
-- PAYPAL_CLIENT_ID
-- PAYPAL_CLIENT_SECRET
-- PAYPAL_WEBHOOK_ID
-- SUPABASE_URL
-- SUPABASE_ANON_KEY
-- SUPABASE_SERVICE_ROLE_KEY
-- existing football/OpenAI secrets
+Task 2 implemented in website files (requires backend setup below):
+- Existing notifications list, unread count and mark-all-read remain in place.
+- Live refresh via Supabase Realtime and refresh when tab becomes visible.
+- Service worker and notification click handling added.
+- Enable phone notifications requests permission and saves Web Push subscription to user_push_subscriptions.
+- Notifications data and subscriptions are owner-scoped by supplied RLS SQL.
 
-PayPal Live plan IDs embedded in worker.js:
-- Monthly: P-05793327PK555030DNM2SSWQ
-- Yearly: P-24U537651V561490DNM2TDIQ
+REQUIRED BEFORE TASK 2 CAN SEND REAL PUSH WHILE THE SITE IS CLOSED:
+1. Run SUPABASE-NOTIFICATIONS.sql in Supabase SQL Editor.
+2. Enable Realtime for public.user_notifications in Supabase (publication step in SQL comment).
+3. Configure Web Push VAPID public/private keys in Cloudflare Worker and deploy a push-send endpoint that signs and sends Web Push payloads to stored subscriptions. This package does NOT include a VAPID sender or automatic database-to-push delivery; therefore push delivery while closed is not yet complete.
+4. Add a trusted server-side event/notification creation flow. Do not expose service-role keys or VAPID private key in website JavaScript.
+5. Upload sw.js and manifest.webmanifest at the domain root (same origin as the website), then deploy index.html, styles.css and script.js.
 
-IMPORTANT BEFORE LIVE DEPLOYMENT:
-1. Confirm in PayPal that both plan IDs are LIVE plans priced in EUR:
-   monthly EUR 3.99; yearly EUR 39.99.
-2. Confirm the webhook URL is exactly:
-   https://possimind.kokoaleksiev.workers.dev/api/paypal/webhook
-3. Confirm webhook events include the subscription events selected in PayPal:
-   BILLING.SUBSCRIPTION.CREATED, ACTIVATED, CANCELLED, SUSPENDED, EXPIRED,
-   PAYMENT.FAILED. UPDATED is also supported by the Worker.
-4. Confirm the Supabase public.subscriptions table has a UNIQUE constraint on
-   paypal_subscription_id and the columns used by worker.js:
-   user_id, paypal_subscription_id, plan, status, payer_id,
-   current_period_start, current_period_end, updated_at, created_at.
-5. Confirm signed-in users can SELECT only their own rows in subscriptions
-   (RLS: auth.uid() = user_id). The Worker uses the service-role key only
-   server-side for writes.
+No website or Worker deployment was performed. No live PayPal plan or checkout behavior was changed.
 
-Deployment order:
-A. Deploy worker.js to the existing possimind-api Worker.
-B. Upload index.html, script.js and styles.css to the website hosting.
-C. Test checkout with care. These are LIVE PayPal plan IDs; approving a
-   subscription can charge the user. Do not use a real payment as a casual test.
-
-No deployment has been performed by this package creation.
+Cloudflare Worker addition in this package:
+- GET /api/push/public-key returns VAPID_PUBLIC_KEY only (public part). Add VAPID_PUBLIC_KEY as a Worker variable before deploying. The private key must never be exposed.
+- The package still does not contain VAPID request signing / push delivery endpoint. The push registration UI will correctly report service-not-configured until the public key exists, but saving a subscription alone does not send push notifications.

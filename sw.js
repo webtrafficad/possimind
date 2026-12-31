@@ -1,0 +1,4 @@
+self.addEventListener("install",event=>{self.skipWaiting();});
+self.addEventListener("activate",event=>{event.waitUntil(self.clients.claim());});
+self.addEventListener("push",event=>{let data={title:"POSSIMIND",body:"You have a new notification.",url:"/"};try{data={...data,...(event.data?event.data.json():{})};}catch{}event.waitUntil(self.registration.showNotification(data.title,{body:data.body,icon:"/favicon.ico",badge:"/favicon.ico",data:{url:data.url||"/"},tag:data.tag||"possimind-notification",renotify:false}));});
+self.addEventListener("notificationclick",event=>{event.notification.close();const target=new URL(event.notification.data?.url||"/",self.location.origin).href;event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{for(const client of list){if(client.url.startsWith(self.location.origin)&&"focus" in client){client.navigate(target);return client.focus();}}return self.clients.openWindow(target);}));});

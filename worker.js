@@ -447,6 +447,13 @@ export default {
       return handlePossi(request, env, origin);
     }
 
+    if (url.pathname === "/api/push/public-key") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      if (!env.VAPID_PUBLIC_KEY) return json({ error: "Web Push is not configured" }, 503, origin);
+      return json({ publicKey: env.VAPID_PUBLIC_KEY }, 200, origin);
+    }
+
     if (request.method !== "GET") {
       return json({ error: "Method not allowed" }, 405, origin);
     }
@@ -462,7 +469,8 @@ export default {
           "/api/standings",
           "POST /api/assistant",
           "POST /api/paypal/create-subscription",
-          "POST /api/paypal/webhook"
+          "POST /api/paypal/webhook",
+          "GET /api/push/public-key"
         ]
       }, 200, origin);
     }
