@@ -659,3 +659,7 @@ main > section#information.info-pages > * {
   .plan-card{max-width:none}
   .plan-comparison{gap:16px}
 }
+
+/* Compact Premium card after removing payment brand logos. */
+.payment-methods{display:none!important}
+.paypal-checkout-status:empty{display:none}
