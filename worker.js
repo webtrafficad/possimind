@@ -449,8 +449,19 @@ async function handlePushSubscribe(request, env, origin) {
       })
     });
     if (!response.ok) {
-      console.error("Push subscription save failed", response.status, await response.text());
-      return json({ error: "Could not save push subscription" }, 502, origin);
+      const responseText = await response.text();
+      let upstreamError = {};
+      try { upstreamError = JSON.parse(responseText); } catch {}
+      const safeCode = typeof upstreamError.code === "string" ? upstreamError.code : "SUPABASE_WRITE_FAILED";
+      const safeMessage = typeof upstreamError.message === "string"
+        ? upstreamError.message.slice(0, 300)
+        : "Supabase rejected the push subscription write.";
+      console.error("Push subscription save failed", response.status, safeCode, safeMessage);
+      return json({
+        error: "Could not save push subscription",
+        detail: safeMessage,
+        code: safeCode
+      }, 502, origin);
     }
     return json({ ok: true }, 200, origin);
   } catch (error) {
