@@ -507,7 +507,12 @@ export default {
       return handleCreatePayPalSubscription(request, env, origin);
     }
 
-    if (url.pathname === "/api/admin/notifications") {\n      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);\n      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);\n      return handleAdminNotifications(request, env, origin);\n    }\n\n    if (url.pathname === "/api/assistant") {
+    if (url.pathname === "/api/admin/notifications") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handleAdminNotifications(request, env, origin);
+    }\n
+    if (url.pathname === "/api/assistant") {
       if (request.method !== "POST") {
         return json({ error: "Method not allowed" }, 405, origin);
       }
