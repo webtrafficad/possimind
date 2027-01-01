@@ -408,6 +408,57 @@ async function deliverPushNotifications(env, userIds, title, bodyText) {
 }
 
 
+
+async function handlePushSubscribe(request, env, origin) {
+  let user;
+  try { user = await verifySupabaseUser(request, env); }
+  catch { return json({ error: "Supabase authentication is not configured" }, 503, origin); }
+  if (!user) return json({ error: "Authentication required" }, 401, origin);
+
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
+  const subscription = body && body.subscription;
+  const endpoint = typeof subscription?.endpoint === "string" ? subscription.endpoint : "";
+  const p256dh = typeof subscription?.keys?.p256dh === "string" ? subscription.keys.p256dh : "";
+  const auth = typeof subscription?.keys?.auth === "string" ? subscription.keys.auth : "";
+  if (!endpoint || endpoint.length > 4096 || !endpoint.startsWith("https://") ||
+      !p256dh || !auth || p256dh.length > 512 || auth.length > 512) {
+    return json({ error: "Invalid push subscription" }, 400, origin);
+  }
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ error: "Push subscription storage is not configured" }, 503, origin);
+  }
+
+  try {
+    const base = env.SUPABASE_URL.replace(/\/$/, "");
+    const response = await fetch(base + "/rest/v1/user_push_subscriptions?on_conflict=endpoint", {
+      method: "POST",
+      headers: {
+        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify({
+        user_id: user.id,
+        endpoint,
+        subscription,
+        p256dh,
+        auth,
+        updated_at: new Date().toISOString()
+      })
+    });
+    if (!response.ok) {
+      console.error("Push subscription save failed", response.status, await response.text());
+      return json({ error: "Could not save push subscription" }, 502, origin);
+    }
+    return json({ ok: true }, 200, origin);
+  } catch (error) {
+    console.error("Push subscription save error", error);
+    return json({ error: "Could not save push subscription" }, 502, origin);
+  }
+}
+
 async function handleAdminNotifications(request, env, origin) {
   let user;
   try { user = await verifySupabaseUser(request, env); }
@@ -680,6 +731,12 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
       if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
       return handleCreatePayPalSubscription(request, env, origin);
+    }
+
+    if (url.pathname === "/api/push/subscribe") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handlePushSubscribe(request, env, origin);
     }
 
     if (url.pathname === "/api/admin/notifications") {
