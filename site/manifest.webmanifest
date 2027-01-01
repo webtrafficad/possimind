@@ -1,0 +1,10 @@
+{
+  "name": "POSSIMIND",
+  "short_name": "POSSIMIND",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070914",
+  "theme_color": "#070914",
+  "icons": []
+}
