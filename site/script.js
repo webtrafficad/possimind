@@ -335,6 +335,7 @@ function setAuthMode(mode) {
   $("createTab").hidden = false;
   $("loginTab").hidden = false;
   $("recoveryBack").hidden = true;
+  document.querySelector(".auth-show-password").hidden = false;
   $("authEmail").required = true;
   $("authConfirm").required = !isLogin;
   $("confirmWrap").hidden = isLogin;
@@ -365,6 +366,7 @@ function openRecoveryRequestMode() {
   $("authConfirm").required = false;
   $("authPassword").hidden = true;
   $("authPassword").required = false;
+  document.querySelector(".auth-show-password").hidden = true;
   $("recoveryFields").hidden = true;
   $("forgotPassword").hidden = true;
   $("authSubmit").textContent = language === "en" ? "Send reset link" : "Изпрати линк";
@@ -386,6 +388,7 @@ function openRecoveryMode() {
   $("confirmWrap").hidden = true;
   $("authPassword").hidden = true;
   $("authPassword").required = false;
+  document.querySelector(".auth-show-password").hidden = true;
   $("recoveryFields").hidden = false;
   $("forgotPassword").hidden = true;
   $("authSubmit").textContent = language === "en" ? "Save new password" : "Запази новата парола";
