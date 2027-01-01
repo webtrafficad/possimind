@@ -26,6 +26,12 @@
     .life-document-actions{display:flex;gap:8px;flex-shrink:0}.life-document-actions button{font:inherit;cursor:pointer}
     @media(max-width:560px){.life-document-item{align-items:flex-start;flex-direction:column}.life-document-actions{width:100%}.life-document-actions button{flex:1}}
     .auth-show-password{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:.9rem;color:var(--muted,#a9b7cb);cursor:pointer}.auth-show-password input{width:auto;margin:0;accent-color:#55d9ff}
+    .notification-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .notification-delete-button,.notification-delete-all{border:1px solid rgba(255,105,125,.35);color:#ff8798;background:rgba(255,75,105,.08);border-radius:9px;padding:7px 11px;font:inherit;font-size:.82rem;cursor:pointer}
+    .notification-delete-button:disabled,.notification-delete-all:disabled{opacity:.55;cursor:wait}
+    .notification-actions{display:flex;justify-content:flex-end;margin-top:8px}
+    .notification-item{position:relative}
+    @media(max-width:560px){.notification-header-actions{width:100%;justify-content:flex-start}.notification-header-actions button{font-size:.76rem;padding:7px 9px}}
   </style>
 </head>
 <body>
@@ -95,7 +101,7 @@
         </section>
       </div>
     </div>
-    <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button></div><div class="notification-settings"><button class="profile-toggle" id="enablePushButton" type="button">Enable phone notifications</button><span id="pushStatus" role="status" aria-live="polite"></span></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
+    <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><div class="notification-header-actions"><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button><button id="deleteAllNotifications" class="profile-toggle notification-delete-all" type="button">Delete all</button></div></div><div class="notification-settings"><button class="profile-toggle" id="enablePushButton" type="button">Enable phone notifications</button><span id="pushStatus" role="status" aria-live="polite"></span></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
 
     <section class="dash-panel admin-notifications-panel" id="adminNotificationsPanel" hidden>
       <div class="dash-panel-head"><div><small>ADMINISTRATION</small><h2>Изпращане на съобщения</h2></div><span>✦</span></div>
