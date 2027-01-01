@@ -830,3 +830,34 @@ main > section#information.info-pages > * {
 .admin-notification-form button{justify-self:start}
 .admin-notification-form p{color:#70e6f0;font-size:12px}
 @media(max-width:600px){.admin-notification-form button{width:100%}}
+
+/* Unified POSSIMIND About / Information typography and link accents */
+main > section#about-us.info-pages .info-page-heading h2,
+main > section#information.info-pages .info-page-heading h2 {
+  font-family: "Space Grotesk", sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 1.12 !important;
+  background: linear-gradient(95deg, #4ae8f3, #7580ff 55%, #d44cff) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+main > section#about-us.info-pages .info-page-heading h2 span,
+main > section#information.info-pages .info-page-heading h2 span {
+  background: none !important;
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+}
+a:not(.button):not(.brand):not(.store-badge):not(.footer-store) {
+  color: #69dff2;
+  text-decoration-color: rgba(105, 223, 242, .55);
+  text-underline-offset: 3px;
+}
+a:not(.button):not(.brand):not(.store-badge):not(.footer-store):hover,
+a:not(.button):not(.brand):not(.store-badge):not(.footer-store):focus-visible {
+  color: #a0f4f7;
+  text-decoration-color: currentColor;
+}
+
