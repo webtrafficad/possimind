@@ -477,7 +477,7 @@ async function enablePhoneNotifications() {
       body: JSON.stringify({ subscription: jsonSubscription })
     });
     const saveData = await saveResponse.json().catch(() => ({}));
-    if (!saveResponse.ok) throw new Error(saveData.error || "Could not save push subscription.");
+    if (!saveResponse.ok) throw new Error([saveData.error, saveData.code, saveData.detail].filter(Boolean).join(" — ") || "Could not save push subscription.");
 
     say(language === "bg" ? "Push абонаментът е записан успешно." : "Push subscription saved successfully.");
   } catch (error) {
