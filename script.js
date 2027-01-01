@@ -303,7 +303,7 @@ function showDashboard(user) {
   const footer = document.querySelector(".footer");
   if (footer) footer.hidden = true;
   dashboard.hidden = false;
-  const email = user.email || "";
+  const email = user.email || "";\n  const adminPanel = $("adminNotificationsPanel");\n  if (adminPanel) adminPanel.hidden = email.trim().toLowerCase() !== "kokoaleksiev@gmail.com";
   $("dashUserEmail").textContent = email;
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
   const meta = user.user_metadata || {};
@@ -368,7 +368,36 @@ $("notificationsButton")?.addEventListener("click",()=>{const panel=$("notificat
 $("markNotificationsRead").addEventListener("click",async()=>{if(!supabaseClient)return;try{const {error}=await supabaseClient.from("user_notifications").update({is_read:true}).eq("is_read",false);if(error)throw error;loadNotifications();}catch(err){$("notificationsMessage").textContent=localeText[language].notifError;}});
 
 
-// POSSIMIND Web Push subscription registration.
+
+$("adminSendToAll")?.addEventListener("change", event => {
+  const input = $("adminRecipientEmail");
+  if (input) { input.disabled = event.target.checked; if (event.target.checked) input.value = ""; }
+});
+$("adminNotificationForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = $("adminNotificationStatus"), button = $("adminNotificationSend");
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session?.access_token) { if (status) status.textContent = "Моля, влез отново."; return; }
+  const sendToAll = $("adminSendToAll").checked;
+  const recipientEmail = $("adminRecipientEmail").value.trim();
+  if (!sendToAll && !recipientEmail) { if (status) status.textContent = "Въведи имейл или избери изпращане до всички."; return; }
+  button.disabled = true;
+  if (status) status.textContent = "Изпращане...";
+  try {
+    const response = await fetch(`${POSSIMIND_API_BASE}/api/admin/notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
+      body: JSON.stringify({ title: $("adminNotificationTitle").value, body: $("adminNotificationBody").value, recipientEmail, sendToAll })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Изпращането не успя.");
+    status.textContent = `Успешно изпратени съобщения: ${data.sent}.`;
+    $("adminNotificationForm").reset();
+    $("adminRecipientEmail").disabled = false;
+  } catch (error) { status.textContent = error.message || "Грешка при изпращане."; }
+  finally { button.disabled = false; }
+});
+\n// POSSIMIND Web Push subscription registration.
 function pushBase64UrlToBytes(value) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
   const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
