@@ -672,3 +672,17 @@ main > section#information.info-pages > * {
   .free-plan-actions{margin-top:auto !important;padding-top:18px !important;width:100% !important;}
   .premium-plan .paypal-plan-actions{margin-top:auto !important;padding-top:18px !important;width:100% !important;}
 }
+
+
+/* POSSIMIND Travel partner widgets */
+.travel-widget-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 16px}
+.travel-widget-tab{min-height:74px;padding:12px 8px;border:1px solid #8e3ee8;border-radius:16px;background:linear-gradient(145deg,#211039,#101326);color:#e9ddff;font:700 12px "DM Sans",sans-serif;letter-spacing:.03em;cursor:pointer;box-shadow:0 0 16px #a64dff18;transition:.2s}
+.travel-widget-tab:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.travel-widget-tab.active{border:2px solid var(--cyan);background:linear-gradient(145deg,#07394a,#111b37);color:#fff;box-shadow:0 0 22px #39e6f455}
+.travel-widget-shell{min-height:300px;padding:14px;border:1px solid #7d54d866;border-radius:18px;background:linear-gradient(145deg,#11172b,#0b1020);overflow:hidden}
+.travel-widget-panel{min-width:0;width:100%;min-height:260px}
+.travel-widget-panel[hidden]{display:none!important}
+.travel-widget-loading{padding:30px 12px;text-align:center;color:#aab0c7;font-size:13px}
+.travel-disclosure{margin:12px 4px 0;color:#858ca8;font-size:10px;line-height:1.6}
+.travel-widget-panel iframe{max-width:100%}
+@media(max-width:650px){.travel-widget-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.travel-widget-tab{min-height:64px;font-size:11px;padding:10px 5px}.travel-widget-shell{padding:8px;min-height:260px}}

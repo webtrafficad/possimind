@@ -118,18 +118,25 @@
         <small class="data-credit">Station data via <a href="https://overpass.private.coffee/" target="_blank" rel="noopener">Overpass</a>; map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Availability and prices are not provided.</small>
       </article>
       <article class="dash-panel service-panel" id="travelModule" hidden>
-        <div class="dash-panel-head"><div><small>TRAVEL</small><h2 data-dash-i18n="travel">Travel</h2></div><span>✈</span></div>
-        <p class="service-hint" id="travelIntro">Постави линк към оферта от поддържан Travelpayouts партньор и създай свой партньорски линк.</p>
-        <form class="service-search" id="travelLinkForm">
-          <input id="travelLinkUrl" type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="https://…" aria-label="Travel offer URL" required>
-          <button class="button button-primary" id="travelLinkSubmit" type="submit">Създай партньорски линк</button>
-        </form>
-        <p class="service-hint" id="travelStatus" role="status" aria-live="polite">Travelpayouts · партньорски линкове</p>
-        <div class="service-result" id="travelResults"><p>Добави HTTPS адрес към оферта от поддържан партньор.</p></div>
-        <small class="data-credit">Линковете са партньорски. Резервацията се извършва на сайта на съответния доставчик. Това не е търсачка за наличности.</small>
-      </article>
-      <article class="dash-panel service-panel" id="dailyModule" hidden>
-        <div class="dash-panel-head"><div><small>DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
+        <div class="dash-panel-head"><div><small>TRAVEL
+Travel
+✈
+<div class="travel-widget-tabs" role="tablist" aria-label="Travel services">
+  <button class="travel-widget-tab active" type="button" role="tab" aria-selected="true" data-travel-tab="flights">✈ FLIGHTS</button>
+  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="transfers">🚘 TRANSFERS</button>
+  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="esim">▣ eSIM</button>
+  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="activities">✦ ACTIVITIES</button>
+</div>
+<div class="travel-widget-shell">
+  <div class="travel-widget-panel active" id="travel-widget-flights" role="tabpanel">
+    <div class="travel-widget-loading">Зареждане на търсенето на полети…</div>
+  </div>
+  <div class="travel-widget-panel" id="travel-widget-transfers" role="tabpanel" hidden></div>
+  <div class="travel-widget-panel" id="travel-widget-esim" role="tabpanel" hidden></div>
+  <div class="travel-widget-panel" id="travel-widget-activities" role="tabpanel" hidden></div>
+</div>
+<p class="travel-disclosure">Резервациите и плащанията се извършват при съответния доставчик. POSSIMIND може да получава партньорска комисиона при допустима резервация.</p>
+DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
         <p class="service-hint" id="dailyStatus">Your personal tasks are saved to your POSSIMIND account.</p>
         <button type="button" class="calendar-toggle" id="dailyCalendarToggle" aria-expanded="false" aria-controls="dailyCalendarPanel">Show calendar</button>
         <div id="dailyCalendarPanel" class="daily-calendar-panel" hidden>
