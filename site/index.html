@@ -25,6 +25,7 @@
     .life-document-copy{min-width:0;display:grid;gap:4px}.life-document-copy strong{overflow-wrap:anywhere}.life-document-copy small{color:var(--muted,#a9b7cb)}
     .life-document-actions{display:flex;gap:8px;flex-shrink:0}.life-document-actions button{font:inherit;cursor:pointer}
     @media(max-width:560px){.life-document-item{align-items:flex-start;flex-direction:column}.life-document-actions{width:100%}.life-document-actions button{flex:1}}
+    .auth-show-password{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:.9rem;color:var(--muted,#a9b7cb);cursor:pointer}.auth-show-password input{width:auto;margin:0;accent-color:#55d9ff}
   </style>
 </head>
 <body>
@@ -341,6 +342,7 @@
         <label for="authLastName">Last name</label><input id="authLastName" autocomplete="family-name" maxlength="60" placeholder="Last name" required></div>
         <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
         <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        <label class="auth-show-password" for="showPassword"><input id="showPassword" type="checkbox"> <span id="showPasswordText">Show password</span></label>
         <div id="confirmWrap"><label for="authConfirm">Confirm password</label><input id="authConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat your password" required></div>
         <div id="recoveryFields" hidden><label for="authNewPassword">New password</label><input id="authNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><label for="authNewPasswordConfirm">Confirm new password</label><input id="authNewPasswordConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat new password"></div>
         <button class="button button-primary auth-submit" id="authSubmit" type="submit">Create account</button>
