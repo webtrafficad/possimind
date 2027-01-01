@@ -692,3 +692,131 @@ main > section#information.info-pages > * {
 .travel-widget-provider:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
 .travel-widget-provider-title{margin:4px 2px 12px;color:#dce7ff;font:700 13px "Space Grotesk",sans-serif;letter-spacing:.06em}
 .travel-widget-panel script{display:block}
+
+
+/* TRAVEL responsive layout — desktop, tablet and mobile */
+#travelModule {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+#travelModule .dash-panel-head {
+  min-width: 0;
+}
+.travel-widget-tabs {
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+.travel-widget-tab {
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  touch-action: manipulation;
+}
+.travel-widget-shell,
+.travel-widget-panel,
+.travel-widget-provider {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.travel-widget-shell {
+  overflow: hidden;
+  contain: layout paint;
+}
+.travel-widget-panel iframe,
+.travel-widget-panel > iframe,
+.travel-widget-provider iframe {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  border: 0;
+}
+.travel-widget-panel img,
+.travel-widget-panel video,
+.travel-widget-panel canvas {
+  max-width: 100%;
+}
+.travel-widget-panel input,
+.travel-widget-panel select,
+.travel-widget-panel button {
+  max-width: 100%;
+}
+.travel-widget-provider-title {
+  overflow-wrap: anywhere;
+}
+
+/* Compact desktop and tablet */
+@media (max-width: 900px) {
+  .travel-widget-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .travel-widget-tab {
+    min-height: 62px;
+  }
+  .travel-widget-shell {
+    padding: 10px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  #travelModule {
+    padding: 14px 10px;
+    border-radius: 14px;
+  }
+  #travelModule .dash-panel-head h2 {
+    font-size: 19px;
+  }
+  .travel-widget-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+  .travel-widget-tab {
+    min-height: 56px;
+    padding: 9px 5px;
+    border-radius: 12px;
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.25;
+  }
+  .travel-widget-shell {
+    min-height: 220px;
+    padding: 6px;
+    border-radius: 13px;
+  }
+  .travel-widget-panel {
+    min-height: 210px;
+  }
+  .travel-widget-provider {
+    margin-bottom: 16px;
+    padding-bottom: 13px;
+  }
+  .travel-widget-provider-title {
+    margin: 3px 4px 9px;
+    font-size: 12px;
+  }
+  .travel-disclosure {
+    margin: 10px 2px 0;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 360px) {
+  .travel-widget-tabs {
+    gap: 6px;
+  }
+  .travel-widget-tab {
+    min-height: 52px;
+    padding: 8px 3px;
+    letter-spacing: 0;
+  }
+  .travel-widget-shell {
+    padding: 4px;
+  }
+}

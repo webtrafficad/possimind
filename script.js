@@ -469,11 +469,11 @@ function openServiceModule(name) {
 }
 const travelWidgetSources = {
   flights: [
-    { label: "Kiwi.com", src: "https://tpwgt.com/content?trs=629678&shmarker=834158.834158&locale=en-US&powered_by=true&campaign_id=222&promo_id=8813" },
+    { label: "Kiwi.com", src: "https://tpwgt.com/content?currency=eur&trs=629678&shmarker=834158.834158&powered_by=true&locale=en&show_header=true&limit=3&primary_color=00AE98&results_background_color=FFFFFF&form_background_color=FFFFFF&campaign_id=111&promo_id=4478" },
     { label: "Aviasales", src: "https://tpwgt.com/content?currency=usd&trs=629678&shmarker=834158.834158&color_button=%23FF0000&target_host=www.aviasales.com%2Fsearch&locale=en&powered_by=true&with_fallback=false&non_direct_flights=true&min_lines=5&border_radius=5&color_background=%23FFFFFF&color_text=%23000000&color_border=%23FFFFFF&promo_id=2811&campaign_id=100" }
   ],
   transfers: [
-    { label: "GetRentacar", src: "https://tpwgt.com/content?currency=eur&trs=629678&shmarker=834158.834158&powered_by=true&locale=en&show_header=true&limit=3&primary_color=00AE98&results_background_color=FFFFFF&form_background_color=FFFFFF&campaign_id=111&promo_id=4478" }
+    { label: "GetRentacar", src: "https://tpwgt.com/content?trs=629678&shmarker=834158.834158&locale=en-US&powered_by=true&campaign_id=222&promo_id=8813" }
   ],
   esim: [
     { label: "Airalo", src: "https://tpwgt.com/content?trs=629678&shmarker=834158.834158&locale=en&powered_by=true&color_button=%23f2685f&color_focused=%23f2685f&secondary=%23FFFFFF&dark=%2311100f&light=%23FFFFFF&special=%23C4C4C4&border_radius=5&plain=false&no_labels=true&promo_id=8588&campaign_id=541" }
