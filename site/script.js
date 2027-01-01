@@ -174,6 +174,58 @@ function applyServiceUiLanguage(){
  for(const [id,key] of Object.entries(labels)){const el=$(id);const label=el?.closest("label")||document.querySelector(`label[for="${id}"]`);if(label){if(id==="adminSendToAll"){const checkbox=label.querySelector("input");label.textContent="";if(checkbox)label.append(checkbox,document.createTextNode(" "+t[key]));}else label.textContent=t[key];}}
  attr("adminRecipientEmail","placeholder","adminRecipient");attr("adminNotificationTitle","placeholder","adminSubjectPlaceholder");attr("adminNotificationBody","placeholder","adminMessagePlaceholder");text("adminNotificationSend","adminSend");
 }
+const dashboardInsightTranslations = {
+ en:{dailyEyebrow:"DAILY & WORK",todayTitle:"Today at a glance",dueToday:"Due today",upcoming:"Upcoming",completed:"Completed",glanceLoading:"Your task summary will appear here.",glanceReady:"Live summary from your saved tasks.",glanceUnavailable:"Task summary is unavailable until tasks finish loading.",activityEyebrow:"YOUR ACTIVITY",recentTitle:"Recently opened",recentEmpty:"Your recently opened sections will appear here.",opened:"Opened"},
+ bg:{dailyEyebrow:"ДНЕВНИ ЗАДАЧИ",todayTitle:"Днес накратко",dueToday:"За днес",upcoming:"Предстоящи",completed:"Изпълнени",glanceLoading:"Тук ще се показва обобщението на задачите.",glanceReady:"Актуално обобщение на запазените задачи.",glanceUnavailable:"Обобщението ще се покаже след зареждане на задачите.",activityEyebrow:"ТВОЯТА АКТИВНОСТ",recentTitle:"Последно отваряни",recentEmpty:"Тук ще се показват последно отваряните раздели.",opened:"Отворено"},
+ de:{dailyEyebrow:"ALLTAG & ARBEIT",todayTitle:"Heute im Überblick",dueToday:"Heute fällig",upcoming:"Bevorstehend",completed:"Erledigt",glanceLoading:"Deine Aufgabenübersicht erscheint hier.",glanceReady:"Aktuelle Übersicht deiner gespeicherten Aufgaben.",glanceUnavailable:"Die Aufgabenübersicht ist nach dem Laden verfügbar.",activityEyebrow:"DEINE AKTIVITÄT",recentTitle:"Zuletzt geöffnet",recentEmpty:"Hier erscheinen deine zuletzt geöffneten Bereiche.",opened:"Geöffnet"},
+ fr:{dailyEyebrow:"QUOTIDIEN & TRAVAIL",todayTitle:"Aujourd’hui en bref",dueToday:"Pour aujourd’hui",upcoming:"À venir",completed:"Terminées",glanceLoading:"Le résumé de tes tâches apparaîtra ici.",glanceReady:"Résumé actualisé de tes tâches enregistrées.",glanceUnavailable:"Le résumé sera disponible après le chargement des tâches.",activityEyebrow:"TON ACTIVITÉ",recentTitle:"Récemment ouverts",recentEmpty:"Tes sections récemment ouvertes apparaîtront ici.",opened:"Ouvert"},
+ es:{dailyEyebrow:"DÍA A DÍA Y TRABAJO",todayTitle:"Resumen de hoy",dueToday:"Para hoy",upcoming:"Próximas",completed:"Completadas",glanceLoading:"Aquí aparecerá el resumen de tus tareas.",glanceReady:"Resumen actualizado de tus tareas guardadas.",glanceUnavailable:"El resumen estará disponible cuando se carguen las tareas.",activityEyebrow:"TU ACTIVIDAD",recentTitle:"Abiertos recientemente",recentEmpty:"Aquí aparecerán las secciones que abriste recientemente.",opened:"Abierto"},
+ it:{dailyEyebrow:"QUOTIDIANITÀ E LAVORO",todayTitle:"Oggi in breve",dueToday:"Per oggi",upcoming:"In arrivo",completed:"Completate",glanceLoading:"Qui apparirà il riepilogo delle tue attività.",glanceReady:"Riepilogo aggiornato delle attività salvate.",glanceUnavailable:"Il riepilogo sarà disponibile dopo il caricamento delle attività.",activityEyebrow:"LA TUA ATTIVITÀ",recentTitle:"Aperti di recente",recentEmpty:"Qui appariranno le sezioni aperte di recente.",opened:"Aperto"},
+ pt:{dailyEyebrow:"DIA A DIA E TRABALHO",todayTitle:"Resumo de hoje",dueToday:"Para hoje",upcoming:"Próximas",completed:"Concluídas",glanceLoading:"O resumo das tuas tarefas aparecerá aqui.",glanceReady:"Resumo atualizado das tarefas guardadas.",glanceUnavailable:"O resumo ficará disponível após carregar as tarefas.",activityEyebrow:"A TUA ATIVIDADE",recentTitle:"Abertos recentemente",recentEmpty:"As secções abertas recentemente aparecerão aqui.",opened:"Aberto"},
+ nl:{dailyEyebrow:"DAGELIJKS & WERK",todayTitle:"Vandaag in één oogopslag",dueToday:"Vandaag te doen",upcoming:"Aankomend",completed:"Voltooid",glanceLoading:"Je takenoverzicht verschijnt hier.",glanceReady:"Actueel overzicht van je opgeslagen taken.",glanceUnavailable:"Het overzicht is beschikbaar zodra taken zijn geladen.",activityEyebrow:"JOUW ACTIVITEIT",recentTitle:"Recent geopend",recentEmpty:"Je recent geopende onderdelen verschijnen hier.",opened:"Geopend"},
+ pl:{dailyEyebrow:"CODZIENNOŚĆ I PRACA",todayTitle:"Dzisiejszy przegląd",dueToday:"Na dziś",upcoming:"Nadchodzące",completed:"Ukończone",glanceLoading:"Tutaj pojawi się podsumowanie zadań.",glanceReady:"Aktualne podsumowanie zapisanych zadań.",glanceUnavailable:"Podsumowanie będzie dostępne po załadowaniu zadań.",activityEyebrow:"TWOJA AKTYWNOŚĆ",recentTitle:"Ostatnio otwierane",recentEmpty:"Tutaj pojawią się ostatnio otwierane sekcje.",opened:"Otwarto"},
+ ro:{dailyEyebrow:"ZILNIC ȘI MUNCĂ",todayTitle:"Pe scurt, astăzi",dueToday:"Pentru astăzi",upcoming:"În curând",completed:"Finalizate",glanceLoading:"Rezumatul sarcinilor va apărea aici.",glanceReady:"Rezumat actualizat al sarcinilor salvate.",glanceUnavailable:"Rezumatul va fi disponibil după încărcarea sarcinilor.",activityEyebrow:"ACTIVITATEA TA",recentTitle:"Deschise recent",recentEmpty:"Secțiunile deschise recent vor apărea aici.",opened:"Deschis"},
+ tr:{dailyEyebrow:"GÜNLÜK VE İŞ",todayTitle:"Bugüne genel bakış",dueToday:"Bugün",upcoming:"Yaklaşan",completed:"Tamamlanan",glanceLoading:"Görev özetin burada görünecek.",glanceReady:"Kaydedilmiş görevlerinin güncel özeti.",glanceUnavailable:"Görevler yüklendikten sonra özet görüntülenir.",activityEyebrow:"ETKİNLİĞİN",recentTitle:"Son açılanlar",recentEmpty:"Son açtığın bölümler burada görünecek.",opened:"Açıldı"},
+ el:{dailyEyebrow:"ΚΑΘΗΜΕΡΙΝΟΤΗΤΑ & ΕΡΓΑΣΙΑ",todayTitle:"Η σημερινή εικόνα",dueToday:"Για σήμερα",upcoming:"Επερχόμενα",completed:"Ολοκληρωμένα",glanceLoading:"Η σύνοψη εργασιών θα εμφανιστεί εδώ.",glanceReady:"Ενημερωμένη σύνοψη των αποθηκευμένων εργασιών σου.",glanceUnavailable:"Η σύνοψη θα είναι διαθέσιμη μόλις φορτωθούν οι εργασίες.",activityEyebrow:"Η ΔΡΑΣΤΗΡΙΟΤΗΤΑ ΣΟΥ",recentTitle:"Πρόσφατα ανοιγμένα",recentEmpty:"Οι ενότητες που άνοιξες πρόσφατα θα εμφανιστούν εδώ.",opened:"Άνοιξε"},
+ zh:{dailyEyebrow:"日常与工作",todayTitle:"今日概览",dueToday:"今日到期",upcoming:"即将到来",completed:"已完成",glanceLoading:"你的任务摘要将在这里显示。",glanceReady:"已保存任务的实时摘要。",glanceUnavailable:"任务加载完成后即可查看摘要。",activityEyebrow:"你的活动",recentTitle:"最近打开",recentEmpty:"你最近打开的版块将在这里显示。",opened:"已打开"}
+};
+function renderDashboardInsights(){
+ const t=dashboardInsightTranslations[language]||dashboardInsightTranslations.en;
+ document.querySelectorAll("[data-insight]").forEach(el=>{const key=el.dataset.insight;if(t[key])el.textContent=t[key];});
+ renderDailyGlance();
+ renderRecentActivity();
+}
+function renderDailyGlance(){
+ const t=dashboardInsightTranslations[language]||dashboardInsightTranslations.en;
+ const due=$("glanceTodayCount"),upcoming=$("glanceUpcomingCount"),done=$("glanceDoneCount"),note=$("dailyGlanceNote");
+ if(!due||!upcoming||!done)return;
+ if(!dailyTasksLoaded){due.textContent="—";upcoming.textContent="—";done.textContent="—";if(note)note.textContent=t.glanceUnavailable;return;}
+ const localDate=d=>{const x=new Date(d);return isNaN(x)?null:[x.getFullYear(),String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-");};
+ const today=localDate(new Date());
+ due.textContent=dailyTasksCache.filter(task=>task.due_at&&localDate(task.due_at)===today&&task.status!=="done").length;
+ upcoming.textContent=dailyTasksCache.filter(task=>task.due_at&&localDate(task.due_at)>today&&task.status!=="done").length;
+ done.textContent=dailyTasksCache.filter(task=>task.status==="done").length;
+ if(note)note.textContent=t.glanceReady;
+}
+const recentActivityKey="possimind-recently-opened-v1";
+function recordRecentActivity(name){
+ const allowed=["Travel","Daily & Work","AI Assistant","Finance","Weather","Sport","LIFE","CHARGE"];
+ if(!allowed.includes(name))return;
+ let items=[];try{items=JSON.parse(localStorage.getItem(recentActivityKey)||"[]");}catch{}
+ items=items.filter(item=>item&&item.name!==name);
+ items.unshift({name,at:Date.now()});localStorage.setItem(recentActivityKey,JSON.stringify(items.slice(0,5)));
+ renderRecentActivity();
+}
+function renderRecentActivity(){
+ const list=$("recentActivityList");if(!list)return;
+ const t=dashboardInsightTranslations[language]||dashboardInsightTranslations.en;
+ let items=[];try{items=JSON.parse(localStorage.getItem(recentActivityKey)||"[]");}catch{}
+ list.replaceChildren();
+ if(!items.length){const p=document.createElement("p");p.textContent=t.recentEmpty;list.append(p);return;}
+ const names={Travel:"Travel","Daily & Work":"Daily & Work","AI Assistant":"AI Assistant",Finance:"Finance",Weather:"Weather",Sport:"Sport",LIFE:"LIFE",CHARGE:"CHARGE"};
+ items.slice(0,5).forEach(item=>{const row=document.createElement("div");row.className="recent-activity-item";const name=document.createElement("strong");name.textContent=names[item.name]||item.name;const time=document.createElement("small");time.textContent=t.opened+" · "+new Date(item.at).toLocaleString(dailyCalendarLocale(),{dateStyle:"short",timeStyle:"short"});row.append(name,time);list.append(row);});
+}
+
 function setLanguage(lang) {
   language = localeText[lang] ? lang : "en";
   localStorage.setItem("possimind-language", language);
@@ -183,6 +235,7 @@ function setLanguage(lang) {
   const selector=$("languageSelect"); if(selector) selector.value=language; const profileLanguage=$("profileLanguage"); if(profileLanguage) profileLanguage.value=language;
   const t=localeText[language];
   applyServiceUiLanguage();
+  renderDashboardInsights();
   const dash=dashTranslations[language] || dashTranslations.en;
   const profileLabels = {profileFirstName:t.first,profileLastName:t.last,profileUsername:t.username,profileCountry:t.country,profileLanguage:t.language};
   Object.entries(profileLabels).forEach(([id,label]) => { const node=document.querySelector(`label[for="${id}"]`); if(node) node.textContent=label; });
@@ -540,6 +593,7 @@ function openServiceModule(name) {
   const modules = { Travel:"travelModule", "Daily & Work":"dailyModule", "AI Assistant":"aiModule", Finance:"cryptoModule", Weather:"weatherModule", Sport:"sportModule", LIFE:"lifeModule", CHARGE:"chargeModule" };
   const targetId = modules[name];
   if (!targetId) return;
+  recordRecentActivity(name);
   const wrapper = $("serviceModules");
   wrapper.hidden = false;
   document.querySelectorAll(".service-panel").forEach(panel => panel.hidden = panel.id !== targetId);
@@ -902,8 +956,10 @@ async function loadDailyTasks() {
       .select("id,title,description,status,due_at,created_at").order("created_at", { ascending: false }).limit(100);
     if (error) throw error;
     renderDailyTasks(data || []); dailyTasksLoaded = true;
+    renderDailyGlance();
     if (statusEl) statusEl.textContent = serviceText("Задачите се пазят в твоя личен акаунт.", "Your tasks are saved to your personal account.");
   } catch (error) {
+    dailyTasksLoaded = false; renderDailyGlance();
     if (list) list.textContent = serviceText("Задачите не могат да се заредят. Провери таблицата tasks и RLS настройките.", "Tasks could not be loaded. Check the tasks table and its RLS policies.");
     if (statusEl) statusEl.textContent = error.message || "Task service unavailable.";
     console.warn("Daily tasks unavailable:", error);
