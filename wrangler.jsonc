@@ -4,6 +4,8 @@
   "compatibility_date": "2026-01-01",
   "previews": {},
   "vars": {
-    "VAPID_PUBLIC_KEY": "BN1nKIuVobgnrucXazjLZwg72XpqtlirwaRwOwZBl7po-yDgCGNfhCyJY3Qhge2wSNsHVilE8mucTM7s8tr4KyY"
+    "VAPID_PUBLIC_KEY": "BN1nKIuVobgnrucXazjLZwg72XpqtlirwaRwOwZBl7po-yDgCGNfhCyJY3Qhge2wSNsHVilE8mucTM7s8tr4KyY",
+    "SUPABASE_URL": "https://tqvvkfoyribueueddncj.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_60hsgVLbVEssJ_5ZXG9fkg_JcdSKzH1"
   }
 }
