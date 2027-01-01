@@ -244,6 +244,170 @@ async function supabaseAdminRequest(env, path, options = {}) {
 }
 
 
+function base64UrlToBytes(value) {
+  const normalized = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+function bytesToBase64Url(value) {
+  const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function concatBytes(...parts) {
+  const length = parts.reduce((total, part) => total + part.length, 0);
+  const result = new Uint8Array(length);
+  let offset = 0;
+  for (const part of parts) {
+    result.set(part, offset);
+    offset += part.length;
+  }
+  return result;
+}
+
+async function hkdfBits(ikm, salt, info, length) {
+  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({
+    name: "HKDF", hash: "SHA-256", salt, info
+  }, key, length * 8));
+}
+
+async function createVapidAuthorization(endpoint, env) {
+  const publicBytes = base64UrlToBytes(env.VAPID_PUBLIC_KEY);
+  const privateBytes = base64UrlToBytes(env.VAPID_PRIVATE_KEY);
+  if (publicBytes.length !== 65 || privateBytes.length !== 32 || publicBytes[0] !== 4) {
+    throw new Error("VAPID keys must be an uncompressed P-256 public key and a 32-byte private key");
+  }
+  const publicKey = {
+    kty: "EC", crv: "P-256",
+    x: bytesToBase64Url(publicBytes.slice(1, 33)),
+    y: bytesToBase64Url(publicBytes.slice(33, 65)),
+    ext: true
+  };
+  const signingKey = await crypto.subtle.importKey("jwk", {
+    ...publicKey, d: bytesToBase64Url(privateBytes), key_ops: ["sign"]
+  }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const audience = new URL(endpoint).origin;
+  const subject = String(env.VAPID_SUBJECT || "mailto:support@possimind.eu");
+  if (!subject.startsWith("mailto:") && !subject.startsWith("https://")) {
+    throw new Error("VAPID_SUBJECT must be a mailto: or https: contact URI");
+  }
+  const encoder = new TextEncoder();
+  const header = bytesToBase64Url(encoder.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const claims = bytesToBase64Url(encoder.encode(JSON.stringify({
+    aud: audience, exp: Math.floor(Date.now() / 1000) + 12 * 60 * 60, sub: subject
+  })));
+  const signingInput = header + "." + claims;
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" }, signingKey, encoder.encode(signingInput)
+  );
+  return "vapid t=" + signingInput + "." + bytesToBase64Url(signature) + ", k=" + env.VAPID_PUBLIC_KEY;
+}
+
+async function encryptWebPushPayload(subscription, payload) {
+  const encoder = new TextEncoder();
+  const receiverPublicBytes = base64UrlToBytes(subscription.p256dh);
+  const authSecret = base64UrlToBytes(subscription.auth);
+  if (receiverPublicBytes.length !== 65 || authSecret.length !== 16) {
+    throw new Error("Invalid Web Push subscription key material");
+  }
+  const receiverPublicKey = await crypto.subtle.importKey(
+    "raw", receiverPublicBytes, { name: "ECDH", namedCurve: "P-256" }, false, []
+  );
+  const senderKeys = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]
+  );
+  const sharedSecret = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "ECDH", public: receiverPublicKey }, senderKeys.privateKey, 256
+  ));
+  const senderPublicBytes = new Uint8Array(await crypto.subtle.exportKey("raw", senderKeys.publicKey));
+  const keyInfo = concatBytes(encoder.encode("WebPush: info\0"), receiverPublicBytes, senderPublicBytes);
+  const inputKeyMaterial = await hkdfBits(sharedSecret, authSecret, keyInfo, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const contentKey = await hkdfBits(inputKeyMaterial, salt, encoder.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdfBits(inputKeyMaterial, salt, encoder.encode("Content-Encoding: nonce\0"), 12);
+  const plaintext = concatBytes(encoder.encode(JSON.stringify(payload)), new Uint8Array([2]));
+  const aesKey = await crypto.subtle.importKey("raw", contentKey, "AES-GCM", false, ["encrypt"]);
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce, tagLength: 128 }, aesKey, plaintext
+  ));
+  const recordSize = new Uint8Array(4);
+  new DataView(recordSize.buffer).setUint32(0, 4096, false);
+  return concatBytes(salt, recordSize, new Uint8Array([senderPublicBytes.length]), senderPublicBytes, ciphertext);
+}
+
+async function sendWebPush(subscription, payload, env) {
+  const body = await encryptWebPushPayload(subscription, payload);
+  const authorization = await createVapidAuthorization(subscription.endpoint, env);
+  return fetch(subscription.endpoint, {
+    method: "POST",
+    headers: {
+      "Authorization": authorization,
+      "Content-Type": "application/octet-stream",
+      "Content-Encoding": "aes128gcm",
+      "TTL": "86400",
+      "Urgency": "normal"
+    },
+    body
+  });
+}
+
+async function deliverPushNotifications(env, userIds, title, bodyText) {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
+    return { sent: 0, failed: 0, skipped: true };
+  }
+  const uniqueIds = [...new Set(userIds.filter(Boolean))];
+  if (!uniqueIds.length) return { sent: 0, failed: 0, skipped: false };
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
+  const headers = {
+    "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+    "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+    "Content-Type": "application/json"
+  };
+  const params = new URLSearchParams({
+    select: "id,user_id,endpoint,p256dh,auth",
+    user_id: "in.(" + uniqueIds.join(",") + ")"
+  });
+  const response = await fetch(base + "/rest/v1/user_push_subscriptions?" + params, { headers });
+  if (!response.ok) throw new Error("Could not load push subscriptions: " + response.status);
+  const subscriptions = await response.json();
+  let sent = 0;
+  let failed = 0;
+  const payload = { title, body: bodyText, url: "/" };
+  for (let i = 0; i < subscriptions.length; i += 10) {
+    const batch = subscriptions.slice(i, i + 10);
+    const results = await Promise.all(batch.map(async subscription => {
+      try {
+        const pushResponse = await sendWebPush(subscription, payload, env);
+        if (pushResponse.status === 404 || pushResponse.status === 410) {
+          await fetch(base + "/rest/v1/user_push_subscriptions?id=eq." + encodeURIComponent(subscription.id), {
+            method: "DELETE", headers
+          });
+          return "failed";
+        }
+        if (!pushResponse.ok) {
+          console.error("Web Push delivery failed", pushResponse.status);
+          return "failed";
+        }
+        return "sent";
+      } catch (error) {
+        console.error("Web Push delivery error", error);
+        return "failed";
+      }
+    }));
+    for (const result of results) {
+      if (result === "sent") sent++;
+      else failed++;
+    }
+  }
+  return { sent, failed, skipped: false };
+}
+
+
 async function handleAdminNotifications(request, env, origin) {
   let user;
   try { user = await verifySupabaseUser(request, env); }
@@ -308,7 +472,14 @@ async function handleAdminNotifications(request, env, origin) {
       }
       inserted += rows.slice(i, i + 500).length;
     }
-    return json({ sent: inserted }, 200, origin);
+    let push = { sent: 0, failed: 0, skipped: true };
+    try {
+      push = await deliverPushNotifications(env, rows.map(row => row.user_id), title, message);
+    } catch (pushError) {
+      console.error("Push delivery could not be completed", pushError);
+      push = { sent: 0, failed: rows.length, skipped: false };
+    }
+    return json({ sent: inserted, pushSent: push.sent, pushFailed: push.failed, pushSkipped: push.skipped }, 200, origin);
   } catch (error) {
     console.error("Admin notification error", error);
     return json({
@@ -532,7 +703,7 @@ export default {
     if (url.pathname === "/api/push/public-key") {
       if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
       if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
-      if (!env.VAPID_PUBLIC_KEY) return json({ error: "Web Push is not configured" }, 503, origin);
+      if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return json({ error: "Web Push is not configured" }, 503, origin);
       return json({ publicKey: env.VAPID_PUBLIC_KEY }, 200, origin);
     }
 
