@@ -282,6 +282,8 @@ function setLanguage(lang) {
   document.querySelectorAll("[data-i18n]").forEach(el => { const key=el.dataset.i18n; if(base[key]) el.innerHTML=base[key]; });
   const selector=$("languageSelect"); if(selector) selector.value=language; const profileLanguage=$("profileLanguage"); if(profileLanguage) profileLanguage.value=language;
   const t=localeText[language];
+  const showPasswordText = $("showPasswordText");
+  if (showPasswordText) showPasswordText.textContent = language === "bg" ? "Покажи паролата" : "Show password";
   applyServiceUiLanguage();
   renderDashboardInsights();
   const dash=dashTranslations[language] || dashTranslations.en;
@@ -1365,6 +1367,15 @@ async function handleAuthSubmit(e) {
 }
 
 // Bind both form submission (keyboard) and a direct button action (mobile Safari).
+const showPasswordToggle = $("showPassword");
+if (showPasswordToggle) {
+  showPasswordToggle.addEventListener("change", () => {
+    authForm?.querySelectorAll('input[type="password"], input[data-password-visible="true"]').forEach(input => {
+      input.type = showPasswordToggle.checked ? "text" : "password";
+      input.dataset.passwordVisible = showPasswordToggle.checked ? "true" : "false";
+    });
+  });
+}
 if (authForm) authForm.addEventListener("submit", handleAuthSubmit);
 const authSubmitButton = $("authSubmit");
 if (authSubmitButton) {
