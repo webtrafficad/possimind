@@ -223,8 +223,20 @@
       </article>
     </section>
     <div class="dash-lower">
-      <article class="dash-panel"><div class="dash-panel-head"><div><small data-insight="dailyEyebrow">DAILY &amp; WORK</small><h2 data-insight="todayTitle">Today at a glance</h2></div><span>◷</span></div><div class="daily-glance-grid" id="dailyGlanceGrid"><div class="daily-glance-stat"><strong id="glanceTodayCount">—</strong><span data-insight="dueToday">Due today</span></div><div class="daily-glance-stat"><strong id="glanceUpcomingCount">—</strong><span data-insight="upcoming">Upcoming</span></div><div class="daily-glance-stat"><strong id="glanceDoneCount">—</strong><span data-insight="completed">Completed</span></div></div><p class="daily-glance-note" id="dailyGlanceNote" data-insight="glanceLoading">Your task summary will appear here.</p></article>
-      <article class="dash-panel"><div class="dash-panel-head"><div><small data-insight="activityEyebrow">YOUR ACTIVITY</small><h2 data-insight="recentTitle">Recently opened</h2></div><span>⌁</span></div><div class="recent-activity-list" id="recentActivityList"><p data-insight="recentEmpty">Your recently opened sections will appear here.</p></div></article>
+      <article class="dash-panel insight-panel">
+        <button class="insight-panel-toggle" id="dailyGlanceToggle" type="button" aria-expanded="false" aria-controls="dailyGlanceDetails">
+          <span><small data-insight="dailyEyebrow">DAILY &amp; WORK</small><strong data-insight="todayTitle">Today at a glance</strong></span><span class="insight-toggle-icon" aria-hidden="true">⌄</span>
+        </button>
+        <div class="daily-glance-grid" id="dailyGlanceGrid"><div class="daily-glance-stat"><strong id="glanceTodayCount">—</strong><span data-insight="dueToday">Due today</span></div><div class="daily-glance-stat"><strong id="glanceUpcomingCount">—</strong><span data-insight="upcoming">Upcoming</span></div><div class="daily-glance-stat"><strong id="glanceDoneCount">—</strong><span data-insight="completed">Completed</span></div></div>
+        <p class="daily-glance-note" id="dailyGlanceNote" data-insight="glanceLoading">Your task summary will appear here.</p>
+        <div class="insight-details" id="dailyGlanceDetails" hidden><div class="insight-details-head"><strong data-insight="savedTasks">Saved tasks</strong></div><div id="dailyGlanceTaskList" class="insight-detail-list"></div></div>
+      </article>
+      <article class="dash-panel insight-panel">
+        <button class="insight-panel-toggle" id="recentActivityToggle" type="button" aria-expanded="false" aria-controls="recentActivityDetails">
+          <span><small data-insight="activityEyebrow">YOUR ACTIVITY</small><strong data-insight="recentTitle">Recently opened</strong></span><span class="insight-toggle-icon" aria-hidden="true">⌄</span>
+        </button>
+        <div class="insight-details" id="recentActivityDetails" hidden><div class="insight-details-head"><strong data-insight="activityHistory">Activity history</strong><button class="insight-clear-button" id="clearRecentActivity" type="button" data-insight="clearHistory">Clear history</button></div><div class="recent-activity-list" id="recentActivityList"><p data-insight="recentEmpty">Your recently opened sections will appear here.</p></div></div>
+      </article>
     </div>
     <p class="dash-note">Your personal space is private to your account.</p>
   </section>
@@ -351,6 +363,19 @@
     .recent-activity-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid rgba(130,160,210,.15);border-radius:11px;background:rgba(255,255,255,.025)}
     .recent-activity-item strong{font-size:.9rem}.recent-activity-item small{font-size:.75rem;color:var(--muted,#a9b7cb);white-space:nowrap}
     @media(max-width:560px){.daily-glance-grid{gap:6px}.daily-glance-stat{padding:12px 5px}.daily-glance-stat strong{font-size:1.35rem}.recent-activity-item{align-items:flex-start;flex-direction:column;gap:3px}}
+  </style>
+  <style>
+    .insight-panel-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+    .insight-panel-toggle>span:first-child{display:grid;gap:12px}.insight-panel-toggle strong{font:600 1.65rem "Space Grotesk",sans-serif}
+    .insight-toggle-icon{font-size:1.6rem;color:#7d70ff;transition:transform .2s}.insight-panel-toggle[aria-expanded="true"] .insight-toggle-icon{transform:rotate(180deg)}
+    .insight-details{margin-top:20px;padding-top:16px;border-top:1px solid rgba(130,160,210,.18)}
+    .insight-details-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .insight-detail-list{display:grid;gap:10px}
+    .insight-task-item{display:grid;gap:6px;padding:13px;border:1px solid rgba(130,160,210,.18);border-radius:12px;background:rgba(255,255,255,.025)}
+    .insight-task-item.is-done strong{text-decoration:line-through;opacity:.7}.insight-task-item p{margin:0;color:var(--muted,#a9b7cb);font-size:.9rem}.insight-task-meta{color:var(--muted,#a9b7cb);font-size:.8rem}
+    .insight-delete-button,.insight-clear-button{border:1px solid rgba(95,210,255,.24);border-radius:9px;padding:7px 11px;background:rgba(95,210,255,.07);color:#72ddeb;font:inherit;font-size:.82rem;cursor:pointer}
+    .insight-clear-button{white-space:nowrap}.recent-activity-item{align-items:center}.recent-activity-copy{display:grid;gap:4px;min-width:0}.recent-activity-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    @media(max-width:560px){.insight-panel-toggle strong{font-size:1.35rem}.recent-activity-item{flex-direction:row;align-items:center}.recent-activity-actions{flex-direction:column;align-items:flex-end}}
   </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
   <script src="script.js?v=push-subscription-v3" defer></script>
