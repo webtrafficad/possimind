@@ -266,6 +266,7 @@ async function handleAdminNotifications(request, env, origin) {
   if (!sendToAll && (!recipientEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail))) {
     return json({ error: "Enter a valid recipient email or choose all users" }, 400, origin);
   }
+  let inserted = 0;
   try {
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
       return json({ error: "Supabase admin configuration is missing" }, 503, origin);
@@ -295,7 +296,6 @@ async function handleAdminNotifications(request, env, origin) {
     }
     if (!users.length) return json({ error: sendToAll ? "No users found" : "User email was not found" }, 404, origin);
     const rows = users.filter(item => item.id).map(item => ({ user_id: item.id, title, body: message }));
-    let inserted = 0;
     for (let i = 0; i < rows.length; i += 500) {
       const response = await fetch(`${base}/rest/v1/user_notifications`, {
         method: "POST",
@@ -311,7 +311,11 @@ async function handleAdminNotifications(request, env, origin) {
     return json({ sent: inserted }, 200, origin);
   } catch (error) {
     console.error("Admin notification error", error);
-    return json({ error: "Could not send notifications" }, 502, origin);
+    return json({
+      error: "Could not send notifications",
+      sent: inserted,
+      partial: inserted > 0
+    }, 502, origin);
   }
 }
 
