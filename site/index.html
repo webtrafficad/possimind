@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070914">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="description" content="POSSIMIND — One mind. Many possibilities. Your AI-powered companion for everyday life.">
+  <title>POSSIMIND — One Mind. Many Possibilities.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=20261230-about-cards-2">
+
+  <style>
+    .life-upload-form{display:grid;gap:12px;margin:18px 0;padding:16px;border:1px solid rgba(95,210,255,.2);border-radius:16px;background:rgba(13,25,48,.55)}
+    .life-upload-form input[type=file]{width:100%;max-width:100%;color:var(--text,#eef4ff)}
+    .life-file-label{font-size:.92rem;color:var(--muted,#a9b7cb)}
+    .life-documents-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+    .life-documents-head h3{margin:0;font-size:1.05rem}
+    .life-document-list{display:grid;gap:10px;margin-top:12px}
+    .life-document-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(130,160,210,.18);border-radius:12px;background:rgba(255,255,255,.025)}
+    .life-document-copy{min-width:0;display:grid;gap:4px}.life-document-copy strong{overflow-wrap:anywhere}.life-document-copy small{color:var(--muted,#a9b7cb)}
+    .life-document-actions{display:flex;gap:8px;flex-shrink:0}.life-document-actions button{font:inherit;cursor:pointer}
+    @media(max-width:560px){.life-document-item{align-items:flex-start;flex-direction:column}.life-document-actions{width:100%}.life-document-actions button{flex:1}}
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="POSSIMIND home">
+      <img class="brand-mark brand-mark-image" src="possimind-mark.svg" alt="POSSIMIND neon head and infinity logo">
+      <span class="brand-word">POSSIMIND</span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="#features" data-i18n="navFeatures">Features</a><a href="#how" data-i18n="navHow">How it works</a><a href="#premium">Premium</a>
+      <a href="#dashboard" class="account-nav-link dashboard-nav-link" data-account-nav="dashboard">Dashboard</a>
+      <a href="#profile" class="account-nav-link" data-account-nav="profile">My Profile</a>
+      <a href="#my-plan" class="account-nav-link" data-account-nav="plan">My Plan</a>
+    </nav>
+    <div class="top-actions">
+      <select class="lang-select" id="languageSelect" aria-label="Select language"><option value="en">English</option><option value="bg">Български</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="ro">Română</option><option value="tr">Türkçe</option><option value="el">Ελληνικά</option><option value="zh">简体中文</option></select>
+      <button class="button button-small button-outline auth-open" id="authOpen" type="button" data-i18n="signIn">Sign in</button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main id="home">
+  <section class="dashboard wrap" id="dashboard" hidden aria-label="POSSIMIND personal dashboard">
+    <header class="dash-header">
+      <div class="dash-user">
+        <label class="avatar-upload" for="avatarFile" title="Change profile photo"><span class="dash-avatar" id="dashAvatar" aria-label="Profile photo"></span></label>
+        <input id="avatarFile" type="file" accept="image/*" hidden>
+        <div><strong id="dashUserName">My account</strong><small id="dashUserEmail"></small></div>
+      </div>
+      <div class="dash-header-tools">
+        <button class="notification-button" id="notificationsButton" type="button" aria-label="Open notifications"><svg class="notification-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notificationCount">0</span></button>
+      </div>
+    </header>
+    <div class="dash-top-row" id="dashTopRow">
+      <section class="dash-welcome dash-top-card" aria-label="Welcome">
+        <div class="eyebrow" data-dash-i18n="personalSpace">YOUR PERSONAL SPACE</div>
+        <h1><span id="dashGreeting">Welcome back</span></h1>
+        <p data-dash-i18n="dashQuestion">Everything important, in one place.</p>
+      </section>
+      <section class="dash-panel plan-panel dash-top-card" id="my-plan" aria-label="Subscription plan">
+        <div class="dash-panel-head"><div><small>YOUR PLAN</small><h2 id="profilePlanStatus">FREE PLAN</h2></div></div>
+        <p id="profilePlanDescription">You are currently using the free plan.</p>
+        <button class="button button-primary profile-upgrade" id="profileUpgrade" type="button">Upgrade</button>
+      </section>
+      <section class="dash-panel profile-panel dash-top-card" id="profile" aria-label="My profile">
+        <div class="dash-panel-head"><div><small>ACCOUNT</small><h2>My profile</h2></div><button class="profile-toggle" id="profileEditToggle" type="button">Edit</button></div>
+        
+        <div id="profileSummary" class="profile-summary">Your account details will appear here.</div>
+      </section>
+    </div>
+    <div class="profile-modal" id="profileModal" hidden>
+      <div class="profile-modal-backdrop" data-profile-modal-close>
+        <section class="profile-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+          <div class="profile-modal-heading"><div><small>ACCOUNT SETTINGS</small><h2 id="profileModalTitle">Edit profile</h2></div><button class="profile-modal-close" id="profileModalClose" type="button" aria-label="Close">×</button></div>
+          <form id="profileForm" class="profile-form">
+          <label for="profileFirstName">First name</label><input id="profileFirstName" autocomplete="given-name" maxlength="60">
+          <label for="profileLastName">Last name</label><input id="profileLastName" autocomplete="family-name" maxlength="60">
+          <label for="profileUsername">Username</label><input id="profileUsername" autocomplete="username" maxlength="40">
+          <label for="profileCountry">Country</label><input id="profileCountry" autocomplete="country-name" maxlength="80">
+          <label for="profileLanguage">Language</label><select id="profileLanguage"><option value="en">English</option><option value="bg">Български</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="ro">Română</option><option value="tr">Türkçe</option><option value="el">Ελληνικά</option><option value="zh">简体中文</option></select>
+          <div class="profile-readonly"><span>Email</span><strong id="profileEmail"></strong></div>
+          <div class="profile-readonly"><span>Account created</span><strong id="profileCreated"></strong></div>
+          <button class="button button-primary" id="profileSave" type="submit">Save profile</button>
+          <p class="profile-message" id="profileMessage" role="status"></p>
+        </form>
+        </section>
+      </div>
+    </div>
+    <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button></div><div class="notification-settings"><button class="profile-toggle" id="enablePushButton" type="button">Enable phone notifications</button><span id="pushStatus" role="status" aria-live="polite"></span></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
+
+    <section class="dash-panel admin-notifications-panel" id="adminNotificationsPanel" hidden>
+      <div class="dash-panel-head"><div><small>ADMINISTRATION</small><h2>Изпращане на съобщения</h2></div><span>✦</span></div>
+      <form id="adminNotificationForm" class="admin-notification-form">
+        <label for="adminRecipientEmail">Имейл на потребителя (остави празно за всички)</label>
+        <input id="adminRecipientEmail" type="email" placeholder="user@example.com">
+        <label class="admin-send-all"><input id="adminSendToAll" type="checkbox"> Изпрати до всички регистрирани потребители</label>
+        <label for="adminNotificationTitle">Заглавие</label>
+        <input id="adminNotificationTitle" maxlength="120" required placeholder="Съобщение от POSSIMIND">
+        <label for="adminNotificationBody">Съобщение</label>
+        <textarea id="adminNotificationBody" maxlength="4000" rows="4" required placeholder="Напиши съобщението..."></textarea>
+        <button class="button button-primary" id="adminNotificationSend" type="submit">Изпрати съобщението</button>
+        <p id="adminNotificationStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div class="dash-grid" id="dashCategories">
+      <button class="dash-category travel" data-category="Travel"><span>✈</span><b data-dash-i18n="travel">TRAVEL</b><small data-dash-i18n="travelSub">Trips & bookings</small></button>
+      <button class="dash-category daily" data-category="Daily & Work"><span>◷</span><b data-dash-i18n="daily">DAILY & WORK</b><small data-dash-i18n="dailySub">Tasks & reminders</small></button>
+      <button class="dash-category ai" data-category="AI Assistant"><span>✧</span><b data-dash-i18n="ai">AI ASSISTANT</b><small data-dash-i18n="aiSub">Ideas & answers</small></button>
+      <button class="dash-category finance" data-category="Finance"><span>⌁</span><b data-dash-i18n="finance">FINANCE</b><small data-dash-i18n="financeSub">Markets & updates</small></button>
+      <button class="dash-category weather" data-category="Weather"><span>☼</span><b data-dash-i18n="weather">WEATHER</b><small data-dash-i18n="weatherSub">Forecasts & alerts</small></button>
+      <button class="dash-category sport" data-category="Sport"><span>◉</span><b data-dash-i18n="sport">SPORT</b><small data-dash-i18n="sportSub">Scores & fixtures</small></button>
+      <button class="dash-category life" data-category="LIFE"><span>♡</span><b data-dash-i18n="life">LIFE</b><small data-dash-i18n="lifeSub">Documents & dates</small></button>
+      <button class="dash-category charge" data-category="CHARGE"><span>⚡</span><b data-dash-i18n="charge">CHARGE</b><small data-dash-i18n="chargeSub">EV charging map</small></button>
+    </div>
+    <section class="service-modules" id="serviceModules" hidden aria-live="polite">
+      <article class="dash-panel service-panel" id="weatherModule" hidden>
+        <div class="dash-panel-head"><div><small>WEATHER</small><h2>Global weather</h2></div><span>☼</span></div>
+        <form class="service-search" id="weatherForm"><input id="weatherCity" type="search" placeholder="Enter a city" aria-label="City"><button class="button button-primary" type="submit">Search</button><button class="profile-toggle" id="weatherLocate" type="button">My location</button></form>
+        <div id="weatherResult" class="service-result"><p>Search for a city or use your location to load the forecast.</p></div>
+        <small class="data-credit">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Prototype / non-commercial use only.</small>
+      </article>
+      <article class="dash-panel service-panel" id="chargeModule" hidden>
+        <div class="dash-panel-head"><div><small>CHARGE</small><h2>EV charging stations</h2></div><span>⚡</span></div>
+        <div class="service-search"><button class="button button-primary" id="chargeLocate" type="button">Find stations near me</button><span id="chargeStatus" class="service-hint">Location permission is requested only when you press the button.</span></div>
+        <div id="chargeMap" class="charge-map" role="application" aria-label="Map of electric vehicle charging stations"></div>
+        <div id="chargeList" class="service-result"><p>Press the button to find nearby charging stations.</p></div>
+        <small class="data-credit">Station data via <a href="https://overpass.private.coffee/" target="_blank" rel="noopener">Overpass</a>; map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Availability and prices are not provided.</small>
+      </article>
+      <article class="dash-panel service-panel" id="travelModule" hidden>
+        <div class="dash-panel-head"><div><small>TRAVEL
+Travel
+✈
+<div class="travel-widget-tabs" role="tablist" aria-label="Travel services">
+  <button class="travel-widget-tab active" type="button" role="tab" aria-selected="true" data-travel-tab="flights">✈ FLIGHTS</button>
+  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="transfers">🚘 TRANSFERS</button>
+  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="esim">▣ eSIM</button>
+  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="trip">✦ TRIP</button>
+</div>
+<div class="travel-widget-shell">
+  <div class="travel-widget-panel active" id="travel-widget-flights" role="tabpanel">
+    <div class="travel-widget-loading">Зареждане на Kiwi.com и Aviasales…</div>
+  </div>
+  <div class="travel-widget-panel" id="travel-widget-transfers" role="tabpanel" hidden></div>
+  <div class="travel-widget-panel" id="travel-widget-esim" role="tabpanel" hidden></div>
+  <div class="travel-widget-panel" id="travel-widget-trip" role="tabpanel" hidden></div>
+</div>
+<p class="travel-disclosure">Резервациите и плащанията се извършват при съответния доставчик. POSSIMIND може да получава партньорска комисиона при допустима резервация.</p>
+DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
+        <p class="service-hint" id="dailyStatus">Your personal tasks are saved to your POSSIMIND account.</p>
+        <button type="button" class="calendar-toggle" id="dailyCalendarToggle" aria-expanded="false" aria-controls="dailyCalendarPanel">Show calendar</button>
+        <div id="dailyCalendarPanel" class="daily-calendar-panel" hidden>
+        <section class="daily-calendar" aria-label="Task calendar">
+          <div class="daily-calendar-head">
+            <button type="button" class="profile-toggle" id="dailyCalendarPrev" aria-label="Previous month">‹</button>
+            <h3 id="dailyCalendarMonth">Calendar</h3>
+            <button type="button" class="profile-toggle" id="dailyCalendarNext" aria-label="Next month">›</button>
+          </div>
+          <div class="daily-calendar-weekdays" id="dailyCalendarWeekdays"></div>
+          <div class="daily-calendar-grid" id="dailyCalendarGrid"></div>
+          <p class="daily-calendar-note" id="dailyCalendarNote">Calendar dates come from tasks saved in your Supabase account.</p>
+        </section>
+        </div>
+        <form class="service-search daily-task-form" id="dailyTaskForm">
+          <input id="dailyTaskTitle" type="text" maxlength="120" placeholder="What needs to be done?" aria-label="Task title" required>
+          <textarea id="dailyTaskDescription" class="daily-task-description" rows="2" maxlength="1000" placeholder="Подробности (незадължително)" aria-label="Подробности за задачата"></textarea>
+          <label class="daily-task-date-label" id="dailyTaskDueLabel" for="dailyTaskDue">Due date</label>
+          <input id="dailyTaskDue" type="date" aria-label="Краен срок">
+          <button class="button button-primary" id="dailyTaskSubmit" type="submit">Add task</button>
+        </form>
+        <div id="dailyTaskList" class="daily-task-list"><p>Loading your tasks…</p></div>
+        <small class="data-credit" id="dailyDataCredit">Calendar and tasks use the same private Supabase tasks table. Scheduled push reminders are not enabled.</small>
+      </article>
+      <article class="dash-panel service-panel" id="aiModule" hidden><div class="dash-panel-head"><div><small>AI ASSISTANT</small><h2 data-dash-i18n="ai">AI Assistant</h2></div><span>✧</span></div><p data-dash-i18n="aiInfo">Your AI workspace will appear here. The assistant service is not connected yet.</p></article>
+      <article class="dash-panel service-panel" id="sportModule" hidden>
+        <div class="dash-panel-head"><div><small>SPORT</small><h2 data-dash-i18n="sport">Sport</h2></div><span>◉</span></div>
+        <div class="sport-controls">
+          <label for="sportCompetition" id="sportCompetitionLabel">Competition</label>
+          <select id="sportCompetition">
+            <option value="PL">Premier League</option><option value="CL">UEFA Champions League</option>
+            <option value="BL1">Bundesliga</option><option value="PD">La Liga</option>
+            <option value="SA">Serie A</option><option value="FL1">Ligue 1</option>
+            <option value="DED">Eredivisie</option><option value="PPL">Primeira Liga</option>
+            <option value="ELC">Championship</option><option value="BSA">Campeonato Brasileiro Série A</option>
+            <option value="WC">FIFA World Cup</option><option value="EC">European Championship</option>
+          </select>
+          <div class="sport-actions">
+            <button class="button button-primary" id="sportLoadMatches" type="button">Matches · next 7 days</button>
+            <button class="button button-outline" id="sportLoadStandings" type="button">Standings</button>
+          </div>
+        </div>
+        <p class="service-hint" id="sportStatus" role="status" aria-live="polite">Choose a competition to load matches or standings.</p>
+        <div class="sport-results" id="sportResults"><p>Football data will appear here.</p></div>
+        <small class="data-credit">Football data via <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a>. Coverage depends on your API plan and competition availability.</small>
+      </article>
+      <article class="dash-panel service-panel" id="lifeModule" hidden>
+        <div class="dash-panel-head"><div><small>LIFE · PERSONAL VAULT</small><h2 data-dash-i18n="life">Life</h2></div><span>♡</span></div>
+        <p id="lifeIntro">Лично място за важните ти документи. Файловете се пазят в частно хранилище и са достъпни само за твоя акаунт.</p>
+        <form class="life-upload-form" id="lifeUploadForm">
+          <label class="life-file-label" for="lifeFile">Избери документ (PDF, снимка или Office файл)</label>
+          <input id="lifeFile" name="lifeFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt" required>
+          <button class="button button-primary" id="lifeUploadButton" type="submit">Качи документ</button>
+        </form>
+        <p class="service-hint" id="lifeStatus" role="status" aria-live="polite">Подготовка на личното хранилище…</p>
+        <div class="life-documents-head"><h3>Моите документи</h3><button class="profile-toggle" id="lifeRefresh" type="button">Обнови</button></div>
+        <div class="life-document-list" id="lifeDocumentList"><p>Документите ще се покажат тук.</p></div>
+        <small class="data-credit">Частно хранилище · достъпът се ограничава чрез Supabase Storage RLS.</small>
+      </article>
+      <article class="dash-panel service-panel" id="cryptoModule" hidden>
+        <div class="dash-panel-head"><div><small>FINANCE · CRYPTO</small><h2>Cryptocurrency market</h2></div><span>₿</span></div>
+        <form class="service-search" id="cryptoForm"><input id="cryptoSearch" type="search" placeholder="Search cryptocurrency" aria-label="Search cryptocurrency"><button class="button button-primary" type="submit">Search</button><button class="profile-toggle" id="cryptoReset" type="button">Top 15</button></form>
+        <div id="cryptoStatus" class="service-hint">Loading market data…</div>
+        <div class="crypto-table-wrap"><table class="crypto-table"><thead><tr><th>#</th><th>Asset</th><th>Price (USD)</th><th>24h</th><th>Market cap</th></tr></thead><tbody id="cryptoRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+        <small class="data-credit">Market data by <a href="https://coinpaprika.com/" target="_blank" rel="noopener">CoinPaprika</a> · Public API prototype; subject to provider terms and rate limits.</small>
+      </article>
+    </section>
+    <div class="dash-lower">
+      <article class="dash-panel"><div class="dash-panel-head"><div><small>DAILY & WORK</small><h2>Today at a glance</h2></div><span>◷</span></div><div class="dash-empty"><span>✧</span><b>Your day starts here</b><p>Your tasks and reminders will appear here as you add them.</p></div></article>
+      <article class="dash-panel"><div class="dash-panel-head"><div><small>YOUR ACTIVITY</small><h2>Recently opened</h2></div><span>⌁</span></div><div class="dash-empty"><span>◇</span><b>Your space is ready</b><p>Your recent activity will appear here.</p></div></article>
+    </div>
+    <p class="dash-note">Your personal space is private to your account.</p>
+  </section>
+
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span><span data-i18n="eyebrow">YOUR EVERYDAY AI COMPANION</span></div>
+        <h1 data-i18n="headline">One mind.<br><span>Many possibilities.</span></h1>
+        <p class="lead" data-i18n="lead">Bring your everyday life into focus. Plan, organise, explore and get things done — all in one intelligent space.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#early" data-i18n="cta">Discover POSSIMIND <span>↗</span></a><a class="text-link" href="#features" data-i18n="explore">Explore features <span>↓</span></a></div>
+        <div class="download-badges" aria-label="POSSIMIND app store platforms">
+          <div class="store-badge" aria-label="Google Play listing not yet linked">
+            <svg class="store-icon play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 2.8v18.4L20.8 12 3.5 2.8Z" fill="currentColor"/><path d="m3.5 2.8 11 11 3.2-3.1L3.5 2.8Z" fill="#58d68d"/><path d="m3.5 21.2 11-11 3.2 3.1-14.2 7.9Z" fill="#5aa7ff"/></svg>
+            <span class="store-copy"><small>GET IT ON</small><b>Google Play</b></span>
+          </div>
+          <div class="store-badge" aria-label="App Store listing not yet linked">
+            <svg class="store-icon apple-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2 1.6-3 1.7-3.1a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.3.7-2.9.7s-1.5-.7-2.5-.7a3.9 3.9 0 0 0-3.3 2c-1.4 2.4-.4 6 1 8 .7 1 1.5 2.1 2.5 2.1 1 0 1.3-.7 2.5-.7s1.5.7 2.5.7 1.7-1 2.4-2a9 9 0 0 0 1.1-2.2 3.4 3.4 0 0 1-2.1-3.2ZM14.8 6.7a3.5 3.5 0 0 0 .8-2.6 3.8 3.8 0 0 0-2.4 1.2 3.3 3.3 0 0 0-.8 2.5 3.2 3.2 0 0 0 2.4-1.1Z"/></svg>
+            <span class="store-copy"><small>Download on the</small><b>App Store</b></span>
+          </div>
+        </div>
+        <div class="trust-line"><span class="mini-orbit">✧</span><span data-i18n="trust">One place for the things that matter.</span></div>
+      </div>
+      <div class="hero-visual">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="phone">
+          <div class="phone-top"><span>9:41</span><span>●●● ▰</span></div>
+          <div class="app-head">
+            <div class="app-symbol">∞</div><div><b>POSSIMIND</b><small data-i18n="appSub">Your space. Your possibilities.</small></div>
+            <span class="bell">♧</span>
+          </div>
+          <div class="hello"><small data-i18n="welcome">WELCOME BACK</small><h3 data-i18n="greeting">Hello</h3><p data-i18n="question">What would you like to do today?</p></div>
+          <div class="ask"><span>✦</span><span data-i18n="ask">Ask POSSIMIND anything...</span><b>➤</b></div>
+          <div class="module-title"><b data-i18n="yourSpace">Your space</b><small data-i18n="seeAll">See all</small></div>
+          <div class="modules">
+            <div class="module travel"><i>✈</i><span>Travel</span></div><div class="module daily"><i>◷</i><span>Daily & Work</span></div>
+            <div class="module ai"><i>✧</i><span>AI Assistant</span></div><div class="module finance"><i>⌁</i><span>Finance</span></div>
+            <div class="module weather"><i>☼</i><span>Weather</span></div><div class="module sport"><i>◉</i><span>Sport</span></div>
+            <div class="module life"><i>♡</i><span>LIFE</span></div>
+          </div>
+          <div class="phone-nav"><span class="active">⌂<small>Home</small></span><span>▣<small>Events</small></span><span>✧<small>AI</small></span><span>♡<small>LIFE</small></span><span>○<small>Profile</small></span></div>
+        </div>
+        <div class="float-card card-left"><span class="float-icon">✧</span><div><b data-i18n="smart">A little more organised</b><small data-i18n="smartSub">Your day, in one place</small></div></div>
+        <div class="float-card card-right"><span class="float-icon purple">◷</span><div><b data-i18n="reminders">Never miss a moment</b><small data-i18n="remindersSub">Helpful reminders</small></div></div>
+      </div>
+    </section>
+
+    <section class="category-strip wrap" aria-label="POSSIMIND categories">
+      <div class="category"><span>✈</span>Travel</div><div class="category"><span>◷</span>Daily & Work</div><div class="category"><span>✧</span>AI Assistant</div><div class="category"><span>⌁</span>Finance</div><div class="category"><span>☼</span>Weather</div><div class="category"><span>◉</span>Sport</div><div class="category"><span>♡</span>LIFE</div><div class="category"><span>⚡</span>CHARGE</div>
+    </section>
+
+    <section class="section wrap" id="features">
+      <div class="section-heading"><div class="eyebrow" data-i18n="featuresEyebrow">ONE CONNECTED EXPERIENCE</div><h2 data-i18n="featuresTitle">More clarity.<br><span>Less switching.</span></h2><p data-i18n="featuresLead">The tools you need, thoughtfully brought together in one place.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><div class="feature-icon cyan">✈</div><h3>Travel</h3><p data-i18n="travelDesc">Keep trips, bookings and travel plans organised in one place.</p></article>
+        <article class="feature-card"><div class="feature-icon blue">◷</div><h3>Daily & Work</h3><p data-i18n="dailyDesc">Bring tasks, meetings and reminders into a clearer daily flow.</p></article>
+        <article class="feature-card"><div class="feature-icon violet">✧</div><h3>AI Assistant</h3><p data-i18n="aiDesc">A helpful AI space for questions, ideas and everyday tasks.</p></article>
+        <article class="feature-card"><div class="feature-icon pink">⌁</div><h3>Finance</h3><p data-i18n="financeDesc">Follow the markets and the information that matters to you.</p></article>
+        <article class="feature-card"><div class="feature-icon cyan">☼</div><h3>Weather</h3><p data-i18n="weatherDesc">Check conditions and forecasts wherever life takes you.</p></article>
+        <article class="feature-card"><div class="feature-icon blue">◉</div><h3>Sport</h3><p data-i18n="sportDesc">Keep up with scores, fixtures, standings and your favourites.</p></article>
+        <article class="feature-card"><div class="feature-icon cyan">⚡</div><h3>CHARGE</h3><p data-i18n="chargeDesc">Find electric vehicle charging stations on a map.</p></article>
+        <article class="feature-card feature-wide"><div class="feature-icon violet">♡</div><div><h3>LIFE</h3><p data-i18n="lifeDesc">Keep important documents, dates, warranties and personal reminders close at hand.</p></div><span class="wide-glow">LIFE</span></article>
+      </div>
+    </section>
+
+    <section class="how-section" id="how"><div class="wrap how-inner"><div><div class="eyebrow" data-i18n="howEyebrow">SIMPLE BY DESIGN</div><h2 data-i18n="howTitle">Your world.<br><span>One intelligent space.</span></h2><p data-i18n="howLead">POSSIMIND is being designed to make everyday organisation feel simpler, more connected and more personal.</p></div><div class="steps"><div class="step"><b>01</b><div><h3 data-i18n="step1">Bring it together</h3><p data-i18n="step1p">Keep your everyday tools and information in one place.</p></div></div><div class="step"><b>02</b><div><h3 data-i18n="step2">Make it yours</h3><p data-i18n="step2p">Choose what matters to you and shape your own experience.</p></div></div><div class="step"><b>03</b><div><h3 data-i18n="step3">Move forward</h3><p data-i18n="step3p">Spend less time switching between apps and more time on life.</p></div></div></div></div></section>
+
+    <section class="premium wrap" id="premium"><div class="premium-box"><div><div class="eyebrow" data-i18n="premiumEyebrow">MORE POSSIBILITIES</div><h2 data-i18n="premiumTitle">Your way. <span>Your choice.</span></h2><p data-i18n="premiumLead">Start with the essentials. Upgrade when you want more from POSSIMIND.</p></div>
+      <div class="plan-comparison">
+        <article class="plan-card free-plan"><div class="plan-label">FREE</div><strong class="plan-price">€0</strong><h3>Free plan</h3><ul><li>Essential features</li><li>Basic POSSIMIND access</li><li>No advertising</li></ul></article>
+        <article class="plan-card premium-plan"><div class="plan-label">✦ PREMIUM</div><strong class="plan-price">€3.99 <small>/ month</small></strong><h3>Premium plan</h3><p class="yearly-price">Or <strong>€39.99 / year</strong></p><ul><li>Full Premium access</li><li>Additional features</li><li>No advertising</li></ul><span class="saving-note">Yearly plan saves 16.7%</span><div class="paypal-plan-actions"><button class="button button-primary" type="button" data-paypal-plan="monthly">Subscribe monthly · €3.99</button><button class="button button-outline" type="button" data-paypal-plan="yearly">Subscribe yearly · €39.99</button><p id="paypalCheckoutStatus" class="paypal-checkout-status" role="status" aria-live="polite"></p></div></article>
+      </div>
+      <small data-i18n="noAds">No advertising. Your experience stays yours.</small></div></section>
+
+    <section class="info-pages wrap" id="about-us" aria-labelledby="aboutTitle">
+      <div class="info-page-heading"><div class="eyebrow">ABOUT POSSIMIND</div><h2 id="aboutTitle">One mind. <span>Many possibilities.</span></h2></div>
+      <div class="info-page-content"><p>POSSIMIND is being developed with a simple idea: make everyday life more organised, connected and easier to manage.</p><p>We believe technology should simplify life, not complicate it. POSSIMIND brings everyday tools and useful information together in one digital space — helping people plan, organise, explore and stay focused on what matters.</p><p>Our mission is to make everyday organisation clearer and more accessible. Our vision is a connected digital experience that gives people more control and more possibilities.</p></div>
+    </section>
+
+    <section class="info-pages wrap" id="information" aria-labelledby="informationTitle">
+      <div class="info-page-heading"><div class="eyebrow">INFORMATION</div><h2 id="informationTitle">More about <span>POSSIMIND.</span></h2></div>
+      <div class="info-page-content"><h3>POSSIMIND PREMIUM</h3><p>Premium is planned for people who want access to the full set of additional POSSIMIND features, with an experience without advertising.</p><div class="info-prices"><div><strong>€3.99</strong><span>per month</span></div><div><strong>€39.99</strong><span>per year · saves 16.7%</span></div></div><p class="info-disclaimer">These are the planned subscription prices. Payment processing and Premium purchases are not active yet. No payment is being taken through this website.</p><h3>Our approach</h3><p>POSSIMIND is being built step by step. Some services and integrations may remain unavailable until their providers and technical connections are confirmed.</p></div>
+    </section>
+
+    <section class="info-pages wrap" id="contact-us" aria-labelledby="contactTitle">
+      <div class="info-page-heading"><div class="eyebrow">CONTACT</div><h2 id="contactTitle">Get in <span>touch.</span></h2></div>
+      <div class="info-page-content contact-lines"><p>For general information and business enquiries:<br><a href="mailto:info@possimind.eu">info@possimind.eu</a></p><p>For technical help and customer support:<br><a href="mailto:support@possimind.eu">support@possimind.eu</a></p></div>
+    </section>
+
+    <section class="early wrap" id="early"><div class="early-content"><div class="eyebrow" data-i18n="earlyEyebrow">BE PART OF WHAT'S NEXT</div><h2 data-i18n="earlyTitle">A new way to organise<br><span>what matters.</span></h2><p data-i18n="earlyLead">POSSIMIND is taking shape. Join the early access list and follow the journey.</p><form class="signup" id="signupForm"><input type="email" required placeholder="Your email address" aria-label="Email address" id="emailInput"><button class="button button-primary" type="submit" data-i18n="join">Join the list ↗</button></form><p class="form-note" id="formNote" data-i18n="formNote">Early access interest form preview.</p></div></section>
+  </main>
+
+  <div class="auth-overlay" id="authOverlay" hidden>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button>
+      <div class="auth-brand"><img src="possimind-mark.svg" alt=""><span>POSSIMIND</span></div>
+      <div class="auth-tabs"><button type="button" class="auth-tab active" id="createTab">Create account</button><button type="button" class="auth-tab" id="loginTab">Sign in</button></div>
+      <h2 id="authTitle">Create your account</h2>
+      <p class="auth-intro" id="authIntro">One account for all your possibilities.</p>
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite">Secure sign-up is available.</p>
+      <form id="authForm" class="auth-form">
+        <div id="nameFields"><label for="authFirstName">First name</label><input id="authFirstName" autocomplete="given-name" maxlength="60" placeholder="First name" required>
+        <label for="authLastName">Last name</label><input id="authLastName" autocomplete="family-name" maxlength="60" placeholder="Last name" required></div>
+        <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        <div id="confirmWrap"><label for="authConfirm">Confirm password</label><input id="authConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat your password" required></div>
+        <div id="recoveryFields" hidden><label for="authNewPassword">New password</label><input id="authNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><label for="authNewPasswordConfirm">Confirm new password</label><input id="authNewPasswordConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat new password"></div>
+        <button class="button button-primary auth-submit" id="authSubmit" type="submit">Create account</button>
+      </form>
+      <button type="button" class="forgot-link" id="forgotPassword">Forgot password?</button>
+      <div class="auth-divider" id="authDivider"><span>or continue with</span></div>
+      <div class="auth-providers"><button type="button" id="googleAuth" class="provider-button"><b class="google-g">G</b> Google</button><button type="button" id="appleAuth" class="provider-button"><b class="apple-mark">●</b> Apple</button></div>
+      <p class="auth-legal">By continuing, you agree to our Terms and Privacy Policy.</p>
+    </section>
+  </div>
+
+  <footer class="footer wrap"><a class="brand" href="#home"><img class="brand-mark brand-mark-image footer-logo" src="possimind-mark.svg" alt="POSSIMIND logo"><span class="brand-word">POSSIMIND</span></a><div class="footer-stores" aria-label="App platforms"><span class="footer-store"><svg class="footer-store-icon footer-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 2.8v18.4L20.8 12 3.5 2.8Z" fill="currentColor"/></svg><span><small>GET IT ON</small>Google Play</span></span><span class="footer-store"><svg class="footer-store-icon footer-apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2 1.6-3 1.7-3.1a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.3.7-2.9.7s-1.5-.7-2.5-.7a3.9 3.9 0 0 0-3.3 2c-1.4 2.4-.4 6 1 8 .7 1 1.5 2.1 2.5 2.1 1 0 1.3-.7 2.5-.7s1.5.7 2.5.7 1.7-1 2.4-2a9 9 0 0 0 1.1-2.2 3.4 3.4 0 0 1-2.1-3.2ZM14.8 6.7a3.5 3.5 0 0 0 .8-2.6 3.8 3.8 0 0 0-2.4 1.2 3.3 3.3 0 0 0-.8 2.5 3.2 3.2 0 0 0 2.4-1.1Z"/></svg><span><small>Download on the</small>App Store</span></span></div><span>ONE MIND. MANY POSSIBILITIES.</span><nav class="footer-links" aria-label="Footer"><a href="about.html">About Us</a><a href="information.html">Information</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="contact.html">Contact Us</a></nav><small>© <span id="year"></span> POSSIMIND. <span data-i18n="footer">All rights reserved.</span></small></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <script src="script.js?v=push-subscription-v2" defer></script>
+</body>
+</html>
