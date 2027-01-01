@@ -468,15 +468,43 @@ async function enablePhoneNotifications() {
       throw new Error("The browser did not return a complete push subscription.");
     }
 
-    const { error: saveError } = await supabaseClient
+    // Never use upsert on the globally unique endpoint: it can attempt to
+    // update a row owned by another authenticated user and be rejected by RLS.
+    const { data: existing, error: lookupError } = await supabaseClient
       .from("user_push_subscriptions")
-      .upsert({
-        user_id: session.user.id,
-        endpoint: subscription.endpoint,
-        subscription: jsonSubscription,
-        p256dh,
-        auth
-      }, { onConflict: "endpoint" });
+      .select("id")
+      .eq("endpoint", subscription.endpoint)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+
+    let saveError;
+    if (existing?.id) {
+      ({ error: saveError } = await supabaseClient
+        .from("user_push_subscriptions")
+        .update({
+          subscription: jsonSubscription,
+          p256dh,
+          auth,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", existing.id)
+        .eq("user_id", session.user.id));
+    } else {
+      ({ error: saveError } = await supabaseClient
+        .from("user_push_subscriptions")
+        .insert({
+          user_id: session.user.id,
+          endpoint: subscription.endpoint,
+          subscription: jsonSubscription,
+          p256dh,
+          auth
+        }));
+    }
+    if (saveError?.code === "23505") {
+      throw new Error(language === "bg"
+        ? "Това устройство вече е регистрирано за друг профил. Изключи известията от другия профил и опитай отново."
+        : "This device is already registered to another account. Disable notifications in the other account and try again.");
+    }
     if (saveError) throw saveError;
 
     say(language === "bg" ? "Push абонаментът е записан успешно." : "Push subscription saved successfully.");
