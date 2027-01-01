@@ -468,21 +468,40 @@ function openServiceModule(name) {
   if (name === "CHARGE") setTimeout(() => { if (chargeMapInstance) chargeMapInstance.invalidateSize(); }, 180);
 }
 const travelWidgetSources = {
-  flights: "https://tpwgt.com/content?currency=usd&trs=629678&shmarker=834158.834158&color_button=%23FF0000&target_host=www.aviasales.com%2Fsearch&locale=en&powered_by=true&with_fallback=false&non_direct_flights=true&min_lines=5&border_radius=5&color_background=%23FFFFFF&color_text=%23000000&color_border=%23FFFFFF&promo_id=2811&campaign_id=100",
-  transfers: "https://tpwgt.com/content?currency=eur&trs=629678&shmarker=834158.834158&locale=en&powered_by=true&limit=4&primary_color=00AE98&results_background_color=FFFFFF&form_background_color=FFFFFF&campaign_id=111&promo_id=3411",
-  esim: "https://tpwgt.com/content?trs=629678&shmarker=834158.834158&locale=en&powered_by=true&color_button=%23f2685f&color_focused=%23f2685f&secondary=%23FFFFFF&dark=%2311100f&light=%23FFFFFF&special=%23C4C4C4&border_radius=5&plain=false&no_labels=true&promo_id=8588&campaign_id=541",
-  activities: "https://tpwgt.com/content?currency=EUR&trs=629678&shmarker=834158.834158&locale=en-US&city_id=103&category=2&amount=3&powered_by=true&campaign_id=137&promo_id=4497"
+  flights: [
+    { label: "Kiwi.com", src: "https://tpwgt.com/content?trs=629678&shmarker=834158.834158&locale=en-US&powered_by=true&campaign_id=222&promo_id=8813" },
+    { label: "Aviasales", src: "https://tpwgt.com/content?currency=usd&trs=629678&shmarker=834158.834158&color_button=%23FF0000&target_host=www.aviasales.com%2Fsearch&locale=en&powered_by=true&with_fallback=false&non_direct_flights=true&min_lines=5&border_radius=5&color_background=%23FFFFFF&color_text=%23000000&color_border=%23FFFFFF&promo_id=2811&campaign_id=100" }
+  ],
+  transfers: [
+    { label: "GetRentacar", src: "https://tpwgt.com/content?currency=eur&trs=629678&shmarker=834158.834158&powered_by=true&locale=en&show_header=true&limit=3&primary_color=00AE98&results_background_color=FFFFFF&form_background_color=FFFFFF&campaign_id=111&promo_id=4478" }
+  ],
+  esim: [
+    { label: "Airalo", src: "https://tpwgt.com/content?trs=629678&shmarker=834158.834158&locale=en&powered_by=true&color_button=%23f2685f&color_focused=%23f2685f&secondary=%23FFFFFF&dark=%2311100f&light=%23FFFFFF&special=%23C4C4C4&border_radius=5&plain=false&no_labels=true&promo_id=8588&campaign_id=541" }
+  ],
+  trip: [
+    { label: "Tours", src: "https://tpwgt.com/content?trs=629678&shmarker=834158.834158&locale=en&city_id=5128581&tours=6&powered_by=true&campaign_id=150&promo_id=4489" }
+  ]
 };
 let travelWidgetsInitialized = false;
 function loadTravelWidget(key) {
   const panel = document.getElementById(`travel-widget-${key}`);
   if (!panel || panel.dataset.loaded === "true") return;
   panel.dataset.loaded = "true";
-  const script = document.createElement("script");
-  script.async = true;
-  script.charset = "utf-8";
-  script.src = travelWidgetSources[key];
-  panel.appendChild(script);
+  panel.replaceChildren();
+  (travelWidgetSources[key] || []).forEach((widget, index) => {
+    const section = document.createElement("section");
+    section.className = "travel-widget-provider";
+    const heading = document.createElement("h3");
+    heading.className = "travel-widget-provider-title";
+    heading.textContent = widget.label;
+    section.appendChild(heading);
+    const script = document.createElement("script");
+    script.async = true;
+    script.charset = "utf-8";
+    script.src = widget.src;
+    section.appendChild(script);
+    panel.appendChild(section);
+  });
 }
 function initTravelWidgets() {
   const tabs = document.querySelectorAll("[data-travel-tab]");
@@ -506,7 +525,6 @@ function initTravelWidgets() {
   }
   loadTravelWidget("flights");
 }
-
 const SPORT_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
 const sportUiText = {
   en:{competition:"Competition",matches:"Matches · next 7 days",standings:"Standings",choose:"Choose a competition to load matches or standings.",loading:"Loading football data…",matchesTitle:"Upcoming and recent matches",noMatches:"No matches found for this period.",standingsTitle:"League table",noStandings:"No standings are available for this competition.",played:"Played",won:"Won",drawn:"Drawn",lost:"Lost",points:"Points",error:"Football data could not be loaded. Check the connection and try again.",finished:"Finished",scheduled:"Scheduled"},

@@ -686,3 +686,9 @@ main > section#information.info-pages > * {
 .travel-disclosure{margin:12px 4px 0;color:#858ca8;font-size:10px;line-height:1.6}
 .travel-widget-panel iframe{max-width:100%}
 @media(max-width:650px){.travel-widget-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.travel-widget-tab{min-height:64px;font-size:11px;padding:10px 5px}.travel-widget-shell{padding:8px;min-height:260px}}
+
+/* Travel provider sections */
+.travel-widget-provider{min-width:0;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid #ffffff16}
+.travel-widget-provider:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.travel-widget-provider-title{margin:4px 2px 12px;color:#dce7ff;font:700 13px "Space Grotesk",sans-serif;letter-spacing:.06em}
+.travel-widget-panel script{display:block}
