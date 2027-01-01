@@ -87,6 +87,7 @@ let supabaseClient = null;
 let supabaseInitError = null;
 let authMode = "signup";
 let recoveryMode = false;
+let recoveryRequestMode = false;
 
 const $ = id => document.getElementById(id);
 const authOverlay = $("authOverlay");
@@ -330,6 +331,11 @@ function setAuthMode(mode) {
   $("authIntro").textContent = isLogin ? (language === "en" ? "Sign in to your POSSIMIND space." : "Влез в своето пространство POSSIMIND.") : (language === "en" ? "One account for all your possibilities." : "Един акаунт за всички твои възможности.");
   $("authSubmit").textContent = isLogin ? (language === "en" ? "Sign in" : "Вход") : (language === "en" ? "Create account" : "Създай акаунт");
   recoveryMode = false;
+  recoveryRequestMode = false;
+  $("createTab").hidden = false;
+  $("loginTab").hidden = false;
+  $("recoveryBack").hidden = true;
+  $("authEmail").required = true;
   $("authConfirm").required = !isLogin;
   $("confirmWrap").hidden = isLogin;
   $("nameFields").hidden = isLogin;
@@ -345,7 +351,33 @@ function setAuthMode(mode) {
   document.querySelector(".auth-divider").hidden = false;
   document.querySelector(".auth-providers").hidden = false;
 }
+function openRecoveryRequestMode() {
+  recoveryRequestMode = true;
+  recoveryMode = false;
+  $("authTitle").textContent = language === "en" ? "Reset your password" : "Възстанови паролата си";
+  $("authIntro").textContent = language === "en" ? "Enter the email address linked to your POSSIMIND account. We will send you a reset link." : "Въведи имейла, с който си регистриран в POSSIMIND. Ще ти изпратим линк за нова парола.";
+  $("createTab").hidden = true;
+  $("loginTab").hidden = true;
+  $("nameFields").hidden = true;
+  $("authFirstName").required = false;
+  $("authLastName").required = false;
+  $("confirmWrap").hidden = true;
+  $("authConfirm").required = false;
+  $("authPassword").hidden = true;
+  $("authPassword").required = false;
+  $("recoveryFields").hidden = true;
+  $("forgotPassword").hidden = true;
+  $("authSubmit").textContent = language === "en" ? "Send reset link" : "Изпрати линк";
+  $("recoveryBack").hidden = false;
+  $("authDivider").hidden = true;
+  document.querySelector(".auth-providers").hidden = true;
+  $("authForm").hidden = false;
+  status("");
+  $("authEmail").focus();
+}
 function openRecoveryMode() {
+  recoveryRequestMode = false;
+  $("recoveryBack").hidden = true;
   recoveryMode = true;
   $("authTitle").textContent = language === "en" ? "Choose a new password" : "Задай нова парола";
   $("authIntro").textContent = language === "en" ? "Enter and confirm your new password." : "Въведи и потвърди новата си парола.";
@@ -1319,6 +1351,25 @@ async function handleAuthSubmit(e) {
   const lastName = $("authLastName")?.value.trim() || "";
   const confirm = $("authConfirm").value;
   const submit = $("authSubmit");
+  if (recoveryRequestMode) {
+    if (!email) {
+      status(language === "en" ? "Enter your email address." : "Въведи имейл адреса си.", true);
+      $("authEmail").focus();
+      return;
+    }
+    submit.disabled = true;
+    status(language === "en" ? "Sending reset link..." : "Изпращане на линк...");
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` });
+      if (error) throw error;
+      status(language === "en" ? "If an account exists for this address, a password reset link has been sent. Check your inbox and Spam." : "Ако има регистриран акаунт с този адрес, изпратихме линк за смяна на паролата. Провери входящата поща и Спам.", false, true);
+    } catch (err) {
+      status(err.message || (language === "en" ? "Could not send reset email." : "Линкът не можа да бъде изпратен."), true);
+    } finally {
+      submit.disabled = false;
+    }
+    return;
+  }
   if (recoveryMode) {
     const nextPassword = $("authNewPassword").value;
     const nextConfirm = $("authNewPasswordConfirm").value;
@@ -1411,20 +1462,8 @@ if (authSubmitButton) {
   });
 }
 
-$("forgotPassword").addEventListener("click", async () => {
-  if (!supabaseClient) return status(language === "en" ? "Account service is not ready." : "Услугата за акаунти не е готова.", true);
-  const email = $("authEmail").value.trim();
-  if (!email) {
-    status(language === "en" ? "Enter your email address first." : "Първо въведи имейл адреса си.", true);
-    $("authEmail").focus();
-    return;
-  }
-  try {
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` });
-    if (error) throw error;
-    status(language === "en" ? "Password reset link sent. Check your email, including Spam." : "Изпратихме линк за смяна на паролата. Провери имейла и папка Спам.", false, true);
-  } catch (err) { status(err.message || "Could not send reset email.", true); }
-});
+$("forgotPassword").addEventListener("click", openRecoveryRequestMode);
+$("recoveryBack").addEventListener("click", () => openAuth("login"));
 $("googleAuth").addEventListener("click", async () => {
   if (!supabaseClient) return status(language === "en" ? "Account service is not ready." : "Услугата за акаунти не е готова.", true);
   const { error } = await supabaseClient.auth.signInWithOAuth({
