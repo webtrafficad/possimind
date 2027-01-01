@@ -5,8 +5,8 @@ self.addEventListener("push", event => {
   try { if (event.data) data = { ...data, ...event.data.json() }; } catch (_) {}
   event.waitUntil(self.registration.showNotification(data.title || "POSSIMIND", {
     body: data.body || "Имаш ново известие.",
-    icon: "/favicon.ico",
-    badge: "/favicon.ico",
+    icon: "/favicon.svg",
+    badge: "/favicon.svg",
     data: { url: data.url || "/" },
     tag: data.tag || "possimind-notification",
     renotify: false
