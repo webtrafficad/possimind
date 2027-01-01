@@ -303,7 +303,9 @@ function showDashboard(user) {
   const footer = document.querySelector(".footer");
   if (footer) footer.hidden = true;
   dashboard.hidden = false;
-  const email = user.email || "";\n  const adminPanel = $("adminNotificationsPanel");\n  if (adminPanel) adminPanel.hidden = email.trim().toLowerCase() !== "kokoaleksiev@gmail.com";
+  const email = user.email || "";
+  const adminPanel = $("adminNotificationsPanel");
+  if (adminPanel) adminPanel.hidden = email.trim().toLowerCase() !== "kokoaleksiev@gmail.com";
   $("dashUserEmail").textContent = email;
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
   const meta = user.user_metadata || {};
@@ -397,7 +399,8 @@ $("adminNotificationForm")?.addEventListener("submit", async event => {
   } catch (error) { status.textContent = error.message || "Грешка при изпращане."; }
   finally { button.disabled = false; }
 });
-\n// POSSIMIND Web Push subscription registration.
+
+// POSSIMIND Web Push subscription registration.
 function pushBase64UrlToBytes(value) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
   const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
