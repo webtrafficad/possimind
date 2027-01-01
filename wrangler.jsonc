@@ -2,5 +2,8 @@
   "name": "possimind-api",
   "main": "worker.js",
   "compatibility_date": "2026-01-01",
-  "previews": {}
+  "previews": {},
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BN1nKIuVobgnrucXazjLZwg72XpqtlirwaRwOwZBl7po-yDgCGNfhCyJY3Qhge2wSNsHVilE8mucTM7s8tr4KyY"
+  }
 }
