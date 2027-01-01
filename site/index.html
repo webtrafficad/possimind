@@ -136,44 +136,44 @@
         <small class="data-credit">Station data via <a href="https://overpass.private.coffee/" target="_blank" rel="noopener">Overpass</a>; map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Availability and prices are not provided.</small>
       </article>
       <article class="dash-panel service-panel" id="travelModule" hidden>
-        <div class="dash-panel-head"><div><small>TRAVEL
-Travel
-✈
-<div class="travel-widget-tabs" role="tablist" aria-label="Travel services">
-  <button class="travel-widget-tab active" type="button" role="tab" aria-selected="true" data-travel-tab="flights">✈ FLIGHTS</button>
-  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="transfers">🚘 TRANSFERS</button>
-  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="esim">▣ eSIM</button>
-  <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="trip">✦ TRIP</button>
-</div>
-<div class="travel-widget-shell">
-  <div class="travel-widget-panel active" id="travel-widget-flights" role="tabpanel">
-    <div class="travel-widget-loading">Зареждане на Kiwi.com и Aviasales…</div>
-  </div>
-  <div class="travel-widget-panel" id="travel-widget-transfers" role="tabpanel" hidden></div>
-  <div class="travel-widget-panel" id="travel-widget-esim" role="tabpanel" hidden></div>
-  <div class="travel-widget-panel" id="travel-widget-trip" role="tabpanel" hidden></div>
-</div>
-<p class="travel-disclosure">Резервациите и плащанията се извършват при съответния доставчик. POSSIMIND може да получава партньорска комисиона при допустима резервация.</p>
-DAILY & WORK</small><h2 data-dash-i18n="daily">Daily & Work</h2></div><span>◷</span></div>
+        <div class="dash-panel-head"><div><small>TRAVEL</small><h2>Travel</h2></div><span>✈</span></div>
+        <div class="travel-widget-tabs" role="tablist" aria-label="Travel services">
+          <button class="travel-widget-tab active" type="button" role="tab" aria-selected="true" data-travel-tab="flights">✈ FLIGHTS</button>
+          <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="transfers">🚘 TRANSFERS</button>
+          <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="esim">▣ eSIM</button>
+          <button class="travel-widget-tab" type="button" role="tab" aria-selected="false" data-travel-tab="trip">✦ TRIP</button>
+        </div>
+        <div class="travel-widget-shell">
+          <div class="travel-widget-panel active" id="travel-widget-flights" role="tabpanel">
+            <div class="travel-widget-loading">Loading Kiwi.com and Aviasales…</div>
+          </div>
+          <div class="travel-widget-panel" id="travel-widget-transfers" role="tabpanel" hidden></div>
+          <div class="travel-widget-panel" id="travel-widget-esim" role="tabpanel" hidden></div>
+          <div class="travel-widget-panel" id="travel-widget-trip" role="tabpanel" hidden></div>
+        </div>
+        <p class="travel-disclosure">Bookings and payments are completed with the respective provider. POSSIMIND may receive an affiliate commission on eligible bookings.</p>
+      </article>
+      <article class="dash-panel service-panel" id="dailyModule" hidden>
+        <div class="dash-panel-head"><div><small>DAILY &amp; WORK</small><h2 data-dash-i18n="daily">Daily &amp; Work</h2></div><span>◷</span></div>
         <p class="service-hint" id="dailyStatus">Your personal tasks are saved to your POSSIMIND account.</p>
         <button type="button" class="calendar-toggle" id="dailyCalendarToggle" aria-expanded="false" aria-controls="dailyCalendarPanel">Show calendar</button>
         <div id="dailyCalendarPanel" class="daily-calendar-panel" hidden>
-        <section class="daily-calendar" aria-label="Task calendar">
-          <div class="daily-calendar-head">
-            <button type="button" class="profile-toggle" id="dailyCalendarPrev" aria-label="Previous month">‹</button>
-            <h3 id="dailyCalendarMonth">Calendar</h3>
-            <button type="button" class="profile-toggle" id="dailyCalendarNext" aria-label="Next month">›</button>
-          </div>
-          <div class="daily-calendar-weekdays" id="dailyCalendarWeekdays"></div>
-          <div class="daily-calendar-grid" id="dailyCalendarGrid"></div>
-          <p class="daily-calendar-note" id="dailyCalendarNote">Calendar dates come from tasks saved in your Supabase account.</p>
-        </section>
+          <section class="daily-calendar" aria-label="Task calendar">
+            <div class="daily-calendar-head">
+              <button type="button" class="profile-toggle" id="dailyCalendarPrev" aria-label="Previous month">‹</button>
+              <h3 id="dailyCalendarMonth">Calendar</h3>
+              <button type="button" class="profile-toggle" id="dailyCalendarNext" aria-label="Next month">›</button>
+            </div>
+            <div class="daily-calendar-weekdays" id="dailyCalendarWeekdays"></div>
+            <div class="daily-calendar-grid" id="dailyCalendarGrid"></div>
+            <p class="daily-calendar-note" id="dailyCalendarNote">Calendar dates come from tasks saved in your Supabase account.</p>
+          </section>
         </div>
         <form class="service-search daily-task-form" id="dailyTaskForm">
           <input id="dailyTaskTitle" type="text" maxlength="120" placeholder="What needs to be done?" aria-label="Task title" required>
-          <textarea id="dailyTaskDescription" class="daily-task-description" rows="2" maxlength="1000" placeholder="Подробности (незадължително)" aria-label="Подробности за задачата"></textarea>
+          <textarea id="dailyTaskDescription" class="daily-task-description" rows="2" maxlength="1000" placeholder="Details (optional)" aria-label="Task details"></textarea>
           <label class="daily-task-date-label" id="dailyTaskDueLabel" for="dailyTaskDue">Due date</label>
-          <input id="dailyTaskDue" type="date" aria-label="Краен срок">
+          <input id="dailyTaskDue" type="date" aria-label="Due date">
           <button class="button button-primary" id="dailyTaskSubmit" type="submit">Add task</button>
         </form>
         <div id="dailyTaskList" class="daily-task-list"><p>Loading your tasks…</p></div>
