@@ -468,16 +468,16 @@ async function enablePhoneNotifications() {
       throw new Error("The browser did not return a complete push subscription.");
     }
 
-    const { error: saveError } = await supabaseClient
-      .from("user_push_subscriptions")
-      .upsert({
-        user_id: session.user.id,
-        endpoint: subscription.endpoint,
-        subscription: jsonSubscription,
-        p256dh,
-        auth
-      }, { onConflict: "endpoint" });
-    if (saveError) throw saveError;
+    const saveResponse = await fetch(`${POSSIMIND_API_BASE}/api/push/subscribe`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({ subscription: jsonSubscription })
+    });
+    const saveData = await saveResponse.json().catch(() => ({}));
+    if (!saveResponse.ok) throw new Error(saveData.error || "Could not save push subscription.");
 
     say(language === "bg" ? "Push абонаментът е записан успешно." : "Push subscription saved successfully.");
   } catch (error) {
