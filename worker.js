@@ -243,6 +243,82 @@ async function supabaseAdminRequest(env, path, options = {}) {
   });
 }
 
+
+async function handleAdminNotifications(request, env, origin) {
+  let user;
+  try { user = await verifySupabaseUser(request, env); }
+  catch { return json({ error: "Supabase authentication is not configured" }, 503, origin); }
+  if (!user) return json({ error: "Authentication required" }, 401, origin);
+  const adminEmail = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
+  if (!adminEmail) return json({ error: "Admin access is not configured" }, 503, origin);
+  if (String(user.email || "").trim().toLowerCase() !== adminEmail) {
+    return json({ error: "Administrator access required" }, 403, origin);
+  }
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  const message = typeof body.body === "string" ? body.body.trim() : "";
+  const recipientEmail = typeof body.recipientEmail === "string" ? body.recipientEmail.trim().toLowerCase() : "";
+  const sendToAll = body.sendToAll === true;
+  if (!title || title.length > 120 || !message || message.length > 4000) {
+    return json({ error: "Title (1–120 characters) and message (1–4000 characters) are required" }, 400, origin);
+  }
+  if (!sendToAll && (!recipientEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail))) {
+    return json({ error: "Enter a valid recipient email or choose all users" }, 400, origin);
+  }
+  let inserted = 0;
+  try {
+    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+      return json({ error: "Supabase admin configuration is missing" }, 503, origin);
+    }
+    const base = env.SUPABASE_URL.replace(/\/$/, "");
+    const headers = { "apikey": env.SUPABASE_SERVICE_ROLE_KEY, "Authorization": `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` };
+    let users = [];
+    if (sendToAll) {
+      for (let page = 1; page <= 100; page++) {
+        const response = await fetch(`${base}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers });
+        if (!response.ok) throw new Error("Could not retrieve user list");
+        const data = await response.json();
+        const batch = Array.isArray(data.users) ? data.users : [];
+        users.push(...batch);
+        if (batch.length < 1000) break;
+      }
+    } else {
+      for (let page = 1; page <= 100; page++) {
+        const response = await fetch(`${base}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers });
+        if (!response.ok) throw new Error("Could not retrieve user list");
+        const data = await response.json();
+        const batch = Array.isArray(data.users) ? data.users : [];
+        const match = batch.find(item => String(item.email || "").toLowerCase() === recipientEmail);
+        if (match) { users = [match]; break; }
+        if (batch.length < 1000) break;
+      }
+    }
+    if (!users.length) return json({ error: sendToAll ? "No users found" : "User email was not found" }, 404, origin);
+    const rows = users.filter(item => item.id).map(item => ({ user_id: item.id, title, body: message }));
+    for (let i = 0; i < rows.length; i += 500) {
+      const response = await fetch(`${base}/rest/v1/user_notifications`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify(rows.slice(i, i + 500))
+      });
+      if (!response.ok) {
+        console.error("Admin notification insert failed", response.status, await response.text());
+        throw new Error("Could not save notifications");
+      }
+      inserted += rows.slice(i, i + 500).length;
+    }
+    return json({ sent: inserted }, 200, origin);
+  } catch (error) {
+    console.error("Admin notification error", error);
+    return json({
+      error: "Could not send notifications",
+      sent: inserted,
+      partial: inserted > 0
+    }, 502, origin);
+  }
+}
+
 async function handleCreatePayPalSubscription(request, env, origin) {
   let user;
   try { user = await verifySupabaseUser(request, env); }
@@ -433,6 +509,12 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
       if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
       return handleCreatePayPalSubscription(request, env, origin);
+    }
+
+    if (url.pathname === "/api/admin/notifications") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handleAdminNotifications(request, env, origin);
     }
 
     if (url.pathname === "/api/assistant") {

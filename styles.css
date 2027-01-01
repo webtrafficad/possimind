@@ -820,3 +820,13 @@ main > section#information.info-pages > * {
     padding: 4px;
   }
 }
+
+.admin-notifications-panel{margin:18px 0;padding:18px 20px;border:1px solid #5b7dff55}
+.admin-notification-form{display:grid;gap:10px;max-width:680px}
+.admin-notification-form label{color:#cbd5ef;font-size:12px}
+.admin-notification-form input[type=email],.admin-notification-form input:not([type]),.admin-notification-form textarea{width:100%;padding:12px;border:1px solid #59658a88;border-radius:9px;background:#090e20;color:#fff;font:inherit}
+.admin-notification-form textarea{resize:vertical}
+.admin-notification-form .admin-send-all{display:flex;align-items:center;gap:9px}
+.admin-notification-form button{justify-self:start}
+.admin-notification-form p{color:#70e6f0;font-size:12px}
+@media(max-width:600px){.admin-notification-form button{width:100%}}

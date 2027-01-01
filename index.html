@@ -93,6 +93,22 @@
       </div>
     </div>
     <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button></div><div class="notification-settings"><button class="profile-toggle" id="enablePushButton" type="button">Enable phone notifications</button><span id="pushStatus" role="status" aria-live="polite"></span></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
+
+    <section class="dash-panel admin-notifications-panel" id="adminNotificationsPanel" hidden>
+      <div class="dash-panel-head"><div><small>ADMINISTRATION</small><h2>Изпращане на съобщения</h2></div><span>✦</span></div>
+      <form id="adminNotificationForm" class="admin-notification-form">
+        <label for="adminRecipientEmail">Имейл на потребителя (остави празно за всички)</label>
+        <input id="adminRecipientEmail" type="email" placeholder="user@example.com">
+        <label class="admin-send-all"><input id="adminSendToAll" type="checkbox"> Изпрати до всички регистрирани потребители</label>
+        <label for="adminNotificationTitle">Заглавие</label>
+        <input id="adminNotificationTitle" maxlength="120" required placeholder="Съобщение от POSSIMIND">
+        <label for="adminNotificationBody">Съобщение</label>
+        <textarea id="adminNotificationBody" maxlength="4000" rows="4" required placeholder="Напиши съобщението..."></textarea>
+        <button class="button button-primary" id="adminNotificationSend" type="submit">Изпрати съобщението</button>
+        <p id="adminNotificationStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
     <div class="dash-grid" id="dashCategories">
       <button class="dash-category travel" data-category="Travel"><span>✈</span><b data-dash-i18n="travel">TRAVEL</b><small data-dash-i18n="travelSub">Trips & bookings</small></button>
       <button class="dash-category daily" data-category="Daily & Work"><span>◷</span><b data-dash-i18n="daily">DAILY & WORK</b><small data-dash-i18n="dailySub">Tasks & reminders</small></button>

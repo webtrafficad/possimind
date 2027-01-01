@@ -304,6 +304,8 @@ function showDashboard(user) {
   if (footer) footer.hidden = true;
   dashboard.hidden = false;
   const email = user.email || "";
+  const adminPanel = $("adminNotificationsPanel");
+  if (adminPanel) adminPanel.hidden = email.trim().toLowerCase() !== "kokoaleksiev@gmail.com";
   $("dashUserEmail").textContent = email;
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
   const meta = user.user_metadata || {};
@@ -367,6 +369,55 @@ async function loadNotifications() {
 $("notificationsButton")?.addEventListener("click",()=>{const panel=$("notificationsPanel");if(!panel)return;panel.hidden=!panel.hidden;if(!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"start"});loadNotifications();}});
 $("markNotificationsRead").addEventListener("click",async()=>{if(!supabaseClient)return;try{const {error}=await supabaseClient.from("user_notifications").update({is_read:true}).eq("is_read",false);if(error)throw error;loadNotifications();}catch(err){$("notificationsMessage").textContent=localeText[language].notifError;}});
 
+
+
+$("adminSendToAll")?.addEventListener("change", event => {
+  const input = $("adminRecipientEmail");
+  if (input) { input.disabled = event.target.checked; if (event.target.checked) input.value = ""; }
+});
+$("adminNotificationForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = $("adminNotificationStatus"), button = $("adminNotificationSend");
+  if (!supabaseClient) {
+    if (status) status.textContent = "Връзката с профила не е налична. Влез отново.";
+    return;
+  }
+  button.disabled = true;
+  if (status) status.textContent = "Изпращане...";
+  try {
+    const { data: { session } = {} } = await supabaseClient.auth.getSession();
+    if (!session?.access_token) throw new Error("Моля, влез отново.");
+    const sendToAll = $("adminSendToAll").checked;
+    const recipientEmail = $("adminRecipientEmail").value.trim();
+    if (!sendToAll && !recipientEmail) {
+      throw new Error("Въведи имейл или избери изпращане до всички.");
+    }
+    const response = await fetch(`${POSSIMIND_API_BASE}/api/admin/notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
+      body: JSON.stringify({
+        title: $("adminNotificationTitle").value,
+        body: $("adminNotificationBody").value,
+        recipientEmail,
+        sendToAll
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (data.sent > 0) {
+        throw new Error(`Частично изпращане: записани са ${data.sent} съобщения. Не повтаряй изпращането, преди да проверим получателите.`);
+      }
+      throw new Error(data.error || "Изпращането не успя.");
+    }
+    if (status) status.textContent = `Успешно изпратени съобщения: ${data.sent}.`;
+    $("adminNotificationForm").reset();
+    $("adminRecipientEmail").disabled = false;
+  } catch (error) {
+    if (status) status.textContent = error.message || "Грешка при изпращане.";
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // POSSIMIND Web Push subscription registration.
 function pushBase64UrlToBytes(value) {
