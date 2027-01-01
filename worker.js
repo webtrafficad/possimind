@@ -511,7 +511,8 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
       if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
       return handleAdminNotifications(request, env, origin);
-    }\n
+    }
+
     if (url.pathname === "/api/assistant") {
       if (request.method !== "POST") {
         return json({ error: "Method not allowed" }, 405, origin);
