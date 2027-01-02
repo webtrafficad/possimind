@@ -450,6 +450,17 @@ async function openDashboardSection(section) {
   document.querySelector(".desktop-nav")?.classList.remove("open");
 }
 
+// Keep Premium reachable from the public navigation while signed in.
+document.querySelectorAll('a[href="#premium"]').forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    showPublicSite();
+    history.replaceState(null, "", "#premium");
+    requestAnimationFrame(() => document.getElementById("premium")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    document.querySelector(".desktop-nav")?.classList.remove("open");
+  });
+});
+
 document.querySelectorAll("[data-account-nav]").forEach(link => {
   link.addEventListener("click", event => {
     event.preventDefault();
