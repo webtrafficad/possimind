@@ -508,6 +508,17 @@ async function listAuthUsers(env, targetEmail = "") {
   return targetEmail ? null : undefined;
 }
 
+async function handlePublicPremiumConfig(request, env, origin) {
+  try {
+    const response = await supabaseAdminRequest(env, "premium_category_config?select=category_key,category_name,free_features,premium_features,premium_enabled,sort_order&order=sort_order.asc", { method: "GET" });
+    if (!response.ok) throw new Error("Could not load Premium configuration");
+    return json({ categories: await response.json() }, 200, origin);
+  } catch (error) {
+    console.error("Public Premium config load failed", error);
+    return json({ error: "Premium configuration unavailable" }, 502, origin);
+  }
+}
+
 async function handlePremiumStatus(request, env, origin) {
   let user;
   try { user = await verifySupabaseUser(request, env); }
@@ -905,6 +916,12 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
       if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
       return handlePushSubscribe(request, env, origin);
+    }
+
+    if (url.pathname === "/api/premium/config") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handlePublicPremiumConfig(request, env, origin);
     }
 
     if (url.pathname === "/api/premium/status") {
