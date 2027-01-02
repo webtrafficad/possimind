@@ -1,6 +1,8 @@
 const SUPABASE_URL = "https://tqvvkfoyribueueddncj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_60hsgVLbVEssJ_5ZXG9fkg_JcdSKzH1";
 
+const POSSIMIND_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+
 const translations = {
   en: {
     navFeatures:"Features",navHow:"How it works",signIn:"Sign in",
@@ -1472,7 +1474,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-const POSSIMIND_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
 
 async function loadPublicPremiumConfig() {
   try {
