@@ -186,7 +186,22 @@
         <div id="dailyTaskList" class="daily-task-list"><p>Loading your tasks…</p></div>
         <small class="data-credit" id="dailyDataCredit">Calendar and tasks use the same private Supabase tasks table. Scheduled push reminders are not enabled.</small>
       </article>
-      <article class="dash-panel service-panel" id="aiModule" hidden><div class="dash-panel-head"><div><small>AI ASSISTANT</small><h2 data-dash-i18n="ai">AI Assistant</h2></div><span>✧</span></div><p data-dash-i18n="aiInfo">Your AI workspace will appear here. The assistant service is not connected yet.</p></article>
+      <article class="dash-panel service-panel possi-page" id="aiModule" hidden>
+        <div class="possi-page-head">
+          <div class="possi-brand"><img src="possimind-mark.svg" alt="POSSIMIND logo"><div><small>YOUR PERSONAL AI</small><h2>Possi</h2></div></div>
+          <span class="possi-online"><i></i> ONLINE</span>
+        </div>
+        <div class="possi-welcome"><h3>Здравей! Аз съм Possi.</h3><p>Твоят AI помощник в POSSIMIND. Попитай ме за идея, план или информация.</p></div>
+        <div id="possiChatLog" class="possi-chat-log" role="log" aria-live="polite">
+          <div class="possi-empty"><img src="possimind-mark.svg" alt=""><strong>С какво мога да помогна?</strong><span>Напиши въпрос, за да започнем разговор.</span></div>
+        </div>
+        <form id="possiChatForm" class="possi-composer">
+          <img class="possi-composer-logo" src="possimind-mark.svg" alt="POSSIMIND">
+          <textarea id="possiChatInput" name="message" rows="1" maxlength="4000" required placeholder="Попитай Possi..."></textarea>
+          <button class="possi-send" type="submit" aria-label="Изпрати съобщение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-6-8-2Zm8 2 8-10"/></svg></button>
+        </form>
+        <p class="possi-note">Possi · ONE MIND. MANY POSSIBILITIES.</p>
+      </article>
       <article class="dash-panel service-panel" id="sportModule" hidden>
         <div class="dash-panel-head"><div><small>SPORT</small><h2 data-dash-i18n="sport">Sport</h2></div><span>◉</span></div>
         <div class="sport-controls">
