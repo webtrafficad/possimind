@@ -980,3 +980,24 @@ a:not(.button):not(.brand):not(.store-badge):not(.footer-store):focus-visible {
 @media(max-width:680px){.admin-management-grid,#adminPremiumCategories{grid-template-columns:1fr}.admin-management-panel{padding:14px}.admin-management-card{padding:14px}.admin-inline-actions .button{width:100%}.admin-category-heading{align-items:flex-start;flex-direction:column}}
 
 .premium-category-card.premium-disabled{opacity:.72;border-style:dashed}.premium-category-card.premium-disabled .premium-feature-lines p:last-child{color:#e6a5bd}
+
+
+/* Possi persistent chat workspace */
+.possi-page{display:flex;flex-direction:column;min-height:min(76vh,820px);height:auto;overflow:hidden}
+.possi-page-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.possi-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.possi-new-chat{border:1px solid rgba(89,218,244,.32);border-radius:11px;padding:9px 13px;background:rgba(65,201,229,.09);color:#8cecf5;font:600 11px "DM Sans";cursor:pointer}
+.possi-history-strip{display:grid;gap:8px;margin:17px 0 12px;padding:11px 12px;border:1px solid rgba(130,160,210,.14);border-radius:12px;background:rgba(7,12,27,.45)}
+.possi-history-strip>span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#8794b5}
+.possi-conversation-list{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.possi-conversation-list>span{font-size:10px;color:#929db9}
+.possi-conversation-chip{max-width:210px;flex:0 0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid rgba(130,160,210,.2);border-radius:9px;padding:7px 10px;background:#0d1428;color:#b9c5df;font:500 10px "DM Sans";cursor:pointer}
+.possi-conversation-chip.active{border-color:#5adbed;color:#8cecf5;background:rgba(61,205,232,.1)}
+.possi-chat-log{flex:1;min-height:320px;max-height:58vh;overflow-y:auto;overscroll-behavior:contain;padding:14px 4px;display:flex;flex-direction:column;gap:12px}
+.possi-composer{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:12px;border:1px solid rgba(102,132,205,.28);border-radius:16px;background:linear-gradient(145deg,rgba(17,25,48,.98),rgba(8,13,28,.98));box-shadow:0 -10px 30px rgba(3,7,18,.3)}
+.possi-composer textarea{min-height:42px;max-height:150px;resize:vertical}
+.possi-message{max-width:min(86%,680px)}
+.possi-message-user{align-self:flex-end}
+.possi-message-ai{align-self:flex-start}
+.possi-message p{overflow-wrap:anywhere}
+@media(max-width:600px){.possi-page{min-height:calc(100dvh - 120px)}.possi-chat-log{max-height:none;min-height:42vh}.possi-head-actions{width:100%;justify-content:space-between}.possi-history-strip{margin-top:12px}.possi-message{max-width:94%}.possi-composer{padding:9px}}
