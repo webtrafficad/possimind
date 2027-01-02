@@ -1183,8 +1183,12 @@ async function uploadLifeDocument(event){
 $("lifeUploadForm")?.addEventListener("submit",uploadLifeDocument);
 $("lifeRefresh")?.addEventListener("click",loadLifeDocuments);
 
-// POSSIMIND AI Assistant: branded chat page through the existing API Worker.
+// POSSIMIND AI Assistant: private, persistent conversations.
 const POSSI_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+let possiConversationId = null;
+let possiConversationMessages = [];
+let possiConversationBusy = false;
+
 function renderPossiChat() {
   const panel = $("aiModule");
   if (!panel || $("possiChatForm")?.dataset.ready === "true") return;
@@ -1192,13 +1196,17 @@ function renderPossiChat() {
   if (!form) return;
   form.dataset.ready = "true";
   form.addEventListener("submit", sendPossiMessage);
+  $("possiNewChat")?.addEventListener("click", createPossiConversation);
+  loadPossiConversations();
 }
-function addPossiChatMessage(who, message) {
+
+function addPossiChatMessage(who, message, role = "") {
   const log = $("possiChatLog");
-  if (!log) return;
+  if (!log) return null;
   log.querySelector(".possi-empty")?.remove();
   const item = document.createElement("article");
   item.className = "possi-message " + (who === "Possi" ? "possi-message-ai" : "possi-message-user");
+  if (role) item.dataset.role = role;
   const heading = document.createElement("strong");
   heading.textContent = who;
   const body = document.createElement("p");
@@ -1207,39 +1215,144 @@ function addPossiChatMessage(who, message) {
   item.append(heading, body);
   log.append(item);
   log.scrollTop = log.scrollHeight;
+  return item;
 }
+
+function resetPossiChatView() {
+  const log = $("possiChatLog");
+  if (log) log.innerHTML = '<div class="possi-empty"><img src="possimind-mark.svg" alt=""><strong>С какво мога да помогна?</strong><span>Напиши въпрос, за да започнем разговор.</span></div>';
+  possiConversationMessages = [];
+}
+
+async function loadPossiConversations() {
+  const list = $("possiConversationList");
+  if (!list || !supabaseClient) return;
+  list.textContent = "Зареждане…";
+  const { data, error } = await supabaseClient.from("possi_conversations")
+    .select("id,title,updated_at").order("updated_at", { ascending: false }).limit(20);
+  if (error) {
+    list.textContent = "Историята ще бъде достъпна след активиране на хранилището.";
+    console.warn("Possi conversation list:", error);
+    return;
+  }
+  list.replaceChildren();
+  if (!data?.length) {
+    const empty = document.createElement("span");
+    empty.textContent = "Все още няма разговори";
+    list.append(empty);
+    return;
+  }
+  for (const conversation of data) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "possi-conversation-chip" + (conversation.id === possiConversationId ? " active" : "");
+    button.textContent = conversation.title || "Нов разговор";
+    button.title = button.textContent;
+    button.addEventListener("click", () => openPossiConversation(conversation.id));
+    list.append(button);
+  }
+}
+
+async function createPossiConversation() {
+  if (!supabaseClient || possiConversationBusy) return;
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) return;
+  const { data, error } = await supabaseClient.from("possi_conversations")
+    .insert({ user_id: user.id, title: "Нов разговор" }).select("id").single();
+  if (error) {
+    addPossiChatMessage("Possi", "Не успях да създам нов разговор. Провери дали хранилището за чат е активирано.");
+    console.error("Possi conversation create:", error);
+    return;
+  }
+  possiConversationId = data.id;
+  resetPossiChatView();
+  $("aiModule")?.querySelector(".possi-welcome")?.removeAttribute("hidden");
+  await loadPossiConversations();
+  $("possiChatInput")?.focus();
+}
+
+async function ensurePossiConversation(firstMessage) {
+  if (possiConversationId) return possiConversationId;
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) throw authError || new Error("Влез отново в акаунта си.");
+  const title = firstMessage.trim().replace(/\s+/g, " ").slice(0, 52) || "Нов разговор";
+  const { data, error } = await supabaseClient.from("possi_conversations")
+    .insert({ user_id: user.id, title }).select("id").single();
+  if (error) throw error;
+  possiConversationId = data.id;
+  return data.id;
+}
+
+async function openPossiConversation(id) {
+  if (!supabaseClient || possiConversationBusy) return;
+  const { data: conversation, error: conversationError } = await supabaseClient
+    .from("possi_conversations").select("id").eq("id", id).single();
+  if (conversationError || !conversation) return;
+  const { data, error } = await supabaseClient.from("possi_messages")
+    .select("role,content,created_at").eq("conversation_id", id).order("created_at", { ascending: true }).limit(200);
+  if (error) {
+    console.error("Possi messages load:", error);
+    return;
+  }
+  possiConversationId = id;
+  resetPossiChatView();
+  $("aiModule")?.querySelector(".possi-welcome")?.toggleAttribute("hidden", (data || []).length > 0);
+  possiConversationMessages = (data || []).map(row => ({ role: row.role, content: row.content }));
+  for (const row of data || []) {
+    addPossiChatMessage(row.role === "assistant" ? "Possi" : (language === "bg" ? "Ти" : "You"), row.content, row.role);
+  }
+  await loadPossiConversations();
+}
+
+async function savePossiMessage(role, content) {
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) throw authError || new Error("Няма активна сесия.");
+  const { error } = await supabaseClient.from("possi_messages")
+    .insert({ conversation_id: possiConversationId, user_id: user.id, role, content });
+  if (error) throw error;
+  await supabaseClient.from("possi_conversations")
+    .update({ updated_at: new Date().toISOString() }).eq("id", possiConversationId);
+}
+
 async function sendPossiMessage(event) {
   event.preventDefault();
   const form = $("possiChatForm");
   const input = $("possiChatInput");
   const button = form?.querySelector('button[type="submit"]');
   const message = input?.value.trim();
-  if (!message || !supabaseClient || !button) return;
+  if (!message || !supabaseClient || !button || possiConversationBusy) return;
+  possiConversationBusy = true;
+  let waiting = null;
   button.disabled = true;
   input.disabled = true;
-  addPossiChatMessage(language === "bg" ? "Ти" : "You", message);
-  input.value = "";
-  const waitingText = language === "bg" ? "Possi подготвя отговор…" : "Possi is preparing a reply…";
-  addPossiChatMessage("Possi", waitingText);
-  const waiting = $("possiChatLog")?.lastElementChild;
   try {
-    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
-    if (sessionError) throw sessionError;
-    if (!session?.access_token) throw new Error(language === "bg" ? "Влез отново в акаунта си." : "Please sign in again.");
+    await ensurePossiConversation(message);
+    $("aiModule")?.querySelector(".possi-welcome")?.setAttribute("hidden", "");
+    await savePossiMessage("user", message);
+    possiConversationMessages.push({ role: "user", content: message });
+    addPossiChatMessage(language === "bg" ? "Ти" : "You", message, "user");
+    input.value = "";
+    waiting = addPossiChatMessage("Possi", "Possi подготвя отговор…", "assistant");
     const response = await fetch(`${POSSI_API_BASE}/api/assistant`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
-      body: JSON.stringify({ message })
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${(await supabaseClient.auth.getSession()).data.session?.access_token || ""}` },
+      body: JSON.stringify({ message, messages: possiConversationMessages.slice(-20) })
     });
     let data;
     try { data = await response.json(); } catch { data = {}; }
     if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
-    if (waiting) waiting.remove();
-    addPossiChatMessage("Possi", data.reply || (language === "bg" ? "Няма текст в отговора." : "The response was empty."));
+    waiting?.remove();
+    const reply = data.reply || "Няма текст в отговора.";
+    await savePossiMessage("assistant", reply);
+    possiConversationMessages.push({ role: "assistant", content: reply });
+    addPossiChatMessage("Possi", reply, "assistant");
+    await loadPossiConversations();
   } catch (error) {
-    if (waiting) waiting.remove();
-    addPossiChatMessage("Possi", (language === "bg" ? "Грешка: " : "Error: ") + (error?.message || "Request failed"));
+    waiting?.remove();
+    addPossiChatMessage("Possi", "Грешка: " + (error?.message || "Заявката не успя."));
+    console.error("Possi chat error:", error);
   } finally {
+    possiConversationBusy = false;
     button.disabled = false;
     input.disabled = false;
     input.focus();

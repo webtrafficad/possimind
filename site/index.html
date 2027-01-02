@@ -217,7 +217,10 @@
       <article class="dash-panel service-panel possi-page" id="aiModule" hidden>
         <div class="possi-page-head">
           <div class="possi-brand"><img src="possimind-mark.svg" alt="POSSIMIND logo"><div><small>YOUR PERSONAL AI</small><h2>Possi</h2></div></div>
-          <span class="possi-online"><i></i> ONLINE</span>
+          <div class="possi-head-actions"><span class="possi-online"><i></i> ONLINE</span><button class="possi-new-chat" id="possiNewChat" type="button">＋ Нов разговор</button></div>
+        </div>
+        <div class="possi-history-strip" id="possiHistoryStrip">
+          <span>Последни разговори</span><div id="possiConversationList" class="possi-conversation-list"><span>Зареждане…</span></div>
         </div>
         <div class="possi-welcome"><h3>Здравей! Аз съм Possi.</h3><p>Твоят AI помощник в POSSIMIND. Попитай ме за идея, план или информация.</p></div>
         <div id="possiChatLog" class="possi-chat-log" role="log" aria-live="polite">
