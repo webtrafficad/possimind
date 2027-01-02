@@ -1295,6 +1295,7 @@ async function openPossiConversation(id) {
   }
   possiConversationId = id;
   resetPossiChatView();
+  $("aiModule")?.querySelector(".possi-welcome")?.toggleAttribute("hidden", (data || []).length > 0);
   possiConversationMessages = (data || []).map(row => ({ role: row.role, content: row.content }));
   for (const row of data || []) {
     addPossiChatMessage(row.role === "assistant" ? "Possi" : (language === "bg" ? "Ти" : "You"), row.content, row.role);
@@ -1324,6 +1325,7 @@ async function sendPossiMessage(event) {
   input.disabled = true;
   try {
     await ensurePossiConversation(message);
+    $("aiModule")?.querySelector(".possi-welcome")?.setAttribute("hidden", "");
     await savePossiMessage("user", message);
     possiConversationMessages.push({ role: "user", content: message });
     addPossiChatMessage(language === "bg" ? "Ти" : "You", message, "user");
