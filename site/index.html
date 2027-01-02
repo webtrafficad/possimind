@@ -103,6 +103,34 @@
     </div>
     <section class="dash-panel notifications-panel" id="notificationsPanel" hidden><div class="dash-panel-head"><div><small>PERSONAL CENTER</small><h2>Notifications</h2></div><div class="notification-header-actions"><button id="markNotificationsRead" class="profile-toggle" type="button">Mark all read</button><button id="deleteAllNotifications" class="profile-toggle notification-delete-all" type="button">Delete all</button></div></div><div class="notification-settings"><button class="profile-toggle" id="enablePushButton" type="button">Enable phone notifications</button><span id="pushStatus" role="status" aria-live="polite"></span></div><div id="notificationsList" class="notifications-list"><p>Notifications will appear here.</p></div><p id="notificationsMessage" class="profile-message" role="status"></p></section>
 
+    <section class="dash-panel admin-management-panel" id="adminManagementPanel" hidden>
+      <div class="dash-panel-head"><div><small>SECURE ADMINISTRATION</small><h2>Admin · Premium Management</h2></div><span>✦</span></div>
+      <p class="service-hint">Управление на потребители, тестов Premium и функциите в осемте категории.</p>
+      <div class="admin-management-grid">
+        <article class="admin-management-card">
+          <h3>Тестов Premium достъп</h3>
+          <form id="adminTestPremiumForm">
+            <label for="adminTestEmail">Имейл на потребителя</label><input id="adminTestEmail" type="email" required placeholder="user@example.com">
+            <label for="adminTestDays">Продължителност (дни)</label><input id="adminTestDays" type="number" min="1" max="365" value="30" required>
+            <label for="adminTestNote">Бележка</label><input id="adminTestNote" maxlength="500" placeholder="Тестов достъп">
+            <div class="admin-inline-actions"><button class="button button-primary" type="submit">Активирай тестов Premium</button><button class="button button-outline" id="adminTestRevoke" type="button">Спри тестовия достъп</button></div>
+            <p id="adminTestPremiumStatus" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+        <article class="admin-management-card">
+          <h3>Потребители</h3>
+          <label for="adminUserSearch">Търси по имейл</label><input id="adminUserSearch" type="search" placeholder="Въведи имейл">
+          <div id="adminUsersList" class="admin-users-list"><p>Зареждане…</p></div>
+        </article>
+      </div>
+      <article class="admin-management-card admin-category-editor">
+        <div class="dash-panel-head"><div><h3>Premium функции по категории</h3><small>Промените се записват в Supabase.</small></div><button class="profile-toggle" id="adminReloadConfig" type="button">Обнови</button></div>
+        <div id="adminPremiumCategories"><p>Зареждане на категориите…</p></div>
+        <button class="button button-primary" id="adminSavePremiumConfig" type="button">Запази и публикувай</button>
+        <p id="adminPremiumConfigStatus" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+
     <section class="dash-panel admin-notifications-panel" id="adminNotificationsPanel" hidden>
       <div class="dash-panel-head"><div><small>ADMINISTRATION</small><h2>Изпращане на съобщения</h2></div><span>✦</span></div>
       <form id="adminNotificationForm" class="admin-notification-form">

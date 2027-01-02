@@ -1,6 +1,8 @@
 const SUPABASE_URL = "https://tqvvkfoyribueueddncj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_60hsgVLbVEssJ_5ZXG9fkg_JcdSKzH1";
 
+const POSSIMIND_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+
 const translations = {
   en: {
     navFeatures:"Features",navHow:"How it works",signIn:"Sign in",
@@ -448,6 +450,17 @@ async function openDashboardSection(section) {
   document.querySelector(".desktop-nav")?.classList.remove("open");
 }
 
+// Keep Premium reachable from the public navigation while signed in.
+document.querySelectorAll('a[href="#premium"]').forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    showPublicSite();
+    history.replaceState(null, "", "#premium");
+    requestAnimationFrame(() => document.getElementById("premium")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    document.querySelector(".desktop-nav")?.classList.remove("open");
+  });
+});
+
 document.querySelectorAll("[data-account-nav]").forEach(link => {
   link.addEventListener("click", event => {
     event.preventDefault();
@@ -477,7 +490,10 @@ function showDashboard(user) {
   dashboard.hidden = false;
   const email = user.email || "";
   const adminPanel = $("adminNotificationsPanel");
-  if (adminPanel) adminPanel.hidden = email.trim().toLowerCase() !== "kokoaleksiev@gmail.com";
+  if (adminPanel) adminPanel.hidden = true;
+  const managementPanel = $("adminManagementPanel");
+  if (managementPanel) managementPanel.hidden = true;
+  loadAdminManagement();
   $("dashUserEmail").textContent = email;
   $("dashUserName").textContent = email ? email.split("@")[0] : "My account";
   const meta = user.user_metadata || {};
@@ -1302,7 +1318,8 @@ async function initSupabase() {
       } finally { $("profileSave").disabled = false; }
     });
     // Category handlers are registered globally so navigation does not depend on Supabase initialization.
-    setLanguage(language);
+    loadPublicPremiumConfig();
+setLanguage(language);
     loadNotifications();
     console.info("POSSIMIND Supabase client initialized.");
   } catch (err) {
@@ -1468,30 +1485,153 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-const POSSIMIND_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+
+async function loadPublicPremiumConfig() {
+  try {
+    const response = await fetch(`${POSSIMIND_API_BASE}/api/premium/config`);
+    if (!response.ok) return;
+    const data = await response.json();
+    const classMap = {travel:"travel",daily:"daily",ai:"ai",finance:"finance",weather:"weather",sport:"sport",life:"life",charge:"charge"};
+    (data.categories || []).forEach(category => {
+      const card = document.querySelector(`.premium-category-card.${classMap[category.category_key] || "unknown"}`);
+      if (!card) return;
+      const lines = card.querySelectorAll(".premium-feature-lines p");
+      if (lines[0]) lines[0].textContent = "FREE  " + category.free_features;
+      if (lines[1]) lines[1].textContent = (category.premium_enabled ? "PREMIUM  " : "PREMIUM · UNAVAILABLE  ") + category.premium_features;
+      card.dataset.premiumEnabled = String(category.premium_enabled);
+      card.classList.toggle("premium-disabled", !category.premium_enabled);
+    });
+  } catch (error) {
+    console.warn("Could not load published Premium descriptions", error);
+  }
+}
+
+async function adminApi(path, options = {}) {
+  const { data: { session } = {} } = await supabaseClient.auth.getSession();
+  if (!session?.access_token) throw new Error("Моля, влез отново.");
+  const response = await fetch(`${POSSIMIND_API_BASE}${path}`, {
+    ...options,
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}`, ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Admin request failed");
+  return data;
+}
+
+let adminOverviewCache = null;
+async function loadAdminManagement() {
+  const panel = $("adminManagementPanel");
+  const notificationPanel = $("adminNotificationsPanel");
+  if (!panel) return;
+  try {
+    const data = await adminApi("/api/admin/overview");
+    adminOverviewCache = data;
+    panel.hidden = false;
+    if (notificationPanel) notificationPanel.hidden = false;
+    renderAdminUsers(data.users || []);
+    renderAdminPremiumCategories(data.categories || []);
+    refreshSubscriptionStatus();
+  } catch (error) {
+    panel.hidden = true;
+    if (notificationPanel) notificationPanel.hidden = true;
+    if (error.message && !/Administrator access required/i.test(error.message)) console.warn("Admin panel unavailable:", error.message);
+  }
+}
+
+function renderAdminUsers(users) {
+  const list = $("adminUsersList");
+  if (!list) return;
+  const query = ($("adminUserSearch")?.value || "").trim().toLowerCase();
+  const filtered = users.filter(user => !query || user.email.toLowerCase().includes(query)).slice(0, 100);
+  list.replaceChildren();
+  if (!filtered.length) { const p=document.createElement("p");p.textContent="Няма намерени потребители.";list.append(p);return; }
+  filtered.forEach(user => {
+    const item=document.createElement("div");item.className="admin-user-row";
+    const copy=document.createElement("div");const email=document.createElement("strong");email.textContent=user.email||"Без имейл";
+    const meta=document.createElement("small");meta.textContent="Регистрация: "+(user.created_at?new Date(user.created_at).toLocaleDateString():"—");
+    copy.append(email,meta);item.append(copy);list.append(item);
+  });
+}
+
+function renderAdminPremiumCategories(categories) {
+  const root=$("adminPremiumCategories");if(!root)return;root.replaceChildren();
+  categories.forEach(category=>{
+    const card=document.createElement("section");card.className="admin-category-row";card.dataset.key=category.category_key;
+    const heading=document.createElement("div");heading.className="admin-category-heading";
+    const title=document.createElement("strong");title.textContent=category.category_name;
+    const enabledLabel=document.createElement("label");enabledLabel.className="admin-enabled-label";
+    const enabled=document.createElement("input");enabled.type="checkbox";enabled.className="admin-category-enabled";enabled.checked=category.premium_enabled;
+    enabledLabel.append(enabled,document.createTextNode(" Premium включен"));
+    heading.append(title,enabledLabel);
+    const freeLabel=document.createElement("label");freeLabel.textContent="FREE функции";
+    const free=document.createElement("textarea");free.className="admin-category-free";free.rows=2;free.maxLength=1000;free.value=category.free_features;
+    const premiumLabel=document.createElement("label");premiumLabel.textContent="PREMIUM функции";
+    const premium=document.createElement("textarea");premium.className="admin-category-premium";premium.rows=2;premium.maxLength=1000;premium.value=category.premium_features;
+    card.append(heading,freeLabel,free,premiumLabel,premium);root.append(card);
+  });
+}
+
+$("adminUserSearch")?.addEventListener("input",()=>renderAdminUsers(adminOverviewCache?.users||[]));
+$("adminReloadConfig")?.addEventListener("click",loadAdminManagement);
+$("adminSavePremiumConfig")?.addEventListener("click",async()=>{
+  const status=$("adminPremiumConfigStatus"),button=$("adminSavePremiumConfig");button.disabled=true;
+  try{
+    const categories=[...document.querySelectorAll(".admin-category-row")].map(card=>({
+      category_key:card.dataset.key,category_name:card.querySelector("strong").textContent,
+      premium_enabled:card.querySelector(".admin-category-enabled").checked,
+      free_features:card.querySelector(".admin-category-free").value,
+      premium_features:card.querySelector(".admin-category-premium").value
+    }));
+    await adminApi("/api/admin/premium-config",{method:"PUT",body:JSON.stringify({categories})});
+    if(status)status.textContent="Настройките са запазени успешно.";
+  }catch(error){if(status)status.textContent=error.message;}
+  finally{button.disabled=false;}
+});
+$("adminTestPremiumForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();const status=$("adminTestPremiumStatus"),button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+  try{
+    const result=await adminApi("/api/admin/test-premium",{method:"POST",body:JSON.stringify({
+      email:$("adminTestEmail").value.trim(),days:Number($("adminTestDays").value),note:$("adminTestNote").value,active:true
+    })});
+    if(status)status.textContent="Тестов Premium е активиран за "+result.email+" за "+result.days+" дни.";
+    await loadAdminManagement();
+  }catch(error){if(status)status.textContent=error.message;}
+  finally{button.disabled=false;}
+});
+$("adminTestRevoke")?.addEventListener("click",async()=>{
+  const status=$("adminTestPremiumStatus");
+  try{
+    await adminApi("/api/admin/test-premium",{method:"POST",body:JSON.stringify({
+      email:$("adminTestEmail").value.trim(),days:30,note:"Test access revoked",active:false
+    })});
+    if(status)status.textContent="Тестовият Premium достъп е спрян.";
+    await loadAdminManagement();
+  }catch(error){if(status)status.textContent=error.message;}
+});
 
 async function refreshSubscriptionStatus() {
   if (!supabaseClient) return;
   try {
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
     if (userError || !user) return;
-    const { data, error } = await supabaseClient
-      .from("subscriptions")
-      .select("plan,status,current_period_end,created_at")
-      .eq("user_id", user.id)
-      .eq("status", "ACTIVE")
-      .order("created_at", { ascending: false })
-      .limit(1);
+    const [{ data, error }, testStatus] = await Promise.all([
+      supabaseClient.from("subscriptions").select("plan,status,current_period_end,created_at")
+        .eq("user_id", user.id).eq("status", "ACTIVE").order("created_at", { ascending: false }).limit(1),
+      (async()=>{try{const {data:{session}}=await supabaseClient.auth.getSession();if(!session?.access_token)return {testPremium:false};const response=await fetch(`${POSSIMIND_API_BASE}/api/premium/status`,{headers:{Authorization:`Bearer ${session.access_token}`}});return response.ok?await response.json():{testPremium:false};}catch{return {testPremium:false};}})()
+    ]);
     if (error) throw error;
     const active = Array.isArray(data) && data.length > 0 ? data[0] : null;
-    const isPremium = Boolean(active);
+    const isTestPremium = Boolean(testStatus.testPremium);
+    const isPremium = Boolean(active) || isTestPremium;
     const status = document.getElementById("profilePlanStatus");
     const description = document.getElementById("profilePlanDescription");
-    if (status) status.textContent = isPremium ? "PREMIUM PLAN" : "FREE PLAN";
+    if (status) status.textContent = isTestPremium ? "TEST PREMIUM" : (isPremium ? "PREMIUM PLAN" : "FREE PLAN");
     if (description) {
-      description.textContent = isPremium
-        ? `Your ${active.plan} Premium subscription is active${active.current_period_end ? ` until ${new Date(active.current_period_end).toLocaleDateString()}` : ""}.`
-        : "You are currently using the free plan.";
+      description.textContent = isTestPremium
+        ? `Test Premium access is active until ${new Date(testStatus.testExpiresAt).toLocaleDateString()}.`
+        : (active
+          ? `Your ${active.plan} Premium subscription is active${active.current_period_end ? ` until ${new Date(active.current_period_end).toLocaleDateString()}` : ""}.`
+          : "You are currently using the free plan.");
     }
   } catch (error) {
     console.error("Could not load subscription status", error);

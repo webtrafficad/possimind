@@ -14,7 +14,8 @@ const ALLOWED_COMPETITIONS = new Set([
 const ALLOWED_ORIGINS = new Set([
   "https://possimind.eu",
   "https://www.possimind.eu",
-  "https://possimind.kokoaleksiev.workers.dev"
+  "https://possimind.kokoaleksiev.workers.dev",
+  "https://feature-admin-premium-management-possimind.kokoaleksiev.workers.dev"
 ]);
 
 function corsHeaders(origin) {
@@ -470,16 +471,185 @@ async function handlePushSubscribe(request, env, origin) {
   }
 }
 
+async function requireAdmin(request, env, origin) {
+  let user;
+  try { user = await verifySupabaseUser(request, env); }
+  catch { return { response: json({ error: "Supabase authentication is not configured" }, 503, origin) }; }
+  if (!user) return { response: json({ error: "Authentication required" }, 401, origin) };
+  try {
+    const params = new URLSearchParams({ user_id: "eq." + user.id, role: "eq.admin", select: "user_id", limit: "1" });
+    const check = await supabaseAdminRequest(env, "user_roles?" + params.toString(), { method: "GET" });
+    if (!check.ok) throw new Error("Could not verify administrator role");
+    const rows = await check.json();
+    if (!Array.isArray(rows) || !rows.length) return { response: json({ error: "Administrator access required" }, 403, origin) };
+    return { user };
+  } catch (error) {
+    console.error("Admin role verification failed", error);
+    return { response: json({ error: "Administrator verification unavailable" }, 503, origin) };
+  }
+}
+
+async function listAuthUsers(env, targetEmail = "") {
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
+  for (let page = 1; page <= 100; page++) {
+    const response = await fetch(`${base}/auth/v1/admin/users?page=${page}&per_page=1000`, {
+      headers: { "apikey": env.SUPABASE_SERVICE_ROLE_KEY, "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY }
+    });
+    if (!response.ok) throw new Error("Could not retrieve user list");
+    const data = await response.json();
+    const batch = Array.isArray(data.users) ? data.users : [];
+    if (!targetEmail) {
+      if (batch.length < 1000) return page === 1 ? batch : null;
+    } else {
+      const match = batch.find(item => String(item.email || "").toLowerCase() === targetEmail);
+      if (match) return match;
+    }
+    if (batch.length < 1000) return targetEmail ? null : undefined;
+  }
+  return targetEmail ? null : undefined;
+}
+
+async function handlePublicPremiumConfig(request, env, origin) {
+  try {
+    const response = await supabaseAdminRequest(env, "premium_category_config?select=category_key,category_name,free_features,premium_features,premium_enabled,sort_order&order=sort_order.asc", { method: "GET" });
+    if (!response.ok) throw new Error("Could not load Premium configuration");
+    return json({ categories: await response.json() }, 200, origin);
+  } catch (error) {
+    console.error("Public Premium config load failed", error);
+    return json({ error: "Premium configuration unavailable" }, 502, origin);
+  }
+}
+
+async function handlePremiumStatus(request, env, origin) {
+  let user;
+  try { user = await verifySupabaseUser(request, env); }
+  catch { return json({ error: "Authentication service unavailable" }, 503, origin); }
+  if (!user) return json({ error: "Authentication required" }, 401, origin);
+  try {
+    const params = new URLSearchParams({
+      user_id: "eq." + user.id, active: "eq.true",
+      expires_at: "gt." + new Date().toISOString(),
+      select: "id,expires_at,note", order: "created_at.desc", limit: "1"
+    });
+    const response = await supabaseAdminRequest(env, "admin_premium_overrides?" + params.toString(), { method: "GET" });
+    if (!response.ok) throw new Error("Could not check test Premium access");
+    const rows = await response.json();
+    const testAccess = Array.isArray(rows) && rows.length ? rows[0] : null;
+    return json({ testPremium: Boolean(testAccess), testExpiresAt: testAccess?.expires_at || null }, 200, origin);
+  } catch (error) {
+    console.error("Premium status lookup failed", error);
+    return json({ error: "Could not load Premium status" }, 502, origin);
+  }
+}
+
+async function handleAdminOverview(request, env, origin) {
+  const auth = await requireAdmin(request, env, origin);
+  if (auth.response) return auth.response;
+  try {
+    const [configResponse, overrideResponse] = await Promise.all([
+      supabaseAdminRequest(env, "premium_category_config?select=*&order=sort_order.asc", { method: "GET" }),
+      supabaseAdminRequest(env, "admin_premium_overrides?select=id,user_id,active,expires_at,note,created_at&order=created_at.desc&limit=200", { method: "GET" })
+    ]);
+    if (!configResponse.ok || !overrideResponse.ok) throw new Error("Could not load Premium settings");
+    const [categories, overrides] = await Promise.all([configResponse.json(), overrideResponse.json()]);
+    const base = env.SUPABASE_URL.replace(/\/$/, "");
+    const usersResponse = await fetch(base + "/auth/v1/admin/users?page=1&per_page=1000", {
+      headers: { "apikey": env.SUPABASE_SERVICE_ROLE_KEY, "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY }
+    });
+    if (!usersResponse.ok) throw new Error("Could not retrieve users");
+    const usersData = await usersResponse.json();
+    const users = (usersData.users || []).map(u => ({
+      id: u.id, email: u.email || "", created_at: u.created_at || null,
+      last_sign_in_at: u.last_sign_in_at || null
+    }));
+    return json({ categories, overrides, users, adminUserId: auth.user.id }, 200, origin);
+  } catch (error) {
+    console.error("Admin overview failed", error);
+    return json({ error: "Could not load admin data" }, 502, origin);
+  }
+}
+
+async function handleAdminPremiumConfig(request, env, origin) {
+  const auth = await requireAdmin(request, env, origin);
+  if (auth.response) return auth.response;
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
+  if (!Array.isArray(body.categories) || body.categories.length !== 8) return json({ error: "Exactly eight categories are required" }, 400, origin);
+  const allowed = new Set(["travel","daily","ai","finance","weather","sport","life","charge"]);
+  const seen = new Set();
+  for (const item of body.categories) {
+    if (!item || !allowed.has(item.category_key) || seen.has(item.category_key) ||
+        typeof item.category_name !== "string" || item.category_name.length > 60 ||
+        typeof item.free_features !== "string" || item.free_features.length > 1000 ||
+        typeof item.premium_features !== "string" || item.premium_features.length > 1000 ||
+        typeof item.premium_enabled !== "boolean") {
+      return json({ error: "Invalid category configuration" }, 400, origin);
+    }
+    seen.add(item.category_key);
+  }
+  try {
+    for (const item of body.categories) {
+      const response = await supabaseAdminRequest(env, "premium_category_config?on_conflict=category_key", {
+        method: "POST",
+        headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ ...item, updated_at: new Date().toISOString(), updated_by: auth.user.id })
+      });
+      if (!response.ok) throw new Error("Could not save category configuration");
+    }
+    return json({ saved: true }, 200, origin);
+  } catch (error) {
+    console.error("Premium config save failed", error);
+    return json({ error: "Could not save Premium settings" }, 502, origin);
+  }
+}
+
+async function handleAdminTestPremium(request, env, origin) {
+  const auth = await requireAdmin(request, env, origin);
+  if (auth.response) return auth.response;
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const active = body.active === true;
+  const days = Number(body.days || 30);
+  const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "Admin test access";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !Number.isInteger(days) || days < 1 || days > 365) {
+    return json({ error: "Enter a valid email and duration between 1 and 365 days" }, 400, origin);
+  }
+  try {
+    const target = await listAuthUsers(env, email);
+    if (!target?.id) return json({ error: "User email was not found" }, 404, origin);
+    const params = new URLSearchParams({ user_id: "eq." + target.id, select: "id", limit: "1" });
+    const existingResponse = await supabaseAdminRequest(env, "admin_premium_overrides?" + params.toString(), { method: "GET" });
+    if (!existingResponse.ok) throw new Error("Could not load existing test access");
+    const existing = await existingResponse.json();
+    if (existing.length) {
+      // Update every existing row for this user so a revoke cannot leave an older duplicate active.
+      const update = await supabaseAdminRequest(env, "admin_premium_overrides?user_id=eq." + encodeURIComponent(target.id), {
+        method: "PATCH",
+        body: JSON.stringify({ active, expires_at: active ? new Date(Date.now() + days * 86400000).toISOString() : new Date().toISOString(), note, updated_at: new Date().toISOString() })
+      });
+      if (!update.ok) throw new Error("Could not update test access");
+    } else {
+      const insert = await supabaseAdminRequest(env, "admin_premium_overrides", {
+        method: "POST",
+        body: JSON.stringify({ user_id: target.id, active, expires_at: active ? new Date(Date.now() + days * 86400000).toISOString() : new Date().toISOString(), note, created_by: auth.user.id })
+      });
+      if (!insert.ok) throw new Error("Could not create test access");
+    }
+    return json({ saved: true, email, active, days }, 200, origin);
+  } catch (error) {
+    console.error("Test Premium update failed", error);
+    return json({ error: "Could not update test Premium access" }, 502, origin);
+  }
+}
+
 async function handleAdminNotifications(request, env, origin) {
   let user;
   try { user = await verifySupabaseUser(request, env); }
   catch { return json({ error: "Supabase authentication is not configured" }, 503, origin); }
   if (!user) return json({ error: "Authentication required" }, 401, origin);
-  const adminEmail = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
-  if (!adminEmail) return json({ error: "Admin access is not configured" }, 503, origin);
-  if (String(user.email || "").trim().toLowerCase() !== adminEmail) {
-    return json({ error: "Administrator access required" }, 403, origin);
-  }
+  const adminAuth = await requireAdmin(request, env, origin);
+  if (adminAuth.response) return adminAuth.response;
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
   const title = typeof body.title === "string" ? body.title.trim() : "";
@@ -748,6 +918,36 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
       if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
       return handlePushSubscribe(request, env, origin);
+    }
+
+    if (url.pathname === "/api/premium/config") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handlePublicPremiumConfig(request, env, origin);
+    }
+
+    if (url.pathname === "/api/premium/status") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handlePremiumStatus(request, env, origin);
+    }
+
+    if (url.pathname === "/api/admin/overview") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handleAdminOverview(request, env, origin);
+    }
+
+    if (url.pathname === "/api/admin/premium-config") {
+      if (request.method !== "PUT") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handleAdminPremiumConfig(request, env, origin);
+    }
+
+    if (url.pathname === "/api/admin/test-premium") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handleAdminTestPremium(request, env, origin);
     }
 
     if (url.pathname === "/api/admin/notifications") {
