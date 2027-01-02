@@ -136,9 +136,17 @@ async function handlePossi(request, env, origin) {
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
   if (!message) return json({ error: "Message is required" }, 400, origin);
-  if (message.length > 4000) {
-    return json({ error: "Message is too long" }, 413, origin);
-  }
+  if (message.length > 4000) return json({ error: "Message is too long" }, 413, origin);
+
+  const incoming = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
+  const history = incoming
+    .filter(item => item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string")
+    .map(item => ({ role: item.role, content: item.content.trim().slice(0, 4000) }))
+    .filter(item => item.content);
+  const input = history.length && history[history.length - 1].role === "user"
+    && history[history.length - 1].content === message
+      ? history
+      : [...history, { role: "user", content: message }].slice(-20);
 
   const model = env.OPENAI_MODEL || "gpt-6.3-astra";
 
@@ -157,8 +165,8 @@ async function handlePossi(request, env, origin) {
           "Reply in the user's language. Be practical and concise. " +
           "Never claim to have completed actions without confirmation from a connected tool. " +
           "Never request passwords or API keys. Ask confirmation before destructive, financial, booking, or message-sending actions.",
-        input: message,
-        max_output_tokens: 700
+        input,
+        max_output_tokens: 900
       })
     });
 
