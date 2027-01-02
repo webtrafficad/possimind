@@ -1266,6 +1266,7 @@ async function createPossiConversation() {
   }
   possiConversationId = data.id;
   resetPossiChatView();
+  $("aiModule")?.querySelector(".possi-welcome")?.removeAttribute("hidden");
   await loadPossiConversations();
   $("possiChatInput")?.focus();
 }
