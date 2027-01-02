@@ -861,3 +861,27 @@ a:not(.button):not(.brand):not(.store-badge):not(.footer-store):focus-visible {
   text-decoration-color: currentColor;
 }
 
+
+
+/* Refined POSSIMIND hero phone preview */
+.app-symbol-image{width:38px;height:38px;object-fit:contain;border-radius:11px;filter:drop-shadow(0 0 9px #35dffb55);flex:0 0 auto}
+.bell{width:25px;height:28px;position:relative;display:grid;place-items:center;margin-left:auto;color:#63e7f2}
+.bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bell i{position:absolute;right:1px;top:1px;width:6px;height:6px;border-radius:50%;background:#e65bdc;box-shadow:0 0 9px #e65bdc}
+.modules{gap:7px}
+.module{height:56px;border-radius:11px;background:linear-gradient(145deg,#1a2039,#11162b);border-color:#ffffff18;box-shadow:inset 0 1px 0 #ffffff08}
+.module i{font-size:18px}
+.module span{font-size:7px;letter-spacing:.01em}
+.module.charge i{color:#4ce5f3}
+.module.activity i{color:#e36cdb}
+.module.finance i{color:#f06ad6}
+.card-left{left:-7px;top:150px}
+.card-right{right:-7px;bottom:105px}
+@media(max-width:600px){
+ .hero-visual{height:585px;transform:scale(.91);margin-bottom:-30px}
+ .phone{height:560px}
+ .modules{gap:6px}
+ .module{height:54px}
+ .card-left{left:-4px;top:145px}
+ .card-right{right:-4px;bottom:102px}
+}
