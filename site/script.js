@@ -1322,6 +1322,7 @@ async function sendPossiMessage(event) {
   const message = input?.value.trim();
   if (!message || !supabaseClient || !button || possiConversationBusy) return;
   possiConversationBusy = true;
+  let waiting = null;
   button.disabled = true;
   input.disabled = true;
   try {
@@ -1331,7 +1332,7 @@ async function sendPossiMessage(event) {
     possiConversationMessages.push({ role: "user", content: message });
     addPossiChatMessage(language === "bg" ? "Ти" : "You", message, "user");
     input.value = "";
-    const waiting = addPossiChatMessage("Possi", "Possi подготвя отговор…", "assistant");
+    waiting = addPossiChatMessage("Possi", "Possi подготвя отговор…", "assistant");
     const response = await fetch(`${POSSI_API_BASE}/api/assistant`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${(await supabaseClient.auth.getSession()).data.session?.access_token || ""}` },
@@ -1347,6 +1348,7 @@ async function sendPossiMessage(event) {
     addPossiChatMessage("Possi", reply, "assistant");
     await loadPossiConversations();
   } catch (error) {
+    waiting?.remove();
     addPossiChatMessage("Possi", "Грешка: " + (error?.message || "Заявката не успя."));
     console.error("Possi chat error:", error);
   } finally {
