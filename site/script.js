@@ -1305,7 +1305,8 @@ async function initSupabase() {
       } finally { $("profileSave").disabled = false; }
     });
     // Category handlers are registered globally so navigation does not depend on Supabase initialization.
-    setLanguage(language);
+    loadPublicPremiumConfig();
+setLanguage(language);
     loadNotifications();
     console.info("POSSIMIND Supabase client initialized.");
   } catch (err) {
@@ -1472,6 +1473,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 const POSSIMIND_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
+
+async function loadPublicPremiumConfig() {
+  try {
+    const response = await fetch(`${POSSIMIND_API_BASE}/api/premium/config`);
+    if (!response.ok) return;
+    const data = await response.json();
+    const classMap = {travel:"travel",daily:"daily",ai:"ai",finance:"finance",weather:"weather",sport:"sport",life:"life",charge:"charge"};
+    (data.categories || []).forEach(category => {
+      const card = document.querySelector(`.premium-category-card.${classMap[category.category_key] || "unknown"}`);
+      if (!card) return;
+      const lines = card.querySelectorAll(".premium-feature-lines p");
+      if (lines[0]) lines[0].textContent = "FREE  " + category.free_features;
+      if (lines[1]) lines[1].textContent = (category.premium_enabled ? "PREMIUM  " : "PREMIUM · UNAVAILABLE  ") + category.premium_features;
+      card.dataset.premiumEnabled = String(category.premium_enabled);
+      card.classList.toggle("premium-disabled", !category.premium_enabled);
+    });
+  } catch (error) {
+    console.warn("Could not load published Premium descriptions", error);
+  }
+}
 
 async function adminApi(path, options = {}) {
   const { data: { session } = {} } = await supabaseClient.auth.getSession();
