@@ -14,7 +14,8 @@ const ALLOWED_COMPETITIONS = new Set([
 const ALLOWED_ORIGINS = new Set([
   "https://possimind.eu",
   "https://www.possimind.eu",
-  "https://possimind.kokoaleksiev.workers.dev"
+  "https://possimind.kokoaleksiev.workers.dev",
+  "https://feature-admin-premium-management-possimind.kokoaleksiev.workers.dev"
 ]);
 
 function corsHeaders(origin) {
