@@ -508,6 +508,28 @@ async function listAuthUsers(env, targetEmail = "") {
   return targetEmail ? null : undefined;
 }
 
+async function handlePremiumStatus(request, env, origin) {
+  let user;
+  try { user = await verifySupabaseUser(request, env); }
+  catch { return json({ error: "Authentication service unavailable" }, 503, origin); }
+  if (!user) return json({ error: "Authentication required" }, 401, origin);
+  try {
+    const params = new URLSearchParams({
+      user_id: "eq." + user.id, active: "eq.true",
+      expires_at: "gt." + new Date().toISOString(),
+      select: "id,expires_at,note", order: "created_at.desc", limit: "1"
+    });
+    const response = await supabaseAdminRequest(env, "admin_premium_overrides?" + params.toString(), { method: "GET" });
+    if (!response.ok) throw new Error("Could not check test Premium access");
+    const rows = await response.json();
+    const testAccess = Array.isArray(rows) && rows.length ? rows[0] : null;
+    return json({ testPremium: Boolean(testAccess), testExpiresAt: testAccess?.expires_at || null }, 200, origin);
+  } catch (error) {
+    console.error("Premium status lookup failed", error);
+    return json({ error: "Could not load Premium status" }, 502, origin);
+  }
+}
+
 async function handleAdminOverview(request, env, origin) {
   const auth = await requireAdmin(request, env, origin);
   if (auth.response) return auth.response;
@@ -883,6 +905,12 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
       if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
       return handlePushSubscribe(request, env, origin);
+    }
+
+    if (url.pathname === "/api/premium/status") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
+      if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+      return handlePremiumStatus(request, env, origin);
     }
 
     if (url.pathname === "/api/admin/overview") {
