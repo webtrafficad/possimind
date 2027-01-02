@@ -1167,48 +1167,22 @@ async function uploadLifeDocument(event){
 $("lifeUploadForm")?.addEventListener("submit",uploadLifeDocument);
 $("lifeRefresh")?.addEventListener("click",loadLifeDocuments);
 
-// POSSIMIND AI Assistant: authenticated chat through the existing API Worker.
+// POSSIMIND AI Assistant: branded chat page through the existing API Worker.
 const POSSI_API_BASE = "https://possimind-api.kokoaleksiev.workers.dev";
 function renderPossiChat() {
   const panel = $("aiModule");
-  if (!panel || $("possiChatForm")) return;
-  const isBg = language === "bg";
-  panel.querySelector("p[data-dash-i18n='aiInfo']")?.remove();
-  const intro = document.createElement("p");
-  intro.className = "service-hint";
-  intro.textContent = isBg
-    ? "Задай въпрос на Possi. Чатът използва защитената връзка към твоя акаунт."
-    : "Ask Possi a question. Chat uses the secure connection to your account.";
-  const log = document.createElement("div");
-  log.id = "possiChatLog";
-  log.className = "service-result";
-  log.setAttribute("role", "log");
-  log.setAttribute("aria-live", "polite");
-  const form = document.createElement("form");
-  form.id = "possiChatForm";
-  form.className = "service-search";
-  const input = document.createElement("textarea");
-  input.id = "possiChatInput";
-  input.name = "message";
-  input.required = true;
-  input.maxLength = 4000;
-  input.rows = 3;
-  input.placeholder = isBg ? "Напиши съобщение до Possi..." : "Write a message to Possi...";
-  input.setAttribute("aria-label", isBg ? "Съобщение до Possi" : "Message to Possi");
-  input.style.cssText = "flex:1;min-width:0;resize:vertical;padding:12px;border:1px solid rgba(95,210,255,.25);border-radius:12px;background:rgba(7,9,20,.75);color:inherit;font:inherit";
-  const button = document.createElement("button");
-  button.type = "submit";
-  button.className = "button button-primary";
-  button.textContent = isBg ? "Изпрати" : "Send";
-  form.append(input, button);
-  panel.append(intro, log, form);
+  if (!panel || $("possiChatForm")?.dataset.ready === "true") return;
+  const form = $("possiChatForm");
+  if (!form) return;
+  form.dataset.ready = "true";
   form.addEventListener("submit", sendPossiMessage);
 }
 function addPossiChatMessage(who, message) {
   const log = $("possiChatLog");
   if (!log) return;
+  log.querySelector(".possi-empty")?.remove();
   const item = document.createElement("article");
-  item.className = "notification-item";
+  item.className = "possi-message " + (who === "Possi" ? "possi-message-ai" : "possi-message-user");
   const heading = document.createElement("strong");
   heading.textContent = who;
   const body = document.createElement("p");
@@ -1238,10 +1212,7 @@ async function sendPossiMessage(event) {
     if (!session?.access_token) throw new Error(language === "bg" ? "Влез отново в акаунта си." : "Please sign in again.");
     const response = await fetch(`${POSSI_API_BASE}/api/assistant`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${session.access_token}`
-      },
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
       body: JSON.stringify({ message })
     });
     let data;
