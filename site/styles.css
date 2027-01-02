@@ -978,3 +978,5 @@ a:not(.button):not(.brand):not(.store-badge):not(.footer-store):focus-visible {
 #adminPremiumCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #adminPremiumConfigStatus,#adminTestPremiumStatus{min-height:1.2em;color:#8ceaf1;font-size:12px}
 @media(max-width:680px){.admin-management-grid,#adminPremiumCategories{grid-template-columns:1fr}.admin-management-panel{padding:14px}.admin-management-card{padding:14px}.admin-inline-actions .button{width:100%}.admin-category-heading{align-items:flex-start;flex-direction:column}}
+
+.premium-category-card.premium-disabled{opacity:.72;border-style:dashed}.premium-category-card.premium-disabled .premium-feature-lines p:last-child{color:#e6a5bd}
