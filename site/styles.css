@@ -885,3 +885,37 @@ a:not(.button):not(.brand):not(.store-badge):not(.footer-store):focus-visible {
  .card-left{left:-4px;top:145px}
  .card-right{right:-4px;bottom:102px}
 }
+
+
+/* POSSIMIND branded Possi AI page */
+.possi-page{padding:clamp(16px,3vw,30px);border:1px solid rgba(93,220,246,.2);background:radial-gradient(circle at 8% 0%,rgba(48,198,231,.09),transparent 32%),radial-gradient(circle at 100% 20%,rgba(163,81,255,.11),transparent 34%),linear-gradient(145deg,#11182d,#090e1e 72%);border-radius:20px;min-height:520px;display:flex;flex-direction:column;gap:18px}
+.possi-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid #ffffff13}
+.possi-brand{display:flex;align-items:center;gap:12px}
+.possi-brand img{width:52px;height:52px;object-fit:contain;border-radius:13px;filter:drop-shadow(0 0 12px #42dff755)}
+.possi-brand small{display:block;color:#62e7f2;font-size:9px;letter-spacing:.16em;font-weight:800}
+.possi-brand h2{margin:2px 0 0;font:700 25px "Space Grotesk",sans-serif;color:#f5f7ff}
+.possi-online{display:flex;align-items:center;gap:7px;color:#8da0ba;font-size:9px;letter-spacing:.12em}
+.possi-online i{width:7px;height:7px;border-radius:50%;background:#57e7b4;box-shadow:0 0 10px #57e7b4}
+.possi-welcome{padding:4px 2px}
+.possi-welcome h3{margin:0 0 5px;color:#f2f5ff;font:600 clamp(18px,2.4vw,23px) "Space Grotesk",sans-serif}
+.possi-welcome p{margin:0;color:#9da9c5;font-size:12px;line-height:1.6}
+.possi-chat-log{display:flex;flex-direction:column;gap:12px;min-height:210px;max-height:440px;overflow:auto;padding:14px;border:1px solid #ffffff12;border-radius:15px;background:rgba(5,9,21,.48)}
+.possi-empty{margin:auto;display:grid;justify-items:center;gap:9px;text-align:center;padding:24px 10px;color:#a6b1cc}
+.possi-empty img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 0 13px #40dff766)}
+.possi-empty strong{color:#eaf1ff;font-size:14px}
+.possi-empty span{font-size:11px}
+.possi-message{max-width:min(86%,620px);padding:11px 14px;border:1px solid #ffffff13;border-radius:13px}
+.possi-message strong{display:block;margin-bottom:4px;color:#62e4f1;font-size:11px}
+.possi-message p{margin:0;color:#edf2ff;font-size:13px;line-height:1.6}
+.possi-message-ai{align-self:flex-start;background:#151d34}
+.possi-message-user{align-self:flex-end;background:linear-gradient(120deg,#153b50,#30204d);border-color:#5bdff044}
+.possi-message-user strong{color:#d8b7ff}
+.possi-composer{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(86,220,242,.38);border-radius:16px;background:#090f21;box-shadow:0 0 24px rgba(58,199,237,.07)}
+.possi-composer-logo{width:39px;height:39px;flex:0 0 39px;object-fit:contain;border-radius:10px}
+.possi-composer textarea{flex:1;min-width:0;min-height:42px;max-height:120px;resize:vertical;padding:10px 2px;border:0;outline:0;background:transparent;color:#f4f7ff;font:13px "DM Sans",sans-serif}
+.possi-composer textarea::placeholder{color:#8794b2}
+.possi-send{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:0;border-radius:12px;background:linear-gradient(120deg,#35d9ed,#b65af2);color:#071124;cursor:pointer}
+.possi-send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.possi-send:disabled{opacity:.55;cursor:wait}
+.possi-note{margin:0;text-align:center;color:#667493;font-size:9px;letter-spacing:.13em}
+@media(max-width:600px){.possi-page{padding:15px;min-height:480px;gap:14px}.possi-chat-log{min-height:190px;max-height:52vh}.possi-message{max-width:94%}.possi-brand img{width:46px;height:46px}}
