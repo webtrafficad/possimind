@@ -617,12 +617,13 @@ async function handleAdminTestPremium(request, env, origin) {
   try {
     const target = await listAuthUsers(env, email);
     if (!target?.id) return json({ error: "User email was not found" }, 404, origin);
-    const params = new URLSearchParams({ user_id: "eq." + target.id, select: "id" });
+    const params = new URLSearchParams({ user_id: "eq." + target.id, select: "id", limit: "1" });
     const existingResponse = await supabaseAdminRequest(env, "admin_premium_overrides?" + params.toString(), { method: "GET" });
     if (!existingResponse.ok) throw new Error("Could not load existing test access");
     const existing = await existingResponse.json();
     if (existing.length) {
-      const update = await supabaseAdminRequest(env, "admin_premium_overrides?id=eq." + encodeURIComponent(existing[0].id), {
+      // Update every existing row for this user so a revoke cannot leave an older duplicate active.
+      const update = await supabaseAdminRequest(env, "admin_premium_overrides?user_id=eq." + encodeURIComponent(target.id), {
         method: "PATCH",
         body: JSON.stringify({ active, expires_at: active ? new Date(Date.now() + days * 86400000).toISOString() : new Date().toISOString(), note, updated_at: new Date().toISOString() })
       });
